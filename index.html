@@ -10,25 +10,25 @@
 <meta property="og:image" content="https://simiudea.com/assets/simi-membrete.png">
 <link rel="icon" href="favicon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,900;1,700&family=Source+Serif+4:opsz,wght@8..60,600;8..60,700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700;800;900&family=Tinos:ital,wght@0,400;0,700;1,400&family=Playfair+Display:wght@900&display=swap" rel="stylesheet">
 <style>
-/* VOICE: academic, warm, student-led; a semillero inviting peers in.
-   IDEA: the SIMI seal itself, organs orbiting a person: internal medicine sees the whole patient.
-   PICTURE: the circular seal large in the hero, with organ chips orbiting around it.
-   COLOUR and TYPE: SIMI green #3b864e, deep green #1d4a2b, gold #F2C94C accent; Source Serif 4 (like the seal's lettering) + Montserrat.
-   LAYOUT: green hero band, quiénes somos, qué hacemos, equipo, CKM band in its own identity, contacto, logos. */
-:root{color-scheme:light;--g:#3b864e;--gd:#1d4a2b;--oro:#F2C94C;--ink:#1c2620;--gris:#5b655e;--bg:#fff;--soft:#f1f6f2;--line:#dde6df}
+/* VOICE: the SIMI's own Instagram pieces: direct, student, institutional; white page, green voice.
+   IDEA: the semillero's printed letterhead and posts: seal on white, heavy green capitals, gold serif call-outs, logo row over a green bar.
+   PICTURE: the full SIMI letterhead seal, large on white, with photo frames ready for real activity photos.
+   COLOUR and TYPE: logo green #3b864e, deep #2a6a3b, gold #f2b705 accents; Montserrat 800-900 caps for titles, Tinos (the seal's Times lettering) for text and call-outs.
+   LAYOUT: white header, centered seal hero, quiénes somos, comités, equipo, CKM band, contacto, logo row, green bar. */
+:root{color-scheme:light;--g:#3b864e;--gd:#2a6a3b;--oro:#f2b705;--ink:#1d241f;--gris:#5a625c;--soft:#f3f8f4;--line:#dfe8e1}
 *{box-sizing:border-box;min-width:0}
-html{scroll-behavior:smooth;scroll-padding-top:76px}
-body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.6 Montserrat,system-ui,sans-serif;overflow-x:clip}
-h1,h2,h3{font-family:"Source Serif 4",Georgia,serif;line-height:1.1;text-wrap:balance;margin:0}
+html{scroll-behavior:smooth;scroll-padding-top:80px}
+body{margin:0;background:#fff;color:var(--ink);font:18px/1.6 Tinos,"Times New Roman",serif;overflow-x:clip}
+h1,h2,h3,.cap{font-family:Montserrat,system-ui,sans-serif;font-weight:900;text-transform:uppercase;color:var(--g);line-height:1.08;letter-spacing:.01em;margin:0;text-wrap:balance}
 a{color:inherit}
-.band{padding:clamp(48px,7vw,96px) max(5vw,18px)}
-.wrap{max-width:1160px;margin:0 auto}
-.kick{font-size:13px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--g);margin:0 0 10px}
-.btn{display:inline-flex;align-items:center;gap:8px;min-height:48px;padding:0 22px;border-radius:999px;font-weight:700;text-decoration:none;background:var(--oro);color:var(--gd)}
-.btn.ghost{background:transparent;color:#fff;border:1.5px solid rgba(255,255,255,.6)}
-.btn.g{background:var(--g);color:#fff}
+.band{padding:clamp(52px,7vw,100px) max(5vw,18px)}
+.wrap{max-width:1140px;margin:0 auto}
+.gold{font-family:Tinos,serif;font-weight:700;color:var(--oro);text-transform:none}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:50px;padding:0 24px;border-radius:999px;font:800 14px/1 Montserrat,sans-serif;letter-spacing:.06em;text-transform:uppercase;text-decoration:none;background:var(--g);color:#fff;border:2px solid var(--g)}
+.btn.line{background:#fff;color:var(--g)}
+.btn:hover{background:var(--gd);border-color:var(--gd);color:#fff}
 :focus-visible{outline:3px solid var(--oro);outline-offset:3px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
 </style>
@@ -36,204 +36,214 @@ a{color:inherit}
 <body>
 
 <style>
-.nav{position:sticky;top:0;z-index:10;background:rgba(255,255,255,.94);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
-.nav .wrap{display:flex;align-items:center;gap:18px;padding:10px max(5vw,18px);max-width:none}
-.brand{display:flex;align-items:center;gap:10px;text-decoration:none;font-weight:700;color:var(--gd)}
-.brand img{width:40px;height:40px}
-.links{display:flex;gap:4px 18px;flex-wrap:wrap;margin-left:auto;font-size:14.5px;font-weight:600}
-.links a{text-decoration:none;padding:8px 2px;color:var(--gris)}
+.nav{position:sticky;top:0;z-index:10;background:#fff;border-bottom:3px solid var(--g)}
+.nav .in{display:flex;align-items:center;gap:18px;padding:10px max(5vw,18px)}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none}
+.brand img{width:44px;height:44px}
+.brand b{font:900 20px/1 Montserrat,sans-serif;color:var(--g);letter-spacing:.04em}
+.links{display:flex;gap:4px 20px;flex-wrap:wrap;margin-left:auto;font:700 13px/1 Montserrat,sans-serif;text-transform:uppercase;letter-spacing:.06em}
+.links a{text-decoration:none;padding:10px 2px;color:var(--gris)}
 .links a:hover{color:var(--g)}
-.links .cta{color:var(--g)}
-@media(max-width:760px){.links{display:none}.brand span{font-size:15px}}
+.links .cta{color:#fff;background:var(--g);padding:10px 16px;border-radius:999px}
+.menu{display:none;margin-left:auto;background:none;border:2px solid var(--g);color:var(--g);border-radius:10px;font:800 13px Montserrat,sans-serif;padding:10px 14px;text-transform:uppercase}
+@media(max-width:860px){.menu{display:block}.links{display:none;position:absolute;left:0;right:0;top:100%;background:#fff;flex-direction:column;padding:8px max(5vw,18px) 16px;border-bottom:3px solid var(--g)}.links.open{display:flex}.links .cta{align-self:flex-start}}
 </style>
-<nav class="nav" aria-label="Principal"><div class="wrap">
-  <a class="brand" href="#inicio"><img src="assets/simi-logo.png" alt="" width="40" height="40"><span>SIMI · UdeA</span></a>
-  <div class="links">
-    <a href="#quienes">Quiénes somos</a><a href="#que">Qué hacemos</a><a href="#equipo">Equipo</a><a href="ckm/">Simposio CKM</a><a class="cta" href="ckm/certificados/">Certificados</a><a href="#contacto">Contacto</a>
+<nav class="nav" aria-label="Principal"><div class="in">
+  <a class="brand" href="#inicio"><img src="assets/simi-logo.png" alt="" width="44" height="44"><b>SIMI</b></a>
+  <button class="menu" id="menu" type="button" aria-expanded="false" aria-controls="links">Menú</button>
+  <div class="links" id="links">
+    <a href="#quienes">Quiénes somos</a><a href="#comites">Qué hacemos</a><a href="#equipo">Equipo</a><a href="ckm/">Simposio CKM</a><a href="#contacto">Contacto</a><a class="cta" href="ckm/certificados/">Certificados</a>
   </div>
 </div></nav>
 
 <style>
-.hero{background:radial-gradient(120% 90% at 85% 40%,#4f9c62 0%,var(--g) 38%,var(--gd) 100%);color:#fff;position:relative;overflow:hidden}
-.hero .wrap{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:clamp(28px,5vw,64px);align-items:center}
-.hero h1{font-size:clamp(38px,5.4vw,64px);margin:6px 0 18px}
-.hero .lead{font-size:clamp(17px,1.6vw,19px);max-width:52ch;opacity:.95;margin:0 0 28px}
-.hero .kick{color:var(--oro)}
-.acts{display:flex;gap:12px;flex-wrap:wrap}
-.seal{position:relative;aspect-ratio:1;max-width:460px;width:100%;justify-self:center}
-.seal img{position:absolute;inset:9%;width:82%;height:82%;border-radius:50%;box-shadow:0 30px 70px -25px rgba(0,0,0,.55),0 0 0 10px rgba(255,255,255,.12)}
-.orbit{position:absolute;inset:0;border-radius:50%;border:1.5px dashed rgba(255,255,255,.35);animation:spin 80s linear infinite}
-.orbit i{position:absolute;width:14px;height:14px;border-radius:50%;background:var(--oro);top:-7px;left:calc(50% - 7px)}
-.orbit i:nth-child(2){top:auto;bottom:-7px;background:#fff}
-@keyframes spin{to{transform:rotate(360deg)}}
-.facts{display:flex;gap:10px 26px;flex-wrap:wrap;margin-top:34px;font-size:14px;opacity:.92}
-.facts b{display:block;font-family:"Source Serif 4",serif;font-size:24px;color:var(--oro)}
-@media(max-width:820px){.hero .wrap{grid-template-columns:minmax(0,1fr)}.seal{max-width:300px;order:-1}}
+.hero{text-align:center;padding-bottom:clamp(40px,5vw,72px)}
+.hero .seal{width:min(560px,86vw);height:auto;display:block;margin:0 auto 26px}
+.hero .lead{font-size:clamp(19px,2vw,23px);max-width:44ch;margin:0 auto 10px}
+.hero .lead em{font-style:normal;font-weight:700;color:var(--g)}
+.hero .sub{color:var(--gris);font-size:17px;margin:0 auto 30px}
+.acts{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
+.strip{background:var(--g);color:#fff}
+.strip .wrap{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));text-align:center}
+.strip div{padding:22px 14px;border-left:1px solid rgba(255,255,255,.25)}
+.strip div:first-child{border-left:0}
+.strip b{display:block;font:900 clamp(22px,2.6vw,30px)/1.1 Montserrat,sans-serif;letter-spacing:.02em}
+.strip span{font-size:15px;opacity:.92}
+@media(max-width:640px){.strip .wrap{grid-template-columns:minmax(0,1fr)}.strip div{border-left:0;border-top:1px solid rgba(255,255,255,.25)}.strip div:first-child{border-top:0}}
 </style>
 <header class="band hero" id="inicio">
-  <div class="wrap">
-    <div>
-      <p class="kick">Facultad de Medicina · Universidad de Antioquia</p>
-      <h1>Semillero de Investigación en Medicina Interna</h1>
-      <p class="lead">Somos estudiantes que se forman alrededor de la medicina interna: aprendemos a pensar en el paciente completo, a investigar y a compartir lo que sabemos. Punto de partida para quienes empiezan y propulsor para quienes ya avanzaron.</p>
-      <div class="acts">
-        <a class="btn" href="ckm/certificados/">Certificados del Simposio CKM</a>
-        <a class="btn ghost" href="https://www.instagram.com/simiudea/" target="_blank" rel="noopener">Síguenos en Instagram</a>
-      </div>
-      <div class="facts">
-        <span><b>SI-0290</b>Reconocido por la Vicerrectoría de Investigación</span>
-        <span><b>2023</b>Año de reconocimiento</span>
-        <span><b>RedSIN</b>Miembro de la Red de Semilleros</span>
-      </div>
-    </div>
-    <div class="seal" aria-hidden="true"><div class="orbit"><i></i><i></i></div><img src="assets/simi-logo.png" alt="" width="548" height="548"></div>
+  <img class="seal" src="assets/simi-membrete.png" alt="SIMI · Semillero de Investigación en Medicina Interna · Facultad de Medicina, Universidad de Antioquia" width="1321" height="813">
+  <p class="lead">Punto de partida para quienes empiezan, <em>propulsor para quienes ya avanzaron.</em></p>
+  <p class="sub">Estudiantes de medicina formándonos alrededor del paciente completo.</p>
+  <div class="acts">
+    <a class="btn" href="ckm/certificados/">Certificados Simposio CKM</a>
+    <a class="btn line" href="#contacto">Únete al semillero</a>
   </div>
 </header>
+<section class="strip" aria-label="Datos del semillero"><div class="wrap">
+  <div><b>SI-0290</b><span>Reconocido por la Vicerrectoría de Investigación</span></div>
+  <div><b>DESDE 2023</b><span>Adscrito al Departamento de Medicina Interna</span></div>
+  <div><b>REDSIN</b><span>Miembro de la Red de Semilleros de Investigación</span></div>
+</div></section>
 
 <style>
-.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,4vw,56px);align-items:start}
-.qs h2{font-size:clamp(30px,3.6vw,44px);margin-bottom:16px}
-.qs p{color:var(--gris);max-width:60ch}
-.mv{display:grid;gap:16px}
-.mv article{background:var(--soft);border-radius:20px;padding:24px 26px}
-.mv h3{font-size:22px;color:var(--gd);margin-bottom:8px}
-.mv p{margin:0;color:var(--ink)}
-.mv ul{margin:6px 0 0;padding-left:20px}
-@media(max-width:820px){.two{grid-template-columns:minmax(0,1fr)}}
+.qs .wrap{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:clamp(28px,5vw,64px);align-items:center}
+.qs h2{font-size:clamp(30px,3.8vw,46px);margin-bottom:18px}
+.qs p{margin:0 0 14px;color:var(--ink);max-width:58ch}
+.mv{display:grid;gap:14px;margin-top:22px}
+.mv div{border-left:5px solid var(--g);padding:6px 0 6px 18px}
+.mv .cap{font-size:15px;letter-spacing:.12em;margin-bottom:4px}
+.photo{position:relative;aspect-ratio:4/5;border-radius:28px;background:var(--soft);border:2px dashed #b9d3bf;display:grid;place-items:center;text-align:center;color:#7c9a83;overflow:hidden}
+.photo img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.photo span{font:700 13px/1.4 Montserrat,sans-serif;text-transform:uppercase;letter-spacing:.1em;padding:20px}
+.photo svg{width:46px;height:46px;stroke:#9cbca4;fill:none;stroke-width:1.6;display:block;margin:0 auto 10px}
+@media(max-width:820px){.qs .wrap{grid-template-columns:minmax(0,1fr)}.photo{aspect-ratio:4/3}}
 </style>
 <section class="band qs" id="quienes">
-  <div class="wrap two">
+  <div class="wrap">
     <div>
-      <p class="kick">Quiénes somos</p>
-      <h2>Un semillero formal, hecho por y para estudiantes</h2>
-      <p>El SIMI está adscrito al Departamento de Medicina Interna de la Facultad de Medicina de la Universidad de Antioquia. La Vicerrectoría de Investigación lo reconoce institucionalmente con el serial SI-0290 desde 2023, y hace parte activa de la Red de Semilleros de Investigación (RedSIN).</p>
+      <p class="cap" style="font-size:14px;letter-spacing:.14em;color:var(--oro);margin-bottom:10px">Quiénes somos</p>
+      <h2>Un semillero hecho por y para estudiantes</h2>
+      <p>El SIMI está adscrito al Departamento de Medicina Interna de la Facultad de Medicina de la Universidad de Antioquia. La Vicerrectoría de Investigación lo reconoce con el serial SI-0290 desde 2023, y hace parte activa de la Red de Semilleros de Investigación.</p>
       <p>Nos organizamos en comités, con coordinadores, delegados y miembros generales, para que cada persona tenga una razón de ser en el grupo y un camino claro para crecer.</p>
+      <div class="mv">
+        <div><p class="cap">Misión</p>Servir de punto de partida para quienes empiezan en la medicina interna y de propulsor para quienes ya han avanzado.</div>
+        <div><p class="cap">Visión</p>Un grupo inclusivo y diverso, referencia en medicina interna en la Facultad, en Medellín, en Antioquia y en Colombia.</div>
+      </div>
     </div>
-    <div class="mv">
-      <article><h3>Misión</h3><p>Servir de punto de partida para quienes empiezan en la medicina interna y de propulsor para quienes ya han avanzado.</p></article>
-      <article><h3>Visión</h3><p>Ser un grupo inclusivo y diverso, y convertirnos en referencia en medicina interna:</p><ul><li>en la Facultad de Medicina,</li><li>en Medellín,</li><li>en Antioquia y en Colombia.</li></ul></article>
-    </div>
+    <figure class="photo" style="margin:0"><div><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><circle cx="12" cy="12" r="3.5"/><path d="M8 5l1.5-2h5L16 5"/></svg><span>Espacio para foto<br>del equipo del SIMI</span></div></figure>
   </div>
 </section>
 
 <style>
-.que{background:var(--soft)}
-.que h2{font-size:clamp(30px,3.6vw,44px);margin-bottom:28px;max-width:20ch}
-.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
-.card{background:#fff;border-radius:22px;padding:26px;border:1px solid var(--line);display:flex;flex-direction:column;gap:10px}
-.card .ic{width:52px;height:52px;border-radius:14px;background:var(--g);display:grid;place-items:center}
-.card .ic svg{width:28px;height:28px;fill:none;stroke:#fff;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-.card h3{font-size:22px;color:var(--gd)}
-.card p{margin:0;color:var(--gris)}
-.card ul{margin:0;padding-left:20px;color:var(--ink)}
-.ev{margin-top:18px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
-.ev div{border-left:4px solid var(--oro);padding:4px 0 4px 16px}
-.ev b{display:block;font-family:"Source Serif 4",serif;font-size:19px;color:var(--gd)}
-.ev span{color:var(--gris);font-size:15px}
-@media(max-width:900px){.cards,.ev{grid-template-columns:minmax(0,1fr)}}
+.com{background:var(--soft)}
+.com .head{text-align:center;max-width:760px;margin:0 auto 34px}
+.com h2{font-size:clamp(30px,3.8vw,46px);margin-bottom:12px}
+.com .head p{margin:0;color:var(--gris)}
+.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
+.card{background:#fff;border-radius:26px;padding:30px 26px;border-top:8px solid var(--g);box-shadow:0 18px 40px -30px rgba(42,106,59,.5);text-align:center}
+.card .ic{width:76px;height:76px;border-radius:50%;background:var(--g);display:grid;place-items:center;margin:0 auto 16px}
+.card .ic svg{width:38px;height:38px;fill:none;stroke:#fff;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.card h3{font-size:20px;margin-bottom:10px}
+.card p{margin:0 0 14px;color:var(--gris);font-size:17px}
+.card ul{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.card li{font:700 13px/1.3 Montserrat,sans-serif;text-transform:uppercase;letter-spacing:.06em;color:var(--gd);background:var(--soft);border-radius:999px;padding:9px 12px}
+.ev{margin-top:36px;text-align:center}
+.ev .gold{font-size:clamp(22px,2.4vw,28px);display:block;margin-bottom:14px}
+.chips{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.chips span{font:800 13px/1 Montserrat,sans-serif;text-transform:uppercase;letter-spacing:.06em;color:#fff;background:var(--g);border-radius:999px;padding:13px 18px}
+@media(max-width:900px){.cards{grid-template-columns:minmax(0,1fr)}}
 </style>
-<section class="band que" id="que">
+<section class="band com" id="comites">
   <div class="wrap">
-    <p class="kick">Qué hacemos</p>
-    <h2>Tres comités, un mismo objetivo: acercar la medicina interna</h2>
+    <div class="head">
+      <p class="cap" style="font-size:14px;letter-spacing:.14em;color:var(--oro);margin-bottom:10px">Qué hacemos</p>
+      <h2>Tres comités, un objetivo: acercar la medicina interna</h2>
+      <p>Cada comité tiene coordinadores, delegados y miembros generales, y trabaja articulado con los demás.</p>
+    </div>
     <div class="cards">
       <article class="card">
-        <div class="ic"><svg viewBox="0 0 24 24"><path d="M3 7l9-4 9 4-9 4-9-4z"/><path d="M7 9v5c0 1.7 2.2 3 5 3s5-1.3 5-3V9"/></svg></div>
+        <div class="ic"><svg viewBox="0 0 24 24"><path d="M3 8l9-4 9 4-9 4-9-4z"/><path d="M7 10v5c0 1.7 2.2 3 5 3s5-1.3 5-3v-5"/></svg></div>
         <h3>Comité académico</h3>
-        <p>Crea espacios presenciales y virtuales para que estudiantes y médicos compartan la medicina interna.</p>
-        <ul><li>Charlas académicas por estudiantes</li><li>Charlas académicas por médicos</li><li>Talleres prácticos</li></ul>
+        <p>Espacios presenciales y virtuales para que estudiantes y médicos compartan la medicina interna.</p>
+        <ul><li>Charlas por estudiantes</li><li>Charlas por médicos</li><li>Talleres prácticos</li></ul>
       </article>
       <article class="card">
-        <div class="ic"><svg viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="4"/><circle cx="12" cy="11" r="3.2"/><path d="M16.5 6.8h.01"/></svg></div>
+        <div class="ic"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="5"/><circle cx="12" cy="12" r="3.5"/><path d="M16.8 7.2h.01"/></svg></div>
         <h3>Comité de redes</h3>
-        <p>Lleva la medicina interna a Instagram y WhatsApp con contenido que enseña, no solo anuncia.</p>
-        <ul><li>Perlas clínicas</li><li>Videos y reels</li><li>Trivias y actividades</li></ul>
+        <p>La medicina interna en Instagram y WhatsApp, con contenido que enseña y no solo anuncia.</p>
+        <ul><li>Perlas clínicas</li><li>Videos y reels</li><li>Trivias</li></ul>
       </article>
       <article class="card">
         <div class="ic"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5 5"/><path d="M8 10.5h5M10.5 8v5"/></svg></div>
         <h3>Comité investigativo</h3>
-        <p>Abre caminos para que los miembros interesados en investigar reciban formación y acompañamiento, desde las ciencias básicas hasta la clínica.</p>
-        <ul><li>Formación en investigación</li><li>Acompañamiento de proyectos</li><li>Red con grupos de investigación</li></ul>
+        <p>Formación y acompañamiento para investigar, desde las ciencias básicas hasta la clínica.</p>
+        <ul><li>Formación</li><li>Acompañamiento</li><li>Red con grupos</li></ul>
       </article>
     </div>
-    <div class="ev">
-      <div><b>Semana de la Medicina Interna</b><span>Jornada anual de actividades académicas del semillero.</span></div>
-      <div><b>Enfoque mensual del paciente</b><span>Un tema clínico al mes, visto desde todos los órganos.</span></div>
-      <div><b>Simposio Cardiorrenometabólico</b><span>Nuestro evento insignia, organizado con aliados académicos.</span></div>
+    <div class="ev"><span class="gold">Nuestros espacios</span>
+      <div class="chips"><span>Semana de la Medicina Interna</span><span>Enfoque mensual del paciente</span><span>Simposio Cardiorrenometabólico</span></div>
     </div>
   </div>
 </section>
 
 <style>
-.team h2{font-size:clamp(30px,3.6vw,44px);margin-bottom:26px}
-.groups{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
-.groups article{border:1px solid var(--line);border-radius:22px;padding:24px}
-.groups h3{font-size:14px;font-family:Montserrat,sans-serif;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--g);margin-bottom:14px}
-.p{display:flex;align-items:center;gap:12px;padding:8px 0}
-.p .av{flex:none;width:42px;height:42px;border-radius:50%;background:var(--soft);color:var(--gd);display:grid;place-items:center;font-weight:700;font-size:15px}
-.p b{display:block;font-weight:600;line-height:1.3}
+.team .head{text-align:center;margin-bottom:30px}
+.team h2{font-size:clamp(30px,3.8vw,46px)}
+.groups{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
+.groups article{border:2px solid var(--line);border-radius:26px;padding:24px 20px;text-align:center}
+.groups h3{font-size:14px;letter-spacing:.12em;margin-bottom:16px;color:#fff;background:var(--g);border-radius:999px;padding:10px 12px}
+.p{display:flex;flex-direction:column;align-items:center;gap:8px;padding:10px 0}
+.p .av{width:74px;height:74px;border-radius:50%;background:var(--soft);border:3px solid var(--g);color:var(--g);display:grid;place-items:center;font:900 20px Montserrat,sans-serif;overflow:hidden}
+.p b{font-size:18px;line-height:1.25}
 @media(max-width:900px){.groups{grid-template-columns:minmax(0,1fr)}}
 </style>
 <section class="band team" id="equipo">
   <div class="wrap">
-    <p class="kick">Equipo coordinador</p>
-    <h2>Quienes sostienen el semillero</h2>
+    <div class="head"><p class="cap" style="font-size:14px;letter-spacing:.14em;color:var(--oro);margin-bottom:10px">Equipo coordinador</p><h2>Quienes sostienen el SIMI</h2></div>
     <div class="groups" id="groups"></div>
   </div>
 </section>
 
 <style>
-.ckm{background:#066533;color:#fff;position:relative;overflow:hidden}
-.ckm .wrap{display:grid;grid-template-columns:auto minmax(0,1fr);gap:clamp(24px,5vw,64px);align-items:center}
-.ckm .mark{font:900 clamp(84px,13vw,170px)/.85 "Playfair Display","Source Serif 4",Georgia,serif;letter-spacing:-.02em;border-right:4px solid var(--oro);padding-right:clamp(20px,4vw,48px)}
-.ckm h2{font:italic 700 clamp(28px,3.4vw,42px)/1.1 "Playfair Display","Source Serif 4",Georgia,serif;margin-bottom:12px}
-.ckm p{max-width:58ch;opacity:.95;margin:0 0 12px}
-.ckm .kick{color:var(--oro)}
-.ckm .acts{margin-top:20px}
-@media(max-width:760px){.ckm .wrap{grid-template-columns:minmax(0,1fr)}.ckm .mark{border-right:0;border-bottom:4px solid var(--oro);padding:0 0 14px;justify-self:start}}
+.ckm{background:#066533;color:#fff}
+.ckm .wrap{display:grid;grid-template-columns:auto minmax(0,1fr);gap:clamp(24px,5vw,60px);align-items:center}
+.ckm .mark{font:900 clamp(84px,12vw,160px)/.85 "Playfair Display",Georgia,serif;border-right:4px solid #F2C94C;padding-right:clamp(20px,4vw,44px)}
+.ckm h2{color:#fff;font-size:clamp(22px,3.2vw,38px);margin-bottom:12px;overflow-wrap:anywhere;hyphens:auto}
+.ckm p{margin:0 0 12px;max-width:58ch}
+.ckm .gold{color:#F2C94C;font-size:clamp(20px,2.2vw,26px)}
+.ckm .btn{background:#F2C94C;border-color:#F2C94C;color:#1E2A24}
+.ckm .btn.line{background:transparent;color:#fff;border-color:rgba(255,255,255,.7)}
+@media(max-width:420px){.ckm h2{font-size:21px;letter-spacing:0}}
+@media(max-width:760px){.ckm .wrap{grid-template-columns:minmax(0,1fr)}.ckm .mark{border-right:0;border-bottom:4px solid #F2C94C;padding:0 0 14px;justify-self:start}}
 </style>
 <section class="band ckm" id="ckm">
   <div class="wrap">
     <div class="mark" aria-hidden="true">CKM</div>
     <div>
-      <p class="kick">Evento insignia</p>
       <h2>I Simposio Cardiorrenometabólico</h2>
-      <p>El 1 de diciembre de 2026 llenamos dos auditorios de la Facultad de Medicina con un día entero dedicado al corazón, el riñón y el metabolismo: conferencias magistrales, seis bloques temáticos y una sesión integradora con panel multidisciplinario.</p>
-      <p>Fue la primera edición. No la última: nos vemos en el II Simposio CKM en 2027.</p>
-      <div class="acts"><a class="btn" href="ckm/certificados/">Descargar o verificar certificados</a><a class="btn ghost" href="ckm/">Ver el simposio</a></div>
+      <p>El 1 de diciembre de 2026 llenamos dos auditorios de la Facultad de Medicina con un día dedicado al corazón, el riñón y el metabolismo.</p>
+      <p class="gold">Fue la primera edición. No la última: nos vemos en 2027.</p>
+      <div class="acts" style="justify-content:flex-start;margin-top:16px"><a class="btn" href="ckm/certificados/">Descargar o verificar certificados</a><a class="btn line" href="ckm/">Ver el simposio</a></div>
     </div>
   </div>
 </section>
 
 <style>
-.contact .two{align-items:center}
-.contact h2{font-size:clamp(30px,3.6vw,44px);margin-bottom:14px}
-.contact p{color:var(--gris);max-width:52ch}
-.clist{display:grid;gap:12px}
-.clist a,.clist div{display:flex;align-items:center;gap:14px;padding:16px 18px;border-radius:16px;background:var(--soft);text-decoration:none;font-weight:600}
-.clist small{display:block;color:var(--gris);font-weight:500}
-.clist svg{flex:none;width:26px;height:26px;fill:none;stroke:var(--g);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-footer{border-top:1px solid var(--line);padding:30px max(5vw,18px) 40px;text-align:center;color:var(--gris);font-size:13px}
-footer .lg{display:flex;justify-content:center;align-items:center;gap:22px 34px;flex-wrap:wrap;margin-bottom:18px}
-footer .lg img{height:48px;width:auto}
+.contact{text-align:center}
+.contact h2{font-size:clamp(30px,3.8vw,46px);margin-bottom:12px}
+.contact .q{max-width:56ch;margin:0 auto 28px;color:var(--gris)}
+.clist{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;max-width:980px;margin:0 auto}
+.clist a,.clist div{display:flex;flex-direction:column;align-items:center;gap:8px;padding:24px 16px;border-radius:24px;background:var(--soft);text-decoration:none}
+.clist b{font:800 15px/1.3 Montserrat,sans-serif;color:var(--gd);word-break:break-word}
+.clist small{color:var(--gris);font-size:15px}
+.clist svg{width:34px;height:34px;fill:none;stroke:var(--g);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+@media(max-width:760px){.clist{grid-template-columns:minmax(0,1fr)}}
+.logos{text-align:center;padding:36px max(5vw,18px) 28px}
+.logos .row{display:flex;justify-content:center;align-items:center;gap:20px 34px;flex-wrap:wrap}
+.logos img{height:64px;width:auto}
+.logos .udea{height:54px}
+.bar{background:var(--g);color:#fff;text-align:center;font:700 12px/1.5 Montserrat,sans-serif;letter-spacing:.08em;text-transform:uppercase;padding:18px 16px}
 </style>
 <section class="band contact" id="contacto">
-  <div class="wrap two">
-    <div>
-      <p class="kick">Contacto</p>
-      <h2>¿Quieres hacer parte del SIMI?</h2>
-      <p>Escríbenos o síguenos para enterarte de las convocatorias, las charlas y las actividades del semillero. Si eres docente o perteneces a un grupo de investigación y quieres trabajar con nosotros, también nos encantará saber de ti.</p>
-    </div>
-    <div class="clist">
-      <a href="mailto:grupo.simi@udea.edu.co"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M3.5 7l8.5 6 8.5-6"/></svg><span>grupo.simi@udea.edu.co<small>Correo del semillero</small></span></a>
-      <a href="https://www.instagram.com/simiudea/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="5"/><circle cx="12" cy="12" r="3.5"/><path d="M16.8 7.2h.01"/></svg><span>@simiudea<small>Instagram</small></span></a>
-      <div><svg viewBox="0 0 24 24"><path d="M12 21s-6-5.3-6-10a6 6 0 0 1 12 0c0 4.7-6 10-6 10z"/><circle cx="12" cy="11" r="2.3"/></svg><span>Facultad de Medicina, Universidad de Antioquia<small>Medellín, Antioquia</small></span></div>
-    </div>
+  <p class="cap" style="font-size:14px;letter-spacing:.14em;color:var(--oro);margin-bottom:10px">Contacto</p>
+  <h2>¿Quieres hacer parte del SIMI?</h2>
+  <p class="q"><span class="gold" style="font-size:21px">Escríbenos o síguenos</span> para enterarte de convocatorias, charlas y actividades. Si eres docente o haces parte de un grupo de investigación y quieres trabajar con nosotros, también queremos saber de ti.</p>
+  <div class="clist">
+    <a href="mailto:grupo.simi@udea.edu.co"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M3.5 7l8.5 6 8.5-6"/></svg><b>grupo.simi@udea.edu.co</b><small>Correo del semillero</small></a>
+    <a href="https://www.instagram.com/simiudea/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="5"/><circle cx="12" cy="12" r="3.5"/><path d="M16.8 7.2h.01"/></svg><b>@simiudea</b><small>Instagram</small></a>
+    <div><svg viewBox="0 0 24 24"><path d="M12 21s-6-5.3-6-10a6 6 0 0 1 12 0c0 4.7-6 10-6 10z"/><circle cx="12" cy="11" r="2.3"/></svg><b>Facultad de Medicina, UdeA</b><small>Medellín, Antioquia</small></div>
   </div>
 </section>
 <footer>
-  <div class="lg"><img src="assets/simi-logo.png" alt="SIMI" width="48" height="48"><img src="assets/udea.png" alt="Universidad de Antioquia, Facultad de Medicina"><img src="assets/medinterna.png" alt="Medicina Interna UdeA"></div>
-  <div>SIMI · Semillero de Investigación en Medicina Interna · Facultad de Medicina, Universidad de Antioquia · Serial SI-0290</div>
+  <div class="logos"><div class="row">
+    <img src="assets/simi-logo.png" alt="SIMI" width="64" height="64">
+    <img src="assets/medinterna.png" alt="Medicina Interna UdeA">
+    <img src="assets/gic.png" alt="Grupo de Investigación en Cardiología UdeA">
+    <img src="assets/noches.png" alt="Noches de Medicina Interna">
+    <img class="udea" src="assets/udea.png" alt="Universidad de Antioquia, Facultad de Medicina">
+  </div></div>
+  <div class="bar">SIMI · Semillero de Investigación en Medicina Interna · Facultad de Medicina, Universidad de Antioquia · SI-0290</div>
 </footer>
 
 <script>
@@ -256,6 +266,9 @@ footer .lg img{height:48px;width:auto}
     }
     g.append(a);
   }
+  const m = document.getElementById('menu'), l = document.getElementById('links');
+  m.addEventListener('click', () => { const o = l.classList.toggle('open'); m.setAttribute('aria-expanded', o); });
+  l.addEventListener('click', (e) => { if (e.target.closest('a')) { l.classList.remove('open'); m.setAttribute('aria-expanded', 'false'); } });
 }
 </script>
 </body>
