@@ -238,6 +238,20 @@ footer{text-align:center;color:var(--gris);font-size:12px;padding:18px 16px 32px
   } });
 
   const say = (txt, kind) => { msg.textContent = txt; msg.className = 'msg on ' + kind; };
+  const SAFE = !!(window.isSecureContext && window.crypto && crypto.subtle);
+  if (!SAFE && /simiudea\.com$/.test(location.hostname)) {
+    fetch('https://' + location.host + '/favicon.png', { mode: 'no-cors', cache: 'no-store' })
+      .then(() => location.replace('https://' + location.host + location.pathname + location.hash)).catch(() => {});
+  }
+  const noSafe = (box) => {
+    box.className = (box === msg ? 'msg on err' : 'vres on bad');
+    box.replaceChildren();
+    const t = document.createElement('div');
+    t.textContent = 'Estamos activando la conexión segura (https) de simiudea.com y la búsqueda todavía no funciona aquí. Mientras tanto, descarga o verifica tu certificado en este enlace: ';
+    const a = document.createElement('a'); a.href = 'https://claude.ai/artifact/BD62z8So5VrcoXe8bmKRVP' + location.hash; a.target = '_blank'; a.rel = 'noopener';
+    a.textContent = 'página de certificados del simposio'; a.style.fontWeight = '700';
+    t.append(a); box.append(t);
+  };
   const hush = () => { msg.className = 'msg'; };
   const normDoc = (s) => { s = s.normalize('NFKC').toUpperCase().replace(/[^A-Z0-9]/g, ''); return /^\d+$/.test(s) ? s.replace(/^0+/, '') : s; };
   const unb64 = (s) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
@@ -318,6 +332,7 @@ footer{text-align:center;color:var(--gris);font-size:12px;padding:18px 16px 32px
 
   form.addEventListener('submit', async (e) => {
     e.preventDefault();
+    if (!SAFE) { noSafe(msg); return; }
     const v = input.value.trim();
     if (!v) { say('Escribe tu número de documento.', 'err'); input.focus(); return; }
     go.disabled = true; say('Buscando…', 'wait');
@@ -364,6 +379,7 @@ footer{text-align:center;color:var(--gris);font-size:12px;padding:18px 16px 32px
     if (rows) { const dl = el('dl'); for (const [k, v] of rows) dl.append(el('dt', '', k), el('dd', '', v)); vres.append(dl); }
   }
   async function verify(raw) {
+    if (!SAFE) { noSafe(vres); return; }
     const c = cleanCode(raw);
     if (c.length !== 12) { vshow(false, 'El código debe tener 12 caracteres después de «CKM».'); return; }
     vshow(true, 'Verificando…');
