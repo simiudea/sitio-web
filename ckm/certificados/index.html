@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Certificados · I Simposio CKM</title>
+<link rel="icon" href="../../favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,700;0,900;1,700&family=Roboto+Condensed:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: formal, celebratory, institutional; the SIMI speaking to its attendees.
+   IDEA: the event's own escarapela: green block with CKM, gold hand-drawn wave, white card.
+   PICTURE: the lookup form itself, then the attendee's real certificate rendered large.
+   COLOUR and TYPE: brand green #066533, gold #F2C94C, ink #1E2A24; Playfair Display + Montserrat + Roboto Condensed.
+   LAYOUT: full-bleed green header, one calm centred column for the tool, green "puerta abierta" band, logo wall, footer. */
+:root{color-scheme:light dark;--verde:#066533;--oro:#F2C94C;--bg:light-dark(#fff,#0d1611);--ink:light-dark(#1E2A24,#eef2ee);--gris:light-dark(#59625C,#a9b3ac);--card:light-dark(#fff,#142019);--line:light-dark(#dfe5e0,#26352c);--soft:light-dark(#eef5f0,#17261d)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Montserrat,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(28px,4vw,64px) max(5vw,16px)}
+.wrap{max-width:1040px;margin:0 auto}
+.rc{font-family:"Roboto Condensed",Arial Narrow,sans-serif;text-transform:uppercase;letter-spacing:.16em}
+a{color:inherit}
+button,input{font:inherit}
+:focus-visible{outline:3px solid var(--oro);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{background:var(--verde);color:#fff;position:relative;overflow:hidden;padding-bottom:clamp(36px,5vw,64px)}
+.rings{position:absolute;right:-60px;top:-70px;width:300px;height:300px;pointer-events:none}
+.aval{display:inline-flex;flex-direction:column;gap:6px;background:#fff;border-radius:16px;padding:10px 16px 12px;color:#59625C}
+.aval span{font-size:11px;letter-spacing:.2em}
+.aval img{display:block;width:min(340px,70vw);height:auto}
+.mark{display:flex;align-items:center;gap:clamp(16px,3vw,32px);margin-top:clamp(22px,3vw,36px);flex-wrap:wrap}
+.ckm{font:900 clamp(84px,15vw,168px)/.85 "Playfair Display",Georgia,serif;letter-spacing:-.02em}
+.sep{width:4px;align-self:stretch;background:var(--oro);border-radius:2px;min-height:96px}
+.sub .i{font:italic 700 clamp(26px,3.6vw,40px)/1.05 "Playfair Display",Georgia,serif}
+.sub .c{font-size:clamp(15px,2vw,21px);letter-spacing:.09em;margin-top:6px}
+.sub .d{font-size:clamp(13px,1.6vw,16px);letter-spacing:.32em;margin-top:8px;opacity:.9}
+@media(max-width:600px){.mark{flex-direction:column;align-items:flex-start;gap:14px}.sep{min-height:0;height:4px;width:84px;align-self:auto}.row .btn{flex:1 1 100%}}
+.back{display:inline-flex;margin-bottom:18px;color:#fff;text-decoration:none;font-weight:600;font-size:14px;opacity:.9;position:relative}
+.wave{display:block;width:100%;height:34px;margin-top:-17px;position:relative}
+</style>
+<header class="top band">
+  <svg class="rings" viewBox="0 0 300 300" aria-hidden="true"><circle cx="150" cy="150" r="110" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="3"/><circle cx="150" cy="150" r="140" fill="none" stroke="#fff" stroke-opacity=".18" stroke-width="3"/></svg>
+  <div class="wrap">
+    <a class="back" href="../">← Simposio CKM</a>
+    <div class="aval"><span class="rc">Avalado por</span><img src="avales.png" alt="Universidad de Antioquia, Facultad de Medicina · Asociación Colombiana de Medicina Interna · ACP Colombia Chapter" width="1200" height="138"></div>
+    <div class="mark">
+      <div class="ckm" aria-label="CKM">CKM</div>
+      <div class="sep" aria-hidden="true"></div>
+      <div class="sub"><div class="i">I Simposio</div><div class="c rc">Cardiorrenometabólico</div><div class="d rc">1 · Dic · 2026</div></div>
+    </div>
+  </div>
+</header>
+<svg class="wave" viewBox="0 0 1200 34" preserveAspectRatio="none" aria-hidden="true"><path d="M0 18 C 80 4, 150 30, 240 17 S 400 3, 490 18 S 650 32, 745 16 S 905 2, 1000 17 S 1130 30, 1200 15" fill="none" stroke="#F2C94C" stroke-width="5" stroke-linecap="round"/></svg>
+
+<style>
+.tool{text-align:center}
+h1{font:italic 700 clamp(32px,4.4vw,50px)/1.08 "Playfair Display",Georgia,serif;margin:4px 0 12px;text-wrap:balance}
+.lead{color:var(--gris);max-width:58ch;margin:0 auto 26px}
+.form{max-width:520px;margin:0 auto;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:22px;text-align:left;box-shadow:0 10px 30px -18px rgba(6,101,51,.45)}
+.form label{display:block;font-weight:600;margin-bottom:8px}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+.row input{flex:1 1 220px;height:52px;border:1.5px solid var(--line);border-radius:12px;padding:0 14px;font-size:18px;background:var(--bg);color:var(--ink);letter-spacing:.04em}
+.row input:focus{border-color:var(--verde)}
+.btn{height:52px;border:0;border-radius:12px;padding:0 22px;background:var(--verde);color:#fff;font-weight:700;cursor:pointer}
+.btn:disabled{opacity:.6;cursor:progress}
+.btn.alt{background:transparent;color:var(--verde);border:1.5px solid var(--verde)}
+:root[data-theme=dark] .btn.alt{color:#7fd3a3;border-color:#7fd3a3}
+.hint{font-size:13px;color:var(--gris);margin:10px 0 0}
+.msg{margin-top:16px;padding:14px 16px;border-radius:12px;font-size:15px;display:none}
+.msg.on{display:block}
+.msg.err{background:light-dark(#fdf3f0,#2a1915);border:1px solid light-dark(#f0cfc5,#5a2f25)}
+.msg.wait{background:var(--soft)}
+.sample{font-size:13px;color:var(--gris);margin:14px auto 0;max-width:520px}
+</style>
+<main class="band tool">
+  <div class="wrap">
+    <p class="rc" style="color:var(--verde);font-weight:700;font-size:13px;margin:0">Entrega de certificados</p>
+    <h1>Descarga tu certificado</h1>
+    <p class="lead">Para asistentes, ponentes, panelistas, moderación, comité organizador y voluntariado. Escribe tu número de documento y obtén al instante tus certificados en PDF, cada uno con su código de verificación.</p>
+    <form class="form" id="f" autocomplete="off" novalidate>
+      <label for="doc">Número de documento</label>
+      <div class="row">
+        <input id="doc" name="doc" inputmode="text" autocapitalize="characters" spellcheck="false" placeholder="Ej.: 1001234567" required>
+        <button class="btn" id="go" type="submit">Buscar mi certificado</button>
+      </div>
+      <p class="hint">Con o sin puntos. Tu documento no sale de este dispositivo: la búsqueda se hace aquí mismo.</p>
+      <div class="msg" id="msg" role="status" aria-live="polite"></div>
+    </form>
+    <p class="sample" id="sample" hidden>Vista previa: prueba con el documento 1001234567 (asistente de ejemplo).</p>
+  </div>
+</main>
+
+<style>
+.res{display:none;padding-top:0}
+.res.on{display:block}
+.res h2{font:700 clamp(26px,3.2vw,36px)/1.15 "Playfair Display",Georgia,serif;margin:0 0 6px;text-align:center;text-wrap:balance}
+.res .meta{text-align:center;color:var(--gris);margin:0 0 22px}
+.cert{max-width:980px;margin:0 auto 40px}
+.cert h3{font:600 15px/1.3 Montserrat,sans-serif;margin:0 0 10px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.tag{background:var(--verde);color:#fff;border-radius:999px;padding:3px 12px;font-size:13px}
+.code{font-family:"Roboto Condensed",sans-serif;letter-spacing:.08em;color:var(--gris);font-weight:400}
+.sheet{background:#fff;border-radius:10px;box-shadow:0 24px 60px -28px rgba(0,0,0,.45),0 0 0 1px var(--line);aspect-ratio:792/612;display:grid;place-items:center;overflow:hidden}
+.sheet img{width:100%;height:100%;display:block}
+.sheet .ph{color:#59625C;font-size:14px;padding:16px;text-align:center}
+.acts{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:18px}
+.acts a.btn{display:inline-flex;align-items:center;text-decoration:none}
+.fb{font-size:13px;color:var(--gris);text-align:center;max-width:62ch;margin:12px auto 0;min-height:1em}
+.again{text-align:center}
+</style>
+<section class="band res" id="res" aria-labelledby="rt">
+  <div class="wrap">
+    <h2 id="rt"></h2>
+    <p class="meta" id="rm"></p>
+    <div id="list"></div>
+    <div class="again"><button class="btn alt" id="again" type="button">Buscar otro documento</button></div>
+  </div>
+</section>
+
+<style>
+.ver{background:var(--soft)}
+.ver .in{max-width:980px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:clamp(20px,4vw,48px);align-items:start}
+.ver h2{font:italic 700 clamp(28px,3.4vw,40px)/1.08 "Playfair Display",Georgia,serif;margin:6px 0 10px}
+.ver p{color:var(--gris);margin:0 0 10px}
+.vbox{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:20px}
+.vbox label{display:block;font-weight:600;margin-bottom:8px}
+.vbox .row input{text-transform:uppercase;font-family:"Roboto Condensed",sans-serif;letter-spacing:.1em}
+.vres{margin-top:16px;border-radius:14px;padding:16px;display:none}
+.vres.on{display:block}
+.vres.ok{background:light-dark(#eaf6ee,#13281b);border:1.5px solid var(--verde)}
+.vres.bad{background:light-dark(#fdf3f0,#2a1915);border:1.5px solid light-dark(#e3a493,#7a3b2d)}
+.vres .h{font-weight:700;display:flex;gap:8px;align-items:center;margin-bottom:8px}
+.vres dl{margin:0;display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;font-size:15px}
+.vres dt{color:var(--gris)}.vres dd{margin:0;font-weight:600}
+@media(max-width:700px){.ver .in{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band ver" id="verificar" aria-labelledby="vt">
+  <div class="in">
+    <div>
+      <p class="rc" style="color:var(--verde);font-weight:700;font-size:13px;margin:0">Validez</p>
+      <h2 id="vt">Verificar un certificado</h2>
+      <p>Cada certificado lleva un código único y un QR. Al escanearlo o escribir el código aquí, ves a nombre de quién se emitió y en qué calidad.</p>
+      <p>Si los datos no coinciden con el PDF que tienes en la mano, el certificado fue alterado.</p>
+    </div>
+    <form class="vbox" id="vf" autocomplete="off" novalidate>
+      <label for="vc">Código de verificación</label>
+      <div class="row">
+        <input id="vc" name="vc" spellcheck="false" autocapitalize="characters" placeholder="CKM-XXXX-XXXX-XXXX">
+        <button class="btn" id="vgo" type="submit">Verificar</button>
+      </div>
+      <div class="vres" id="vres" role="status" aria-live="polite"></div>
+    </form>
+  </div>
+</section>
+
+<style>
+.door{background:var(--verde);color:#fff}
+.door .grid{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:clamp(24px,4vw,56px);align-items:center}
+.door h2{font:italic 700 clamp(32px,4.2vw,48px)/1.05 "Playfair Display",Georgia,serif;margin:0 0 14px;text-wrap:balance}
+.door p{margin:0 0 12px;max-width:56ch;opacity:.95}
+.stat{font-weight:700;letter-spacing:.14em;font-size:14px;color:var(--oro)}
+.next{background:#fff;color:#1E2A24;border-radius:20px;padding:24px;position:relative}
+.next .n{font:900 clamp(64px,9vw,104px)/.9 "Playfair Display",Georgia,serif;color:var(--verde)}
+.next .t{font:italic 700 24px/1.15 "Playfair Display",Georgia,serif;margin:4px 0 6px}
+.next .y{color:#59625C;margin:0 0 16px}
+.next a{display:flex;align-items:center;gap:8px;font-weight:600;color:var(--verde);text-decoration:none;padding:8px 0;border-top:1px solid #e3e8e4}
+.next a:hover{text-decoration:underline}
+@media(max-width:760px){.door .grid{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band door">
+  <div class="wrap grid">
+    <div>
+      <p class="rc stat">2 salas · 20 conferencias · 1 caso clínico integrador</p>
+      <h2>Esta fue la primera edición. No la última.</h2>
+      <p>Gracias por llenar los auditorios el 1 de diciembre. El Simposio Cardiorrenometabólico nació en el Semillero de Investigación en Medicina Interna (SIMI) de la Universidad de Antioquia y vuelve con una segunda edición.</p>
+      <p>Mientras tanto, el semillero sigue: sesiones académicas, investigación y nuevas actividades durante el año.</p>
+    </div>
+    <aside class="next" aria-label="Próxima edición">
+      <div class="n">II</div>
+      <div class="t">Simposio CKM · 2027</div>
+      <p class="y">Fecha por anunciar. Síguenos para enterarte primero.</p>
+      <a href="https://www.instagram.com/simiudea/" target="_blank" rel="noopener">Instagram @simiudea</a>
+      <a href="mailto:grupo.simi@udea.edu.co">grupo.simi@udea.edu.co</a>
+    </aside>
+  </div>
+</section>
+
+<style>
+.help{max-width:760px;margin:0 auto}
+.help h3{font:700 22px/1.2 "Playfair Display",Georgia,serif;margin:0 0 10px}
+.help details{border-top:1px solid var(--line);padding:14px 0}
+.help summary{cursor:pointer;font-weight:600}
+.help details p{color:var(--gris);margin:8px 0 0}
+.logos{text-align:center;padding-top:0}
+.logos .rc{font-size:12px;color:var(--gris);margin:0 0 12px}
+.logos .pl{display:inline-block;background:#fff;border-radius:16px;padding:12px 18px}
+.logos img{display:block;width:min(560px,82vw);height:auto}
+footer{text-align:center;color:var(--gris);font-size:12px;padding:18px 16px 32px;border-top:1px solid var(--line)}
+</style>
+<section class="band">
+  <div class="help">
+    <h3>Preguntas frecuentes</h3>
+    <details><summary>Asistí y no aparezco</summary><p>El certificado de asistencia se entrega a quienes validaron su ingreso el 1 de diciembre. Si asististe y la búsqueda no te lo entrega, envía una foto de tu escarapela con tu nombre completo y número de documento a grupo.simi@udea.edu.co, y revisamos tu caso.</p></details>
+    <details><summary>Mi nombre tiene un error</summary><p>Escríbenos a grupo.simi@udea.edu.co indicando cómo debe aparecer, y te enviamos el certificado corregido.</p></details>
+    <details><summary>El botón de descarga no funciona en mi celular</summary><p>Usa «Abrir PDF», o mantén presionada la imagen del certificado y elige «Guardar imagen». Desde un computador la descarga suele ser más sencilla.</p></details>
+    <details><summary>¿Cómo se verifica un certificado?</summary><p>Escanea el QR de la esquina inferior izquierda, o escribe el código en la sección «Verificar un certificado» de esta página. La verificación muestra el nombre, el rol y los últimos cuatro dígitos del documento del titular.</p></details>
+    <details><summary>Tuve varios roles en el simposio</summary><p>Al buscar tu documento verás todos los certificados que te corresponden (por ejemplo, ponente y panelista), cada uno con su propio código.</p></details>
+  </div>
+</section>
+<section class="band logos">
+  <p class="rc">Organizan</p>
+  <div class="pl"><img src="organizan.png" alt="SIMI · Grupo de Interés en Medicina Interna UCC · Grupo de Investigación en Cardiología UdeA · Medicina Interna UdeA · Noches de Medicina Interna" width="1200" height="196"></div>
+</section>
+<footer class="rc">1 Dic 2026 · Facultad de Medicina, UdeA · <a href="../../">simiudea.com</a></footer>
+
+<script src="pdf-lib.min.js"></script>
+<script src="fontkit.umd.min.js"></script>
+<script src="qrcode.js"></script>
+<script src="cert.js"></script>
+<script>
+{
+  const $ = (id) => document.getElementById(id);
+  const form = $('f'), input = $('doc'), go = $('go'), msg = $('msg');
+  const res = $('res'), list = $('list');
+  const enc = new TextEncoder(), dec = new TextDecoder();
+  let assets = null;
+  const blobs = [];
+  const dlP = Promise.resolve({ save: ({ filename, data }) => {
+    const u = URL.createObjectURL(data), a = document.createElement('a');
+    a.href = u; a.download = filename; document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(u), 4000); return Promise.resolve({ status: 'saved' });
+  } });
+
+  const say = (txt, kind) => { msg.textContent = txt; msg.className = 'msg on ' + kind; };
+  const hush = () => { msg.className = 'msg'; };
+  const normDoc = (s) => { s = s.normalize('NFKC').toUpperCase().replace(/[^A-Z0-9]/g, ''); return /^\d+$/.test(s) ? s.replace(/^0+/, '') : s; };
+  const unb64 = (s) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
+  const hex = (b) => [...new Uint8Array(b)].map((x) => x.toString(16).padStart(2, '0')).join('');
+  const sha = async (t) => new Uint8Array(await crypto.subtle.digest('SHA-256', enc.encode(t)));
+  const open = async (keyBytes, iv, ct) => {
+    const k = await crypto.subtle.importKey('raw', keyBytes, 'AES-GCM', false, ['decrypt']);
+    return JSON.parse(dec.decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: unb64(iv) }, k, unb64(ct))));
+  };
+  const fmtCode = (c) => 'CKM-' + c.slice(0, 4) + '-' + c.slice(4, 8) + '-' + c.slice(8, 12);
+  const el = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
+
+  const dataP = fetch('data.json').then((r) => { if (!r.ok) throw 0; return r.json(); })
+    .then((d) => { if (d.sample) $('sample').hidden = false; return d; });
+
+  const bin = (n) => fetch(n).then((r) => { if (!r.ok) throw new Error(n); return r.arrayBuffer(); });
+  const loadAssets = () => assets || (assets = Promise.all(['plantilla.pdf', 'pf-bi.ttf', 'pf-b.ttf', 'm-r.ttf', 'm-b.ttf'].map(bin))
+    .then(([tpl, pfBI, pfB, mR, mB]) => ({ tpl, pfBI, pfB, mR, mB })));
+
+  async function lookup(raw) {
+    const d = await dataP, doc = normDoc(raw);
+    if (!doc) return null;
+    const key = await crypto.subtle.importKey('raw', enc.encode(doc), 'PBKDF2', false, ['deriveBits']);
+    const bits = new Uint8Array(await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt: unb64(d.salt), iterations: d.iter }, key, 512));
+    const idx = hex(await crypto.subtle.digest('SHA-256', bits.slice(32))).slice(0, 32);
+    const rec = d.r.find((r) => r[0] === idx);
+    return rec ? open(bits.slice(0, 32), rec[1], rec[2]) : null;
+  }
+
+  let pdfjsP = null;
+  const loadPdfjs = () => pdfjsP || (pdfjsP = new Promise((ok, ko) => {
+    const s = document.createElement('script'); s.src = 'pdf.min.js';
+    s.onload = () => { pdfjsLib.GlobalWorkerOptions.workerSrc = 'pdf.worker.min.js'; ok(pdfjsLib); };
+    s.onerror = ko; document.head.appendChild(s);
+  }));
+  async function preview(bytes, sheet) {
+    try {
+      const lib = await loadPdfjs();
+      const pdf = await lib.getDocument({ data: bytes.slice(0) }).promise;
+      const page = await pdf.getPage(1);
+      const vp = page.getViewport({ scale: 2.5 });
+      const c = document.createElement('canvas'); c.width = vp.width; c.height = vp.height;
+      await page.render({ canvasContext: c.getContext('2d'), viewport: vp }).promise;
+      const img = new Image(); img.alt = 'Vista previa del certificado'; img.src = c.toDataURL('image/png');
+      sheet.replaceChildren(img);
+    } catch (e) { sheet.replaceChildren(el('span', 'ph', 'La vista previa no está disponible en este dispositivo, pero tu PDF está listo.')); }
+  }
+
+  const fname = (role, n) => (role.titulo === 'Reconocimiento' ? 'Reconocimiento ' + role.label : 'Certificado de asistencia') + ' CKM - ' + n.normalize('NFC').replace(/[^\p{L}\p{N} .\-]/gu, '').trim() + '.pdf';
+
+  async function card(c, d, dl) {
+    const role = ROLES[c.r] || ROLES.asistente;
+    const box = el('article', 'cert');
+    const h = el('h3'); h.append(el('span', 'tag', role.titulo === 'Reconocimiento' ? 'Reconocimiento · ' + role.label : role.titulo), el('span', 'code', fmtCode(c.c)));
+    const sheet = el('div', 'sheet'); sheet.append(el('span', 'ph', 'Preparando tu certificado…'));
+    const acts = el('div', 'acts'), fb = el('p', 'fb');
+    const b = el('button', 'btn', 'Descargar PDF'); b.type = 'button'; b.disabled = true;
+    const a = el('a', 'btn alt', 'Abrir PDF'); a.target = '_blank'; a.rel = 'noopener'; a.hidden = true;
+    acts.append(b, a); box.append(h, sheet, acts, fb); list.append(box);
+    const bytes = await buildCert(PDFLib, fontkit, qrcode, await loadAssets(),
+      { nombre: c.n, tipo: c.t, doc: c.d, rol: c.r, codigo: fmtCode(c.c), url: d.url + '#v-' + c.c.toLowerCase() });
+    const url = URL.createObjectURL(new Blob([bytes], { type: 'application/pdf' })); blobs.push(url);
+    a.href = url; a.hidden = false;
+    if (dl) {
+      b.disabled = false;
+      b.addEventListener('click', async () => {
+        try { await dl.save({ filename: fname(role, c.n), data: new Blob([bytes], { type: 'application/pdf' }) }); fb.textContent = 'Certificado descargado.'; }
+        catch (e) {
+          const k = e && e.code;
+          if (k === 'declined') fb.textContent = 'Descarga cancelada. Puedes intentarlo de nuevo.';
+          else if (k === 'rate_limited') fb.textContent = 'Espera un momento y vuelve a intentarlo.';
+          else { b.hidden = true; fb.textContent = 'La descarga directa no está disponible aquí. Usa «Abrir PDF» o guarda la imagen.'; }
+        }
+      });
+    } else { b.hidden = true; fb.textContent = 'Usa «Abrir PDF» para guardarlo, o mantén presionada la imagen y elige «Guardar imagen».'; }
+    preview(bytes, sheet);
+  }
+
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const v = input.value.trim();
+    if (!v) { say('Escribe tu número de documento.', 'err'); input.focus(); return; }
+    go.disabled = true; say('Buscando…', 'wait');
+    try {
+      const certs = await lookup(v);
+      if (certs && certs.p) {
+        say('Hola, ' + certs.n.split(' ')[0] + '. Estás en la lista de inscritos, pero no tenemos registrada la validación de tu ingreso el 1 de diciembre. Si asististe, envía una foto de tu escarapela con tu nombre completo y número de documento a grupo.simi@udea.edu.co y revisamos tu caso.', 'err');
+        return;
+      }
+      if (!certs || !certs.length) {
+        say('No encontramos certificados para ese documento. Revisa que esté igual al de tu inscripción. Si participaste y aun así no apareces, escríbenos a grupo.simi@udea.edu.co con tu nombre completo y documento.', 'err');
+        return;
+      }
+      hush();
+      const order = Object.keys(ROLES);
+      certs.sort((x, y) => order.indexOf(x.r) - order.indexOf(y.r));
+      const first = certs[0].n.replace(/^Dra?\.\s+/, '').split(' ')[0];
+      $('rt').textContent = '¡Listo, ' + first + '! ' + (certs.length > 1 ? 'Estos son tus ' + certs.length + ' certificados' : 'Este es tu certificado');
+      $('rm').textContent = certs[0].n + ' · ' + certs[0].t + ' ' + certs[0].d;
+      blobs.splice(0).forEach((u) => URL.revokeObjectURL(u));
+      list.replaceChildren();
+      res.classList.add('on');
+      res.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      const d = await dataP, dl = await dlP;
+      for (const c of certs) await card(c, d, dl);
+    } catch (err) {
+      say('Algo falló al generar el certificado. Recarga la página e inténtalo de nuevo.', 'err');
+    } finally { go.disabled = false; }
+  });
+
+  $('again').addEventListener('click', () => {
+    res.classList.remove('on'); input.value = ''; hush();
+    window.scrollTo({ top: form.getBoundingClientRect().top + scrollY - 120, behavior: 'smooth' });
+    input.focus({ preventScroll: true });
+  });
+  input.addEventListener('focus', () => { loadAssets(); }, { once: true });
+
+  // Verificación
+  const vf = $('vf'), vc = $('vc'), vres = $('vres');
+  const cleanCode = (s) => s.toUpperCase().replace(/[^A-Z0-9]/g, '').replace(/^CKM/, '').replace(/O/g, '0').replace(/[IL]/g, '1');
+  function vshow(ok, title, rows) {
+    vres.className = 'vres on ' + (ok ? 'ok' : 'bad');
+    const h = el('div', 'h', (ok ? '✓ ' : '✕ ') + title); vres.replaceChildren(h);
+    if (rows) { const dl = el('dl'); for (const [k, v] of rows) dl.append(el('dt', '', k), el('dd', '', v)); vres.append(dl); }
+  }
+  async function verify(raw) {
+    const c = cleanCode(raw);
+    if (c.length !== 12) { vshow(false, 'El código debe tener 12 caracteres después de «CKM».'); return; }
+    vshow(true, 'Verificando…');
+    const d = await dataP;
+    const vi = hex(await sha('ckm-v|' + c)).slice(0, 32);
+    const rec = d.vr.find((r) => r[0] === vi);
+    if (!rec) { vshow(false, 'Este código no corresponde a ningún certificado emitido por el I Simposio CKM.'); return; }
+    const o = await open(await sha('ckm-k|' + c), rec[1], rec[2]);
+    const role = ROLES[o.r] || ROLES.asistente;
+    vshow(true, 'Certificado válido', [['Código', fmtCode(c)], ['Titular', o.n], ['Documento', o.d],
+      ['Calidad', role.titulo === 'Reconocimiento' ? role.label : 'Asistente (8 horas)'],
+      ['Evento', 'I Simposio Cardiorrenometabólico · 1 de diciembre de 2026 · Facultad de Medicina, Universidad de Antioquia']]);
+  }
+  vf.addEventListener('submit', (e) => { e.preventDefault(); verify(vc.value).catch(() => vshow(false, 'No se pudo verificar. Recarga la página e inténtalo de nuevo.')); });
+  function fromHash() {
+    const m = /^#v-([0-9a-z]{12})$/i.exec(location.hash);
+    if (!m) return;
+    vc.value = fmtCode(m[1].toUpperCase());
+    $('verificar').scrollIntoView({ block: 'start' });
+    verify(m[1]).catch(() => vshow(false, 'No se pudo verificar. Recarga la página e inténtalo de nuevo.'));
+  }
+  addEventListener('hashchange', fromHash); fromHash();
+
+  dataP.catch(() => say('No se pudo cargar la lista de certificados. Recarga la página.', 'err'));
+}
+</script>
+</body>
+</html>
