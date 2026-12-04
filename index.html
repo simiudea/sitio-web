@@ -170,13 +170,14 @@ a{color:inherit}
 <style>
 .team .head{text-align:center;margin-bottom:30px}
 .team h2{font-size:clamp(30px,3.8vw,46px)}
-.groups{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
+.groups{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px}
 .groups article{border:2px solid var(--line);border-radius:26px;padding:24px 20px;text-align:center}
 .groups h3{font-size:14px;letter-spacing:.12em;margin-bottom:16px;color:#fff;background:var(--g);border-radius:999px;padding:10px 12px}
 .p{display:flex;flex-direction:column;align-items:center;gap:8px;padding:10px 0}
 .p .av{width:74px;height:74px;border-radius:50%;background:var(--soft);border:3px solid var(--g);color:var(--g);display:grid;place-items:center;font:900 20px Montserrat,sans-serif;overflow:hidden}
 .p b{font-size:18px;line-height:1.25}
-@media(max-width:900px){.groups{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:1000px){.groups{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.groups{grid-template-columns:minmax(0,1fr)}}
 </style>
 <section class="band team" id="equipo">
   <div class="wrap">
@@ -249,9 +250,10 @@ a{color:inherit}
 <script>
 {
   const T = [
-    ['Coordinación general', ['Luis Miguel Robles Barbosa', 'Jesús David Hernández Salgado', 'Juanita Chaves Rubio']],
+    ['Coordinación general', ['Luis Miguel Robles Barbosa', 'Jesús David Hernández Salgado']],
     ['Coordinación académica', ['Felipe Orozco Marín', 'Juan José López Botero']],
     ['Coordinación investigativa', ['Victoria Palencia Siria', 'María Alejandra Rincón López']],
+    ['Coordinación de redes', ['Juanita Chaves Rubio', 'Valeria Correa Valencia']],
   ];
   const ini = (n) => n.split(' ').filter((w) => w.length > 2).slice(0, 2).map((w) => w[0]).join('');
   const g = document.getElementById('groups');
