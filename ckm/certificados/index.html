@@ -264,7 +264,7 @@ footer{text-align:center;color:var(--gris);font-size:12px;padding:18px 16px 32px
   const fmtCode = (c) => 'CKM-' + c.slice(0, 4) + '-' + c.slice(4, 8) + '-' + c.slice(8, 12);
   const el = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
 
-  const dataP = fetch('data.json').then((r) => { if (!r.ok) throw 0; return r.json(); })
+  const dataP = fetch('data.json?v=' + Date.now(), { cache: 'no-store' }).then((r) => { if (!r.ok) throw 0; return r.json(); })
     .then((d) => { if (d.sample) $('sample').hidden = false; return d; });
 
   const bin = (n) => fetch(n).then((r) => { if (!r.ok) throw new Error(n); return r.arrayBuffer(); });
@@ -312,7 +312,7 @@ footer{text-align:center;color:var(--gris);font-size:12px;padding:18px 16px 32px
     const a = el('a', 'btn alt', 'Abrir PDF'); a.target = '_blank'; a.rel = 'noopener'; a.hidden = true;
     acts.append(b, a); box.append(h, sheet, acts, fb); list.append(box);
     const bytes = await buildCert(PDFLib, fontkit, qrcode, await loadAssets(),
-      { nombre: c.n, tipo: c.t, doc: c.d, rol: c.r, codigo: fmtCode(c.c), url: d.url + '#v-' + c.c.toLowerCase() });
+      { nombre: c.n, tipo: c.t, doc: c.d, rol: c.r, codigo: fmtCode(c.c), url: 'https://simiudea.com/ckm/certificados/#v-' + c.c.toLowerCase() });
     const url = URL.createObjectURL(new Blob([bytes], { type: 'application/pdf' })); blobs.push(url);
     a.href = url; a.hidden = false;
     if (dl) {
