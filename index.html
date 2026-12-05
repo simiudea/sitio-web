@@ -159,7 +159,9 @@ a{color:inherit}
 .tabs button{min-height:44px;padding:0 16px;border-radius:999px;border:2px solid var(--g);background:#fff;color:var(--g);font:800 12.5px/1 Montserrat,sans-serif;text-transform:uppercase;letter-spacing:.06em;cursor:pointer}
 .tabs button[aria-pressed=true]{background:var(--g);color:#fff}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(205px,1fr));gap:18px}
-.sp{background:#fff;border:1px solid var(--line);border-radius:22px;overflow:hidden;display:flex;flex-direction:column}
+.sp{background:#fff;border:1px solid var(--line);border-radius:22px;overflow:hidden;display:flex;flex-direction:column;text-decoration:none;color:inherit;transition:transform .2s,box-shadow .2s}
+.sp:hover{transform:translateY(-3px);box-shadow:0 14px 30px rgba(6,101,51,.14)}
+.sp .more{font:800 12px/1 Montserrat,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--g);margin-top:4px}
 .sp .ph{aspect-ratio:4/5;background:var(--soft);position:relative}
 .sp .ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .sp .ph .ini{position:absolute;inset:0;display:grid;place-items:center;font:900 56px Montserrat,sans-serif;color:var(--g)}
@@ -494,39 +496,40 @@ a{color:inherit}
   const el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
   const P = 'assets/ponentes/';
   const S = [
-    { n: 'Dr. Alejandro Narváez Orozco', f: 'narvaez', g: ['1', 'p'], tag: 'Magistral · Sala 1', t: 'Más allá del corazón: cómo el continuo cardiorrenometabólico transformó la cardiología', m: 'Fellow de Cardiología · UdeA', gold: 1 },
-    { n: 'Jesús David Hernández Salgado', f: '', g: ['1'], tag: 'Sala 1 · 1A', t: 'Síndrome cardiorrenometabólico: concepto, fisiopatología y estadificación', m: 'SIMI · Universidad de Antioquia' },
-    { n: 'Dr. Víctor Leal Martínez', f: 'leal', g: ['1'], tag: 'Sala 1 · 1A', t: 'Hipertensión arterial en el paciente cardiorrenometabólico', m: 'Médico internista · ACMI' },
-    { n: 'Dr. Hernán Darío Jaramillo Calderón', f: 'jaramillo', g: ['1'], tag: 'Sala 1 · 2A', t: 'Dislipidemia: metas de colesterol LDL y riesgo residual', m: 'Residente de Medicina Interna · UdeA' },
-    { n: 'Dr. David Aristizabal Colorado', f: 'aristizabal', g: ['1'], tag: 'Sala 1 · 2A', t: 'Prevención secundaria en la enfermedad cardiovascular aterosclerótica', m: 'Fellow de Cardiología · UdeA' },
-    { n: 'Dr. Jairo Andrés Rentería', f: 'renteria', g: ['1'], tag: 'Sala 1 · 2A', t: 'Fibrilación auricular y anticoagulación en la enfermedad renal crónica', m: 'Universidad Cooperativa de Colombia' },
-    { n: 'Dr. Jose Guillermo Morillo Navarrete', f: 'morillo', g: ['1'], tag: 'Sala 1 · 3A', t: 'Insuficiencia cardíaca con fracción de eyección reducida: la terapia cuádruple', m: 'Residente de Medicina Interna · UdeA' },
-    { n: 'Dr. Nicolás Gómez Hurtado', f: 'gomez', g: ['1'], tag: 'Sala 1 · 3A', t: 'Insuficiencia cardíaca con fracción de eyección preservada: el fenotipo cardiometabólico', m: 'Residente de Medicina Interna · UdeA' },
-    { n: 'Dra. María Cristina Martínez', f: 'martinez', g: ['1'], tag: 'Sala 1 · 3A', t: 'Síndrome cardiorrenal: congestión, diuréticos y la creatinina que sube', m: 'Medicina Interna · ACP Colombia Chapter' },
-    { n: 'Dr. José de Jesús Bohórquez Rivero', f: 'bohorquez', g: ['2'], tag: 'Magistral · Sala 2', t: 'Obesidad y corazón: más allá del peso, el riesgo que no vemos', m: 'Presidente nacional de residentes · ACP Colombia – ACMI', gold: 1 },
-    { n: 'Dr. Julián Humberto Ramírez Urrea', f: 'ramirez', g: ['2'], tag: 'Sala 2 · 1B', t: 'Obesidad: una enfermedad crónica en el centro del continuo', m: 'Médico internista · UdeA' },
-    { n: 'Dr. Carlos Alfonso Builes Barrera', f: 'builes', g: ['2'], tag: 'Sala 2 · 1B', t: 'Estilo de vida como intervención terapéutica', m: 'Endocrinólogo · UdeA' },
-    { n: 'Dr. Jhon Edwar García Rueda', f: 'garcia', g: ['2'], tag: 'Sala 2 · 1B', t: 'Enfermedad hepática esteatósica asociada a disfunción metabólica (MASLD)', m: 'Residente de Medicina Interna · UPB' },
-    { n: 'Dra. Danna Lucía Calderón Medina', f: 'calderon', g: ['2'], tag: 'Sala 2 · 2B', t: 'Diabetes tipo 2: tratamiento centrado en la protección cardiorrenal', m: 'Residente de Medicina Interna · Uninavarra' },
-    { n: 'Dr. Rodolfo Daniel Sussmann Estrada', f: 'sussmann', g: ['2'], tag: 'Sala 2 · 2B', t: 'Diabetes en la enfermedad renal crónica avanzada', m: 'Médico internista · Neuromédica' },
-    { n: 'Dra. Elisa Bernal Sierra', f: 'bernal', g: ['2'], tag: 'Sala 2 · 3B', t: 'Enfermedad renal crónica: detección temprana y estratificación del riesgo', m: 'Médica internista · Hospital Pablo Tobón Uribe' },
-    { n: 'Dr. Cristian Camilo Villa Gómez', f: 'villa', g: ['2'], tag: 'Sala 2 · 3B', t: 'Nefroprotección: los pilares farmacológicos', m: 'Residente de Medicina Interna · UdeA' },
-    { n: 'Dr. Víctor Manuel De La Espriella Palmett', f: 'delaespriella', g: ['2'], tag: 'Sala 2 · 3B', t: 'Hiperpotasemia y acidosis metabólica: habilitar la terapia nefroprotectora', m: 'Residente de Medicina Interna · UdeA' },
-    { n: 'Dr. Cristhyan Pacheco Ayos', f: '', g: ['p'], tag: 'Panel · Medicina interna', t: 'Sesión integradora: un paciente, tres órganos', m: 'Medicina interna' },
-    { n: 'Dr. Simón Cano Rodas', f: '', g: ['p'], tag: 'Panel · Nefrología', t: 'Sesión integradora: un paciente, tres órganos', m: 'Nefrología' },
-    { n: 'Dr. Carlos Andrés Zapata Álvarez', f: '', g: ['p'], tag: 'Panel · Endocrinología', t: 'Sesión integradora: un paciente, tres órganos', m: 'Endocrinología' },
+    { u: 'narvaez', n: 'Dr. Alejandro Narváez Orozco', f: 'narvaez', g: ['1', 'p'], tag: 'Magistral · Sala 1', t: 'Más allá del corazón: cómo el continuo cardiorrenometabólico transformó la cardiología', m: 'Fellow de Cardiología · UdeA', gold: 1 },
+    { u: 'hernandez', n: 'Jesús David Hernández Salgado', f: '', g: ['1'], tag: 'Sala 1 · 1A', t: 'Síndrome cardiorrenometabólico: concepto, fisiopatología y estadificación', m: 'SIMI · Universidad de Antioquia' },
+    { u: 'leal', n: 'Dr. Víctor Leal Martínez', f: 'leal', g: ['1'], tag: 'Sala 1 · 1A', t: 'Hipertensión arterial en el paciente cardiorrenometabólico', m: 'Médico internista · ACMI' },
+    { u: 'jaramillo', n: 'Dr. Hernán Darío Jaramillo Calderón', f: 'jaramillo', g: ['1'], tag: 'Sala 1 · 2A', t: 'Dislipidemia: metas de colesterol LDL y riesgo residual', m: 'Residente de Medicina Interna · UdeA' },
+    { u: 'aristizabal', n: 'Dr. David Aristizabal Colorado', f: 'aristizabal', g: ['1'], tag: 'Sala 1 · 2A', t: 'Prevención secundaria en la enfermedad cardiovascular aterosclerótica', m: 'Fellow de Cardiología · UdeA' },
+    { u: 'renteria', n: 'Dr. Jairo Andrés Rentería', f: 'renteria', g: ['1'], tag: 'Sala 1 · 2A', t: 'Fibrilación auricular y anticoagulación en la enfermedad renal crónica', m: 'Universidad Cooperativa de Colombia' },
+    { u: 'morillo', n: 'Dr. Jose Guillermo Morillo Navarrete', f: 'morillo', g: ['1'], tag: 'Sala 1 · 3A', t: 'Insuficiencia cardíaca con fracción de eyección reducida: la terapia cuádruple', m: 'Residente de Medicina Interna · UdeA' },
+    { u: 'gomez', n: 'Dr. Nicolás Gómez Hurtado', f: 'gomez', g: ['1'], tag: 'Sala 1 · 3A', t: 'Insuficiencia cardíaca con fracción de eyección preservada: el fenotipo cardiometabólico', m: 'Residente de Medicina Interna · UdeA' },
+    { u: 'martinez', n: 'Dra. María Cristina Martínez', f: 'martinez', g: ['1'], tag: 'Sala 1 · 3A', t: 'Síndrome cardiorrenal: congestión, diuréticos y la creatinina que sube', m: 'Medicina Interna · ACP Colombia Chapter' },
+    { u: 'bohorquez', n: 'Dr. José de Jesús Bohórquez Rivero', f: 'bohorquez', g: ['2'], tag: 'Magistral · Sala 2', t: 'Obesidad y corazón: más allá del peso, el riesgo que no vemos', m: 'Presidente nacional de residentes · ACP Colombia – ACMI', gold: 1 },
+    { u: 'ramirez', n: 'Dr. Julián Humberto Ramírez Urrea', f: 'ramirez', g: ['2'], tag: 'Sala 2 · 1B', t: 'Obesidad: una enfermedad crónica en el centro del continuo', m: 'Médico internista · UdeA' },
+    { u: 'builes', n: 'Dr. Carlos Alfonso Builes Barrera', f: 'builes', g: ['2'], tag: 'Sala 2 · 1B', t: 'Estilo de vida como intervención terapéutica', m: 'Endocrinólogo · UdeA' },
+    { u: 'garcia', n: 'Dr. Jhon Edwar García Rueda', f: 'garcia', g: ['2'], tag: 'Sala 2 · 1B', t: 'Enfermedad hepática esteatósica asociada a disfunción metabólica (MASLD)', m: 'Residente de Medicina Interna · UPB' },
+    { u: 'calderon', n: 'Dra. Danna Lucía Calderón Medina', f: 'calderon', g: ['2'], tag: 'Sala 2 · 2B', t: 'Diabetes tipo 2: tratamiento centrado en la protección cardiorrenal', m: 'Residente de Medicina Interna · Uninavarra' },
+    { u: 'sussmann', n: 'Dr. Rodolfo Daniel Sussmann Estrada', f: 'sussmann', g: ['2'], tag: 'Sala 2 · 2B', t: 'Diabetes en la enfermedad renal crónica avanzada', m: 'Médico internista · Neuromédica' },
+    { u: 'bernal', n: 'Dra. Elisa Bernal Sierra', f: 'bernal', g: ['2'], tag: 'Sala 2 · 3B', t: 'Enfermedad renal crónica: detección temprana y estratificación del riesgo', m: 'Médica internista · Hospital Pablo Tobón Uribe' },
+    { u: 'villa', n: 'Dr. Cristian Camilo Villa Gómez', f: 'villa', g: ['2'], tag: 'Sala 2 · 3B', t: 'Nefroprotección: los pilares farmacológicos', m: 'Residente de Medicina Interna · UdeA' },
+    { u: 'delaespriella', n: 'Dr. Víctor Manuel De La Espriella Palmett', f: 'delaespriella', g: ['2'], tag: 'Sala 2 · 3B', t: 'Hiperpotasemia y acidosis metabólica: habilitar la terapia nefroprotectora', m: 'Residente de Medicina Interna · UdeA' },
+    { u: 'pacheco', n: 'Dr. Cristhyan Pacheco Ayos', f: '', g: ['p'], tag: 'Panel · Medicina interna', t: 'Sesión integradora: un paciente, tres órganos', m: 'Medicina interna' },
+    { u: 'cano', n: 'Dr. Simón Cano Rodas', f: '', g: ['p'], tag: 'Panel · Nefrología', t: 'Sesión integradora: un paciente, tres órganos', m: 'Nefrología' },
+    { u: 'zapata', n: 'Dr. Carlos Andrés Zapata Álvarez', f: '', g: ['p'], tag: 'Panel · Endocrinología', t: 'Sesión integradora: un paciente, tres órganos', m: 'Endocrinología' },
   ];
   const ini = (n) => n.replace(/^Dra?\.\s+/, '').split(' ').filter((w) => w.length > 2).slice(0, 2).map((w) => w[0]).join('');
   const grid = document.getElementById('grid');
   function card(s, f) {
-    const c = el('article', 'sp'), ph = el('div', 'ph');
+    const c = el('a', 'sp'), ph = el('div', 'ph');
+    c.href = 'ckm/ponentes/' + s.u + '/';
     if (s.f) { const i = new Image(); i.src = P + s.f + '.jpg'; i.alt = s.n; i.loading = 'lazy'; i.width = 480; i.height = 583; ph.append(i); }
     else ph.append(el('span', 'ini', ini(s.n)));
     const tag = f === 'p' && s.f === 'narvaez' ? 'Panel · Cardiología' : s.tag;
     ph.append(el('span', 'tg' + (s.gold && f !== 'p' ? ' o' : ''), tag));
     const bd = el('div', 'bd');
     const title = f === 'p' && s.f === 'narvaez' ? 'Sesión integradora: un paciente, tres órganos' : s.f === 'narvaez' ? s.t + ' · y Riesgo cardiovascular: de la escala a la decisión terapéutica' : s.t;
-    bd.append(el('b', '', s.n), el('span', 't', title), el('small', '', s.m));
+    bd.append(el('b', '', s.n), el('span', 't', title), el('small', '', s.m), el('span', 'more', 'Ver perfil y charla →'));
     c.append(ph, bd); return c;
   }
   function show(f) {
