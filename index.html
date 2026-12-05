@@ -62,9 +62,10 @@ a{color:inherit}
 
 <style>
 .hero{background:var(--v);color:#fff;position:relative;overflow:hidden;padding-bottom:clamp(44px,6vw,80px)}
-.hero .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(28px,5vw,64px);align-items:center}
-.mark{display:flex;align-items:center;gap:clamp(14px,2.4vw,26px);flex-wrap:wrap}
-.ckm{font:900 clamp(86px,12vw,168px)/.85 "Playfair Display",Georgia,serif;letter-spacing:-.02em}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:clamp(28px,4vw,56px);align-items:center}
+.mark{display:flex;align-items:center;gap:clamp(14px,2vw,24px);flex-wrap:nowrap}
+.ckm{font:900 clamp(78px,9.6vw,150px)/.85 "Playfair Display",Georgia,serif;letter-spacing:-.02em}
+.sub{white-space:nowrap}
 .sep{width:4px;align-self:stretch;background:var(--oro);border-radius:2px;min-height:90px}
 .sub .i{font:italic 700 clamp(24px,2.8vw,36px)/1.05 "Playfair Display",Georgia,serif}
 .sub .c{font-size:clamp(14px,1.5vw,18px);letter-spacing:.09em;margin-top:6px}
@@ -73,13 +74,20 @@ a{color:inherit}
 .hero .meta{font:600 15px/1.5 Montserrat,sans-serif;opacity:.9;margin:0 0 26px}
 .hero .btn{background:var(--oro);border-color:var(--oro);color:#1E2A24}
 .hero .btn.line{background:transparent;color:#fff;border-color:rgba(255,255,255,.7)}
-.faces{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;transform:rotate(-3deg)}
-.faces img{width:100%;height:auto;aspect-ratio:1/1;object-fit:cover;object-position:50% 15%;border-radius:18px;background:#fff;box-shadow:0 18px 30px -18px rgba(0,0,0,.6);border:3px solid #fff}
-.faces img:nth-child(4n+2),.faces img:nth-child(4n+4){transform:translateY(16px)}
+.reel{position:relative;height:min(600px,78vh);display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;overflow:hidden;-webkit-mask-image:linear-gradient(transparent,#000 12%,#000 88%,transparent);mask-image:linear-gradient(transparent,#000 12%,#000 88%,transparent)}
+.reel .col{overflow:hidden}
+.reel .track{display:grid;gap:12px;animation:reelUp var(--d,60s) linear infinite}
+.reel .col:nth-child(2) .track{animation-name:reelDown}
+.reel:hover .track{animation-play-state:paused}
+.reel img{display:block;width:100%;height:auto;aspect-ratio:4/5;object-fit:cover;object-position:50% 18%;border-radius:18px;background:#fff;border:3px solid #fff;box-shadow:0 18px 30px -18px rgba(0,0,0,.6)}
+.reel img.ev{aspect-ratio:1/1;object-position:50% 50%;background:#0d7a40}
+@keyframes reelUp{from{transform:translateY(0)}to{transform:translateY(calc(-50% - 6px))}}
+@keyframes reelDown{from{transform:translateY(calc(-50% - 6px))}to{transform:translateY(0)}}
+@media (prefers-reduced-motion:reduce){.reel .track{animation:none}}
 .rings{position:absolute;right:-70px;top:-80px;width:320px;height:320px;pointer-events:none}
 .wave{display:block;width:100%;height:34px;margin-top:-17px;position:relative}
-@media(max-width:900px){.hero .wrap{grid-template-columns:minmax(0,1fr)}.faces{grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}}
-@media(max-width:600px){.mark{flex-direction:column;align-items:flex-start;gap:12px}.sep{min-height:0;height:4px;width:84px;align-self:auto}.faces{transform:none}.faces img:nth-child(n){transform:none}}
+@media(max-width:900px){.hero .wrap{grid-template-columns:minmax(0,1fr)}.reel{height:380px;gap:8px}.reel .track{gap:8px}.mark{flex-wrap:wrap}}
+@media(max-width:600px){.mark{flex-direction:column;align-items:flex-start;gap:12px}.sep{min-height:0;height:4px;width:84px;align-self:auto}.sub{white-space:normal}.reel{height:320px}}
 </style>
 <header class="band hero" id="inicio">
   <svg class="rings" viewBox="0 0 300 300" aria-hidden="true"><circle cx="150" cy="150" r="110" fill="none" stroke="#fff" stroke-opacity=".3" stroke-width="3"/><circle cx="150" cy="150" r="140" fill="none" stroke="#fff" stroke-opacity=".16" stroke-width="3"/></svg>
@@ -95,7 +103,7 @@ a{color:inherit}
       <p class="meta">Facultad de Medicina, Universidad de Antioquia · Auditorio Principal Tiberio Álvarez Echeverri y Auditorio de Morfología</p>
       <div class="acts"><a class="btn" href="ckm/certificados/">Descargar mi certificado</a><a class="btn line" href="#ponentes">Conoce a los ponentes</a></div>
     </div>
-    <div class="faces" id="faces" aria-label="Algunos de los ponentes del simposio"></div>
+    <div class="reel" id="reel" aria-label="Ponentes y momentos del simposio"></div>
   </div>
 </header>
 <svg class="wave" viewBox="0 0 1200 34" preserveAspectRatio="none" aria-hidden="true"><path d="M0 18 C 80 4, 150 30, 240 17 S 400 3, 490 18 S 650 32, 745 16 S 905 2, 1000 17 S 1130 30, 1200 15" fill="none" stroke="#F2C94C" stroke-width="5" stroke-linecap="round"/></svg>
@@ -538,8 +546,24 @@ a{color:inherit}
   }
   document.querySelector('.tabs').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) show(b.dataset.f); });
   show('all');
-  const faces = document.getElementById('faces');
-  ['narvaez', 'calderon', 'leal', 'bernal', 'bohorquez', 'martinez', 'builes', 'villa'].forEach((f) => { const i = new Image(); i.src = P + f + '.jpg'; i.alt = ''; i.width = 480; i.height = 583; faces.append(i); });
+  // Carrusel de la entrada: fotos de ponentes y, cuando existan, fotos del evento (assets/evento/*.jpg)
+  const EV = [];
+  (() => {
+    const reel = document.getElementById('reel');
+    const pics = S.filter((x) => x.f).map((x) => ({ src: P + x.f + '.jpg', alt: x.n, ev: false }));
+    const ev = EV.map((f) => ({ src: 'assets/evento/' + f, alt: 'I Simposio Cardiorrenometabólico, 1 de diciembre de 2026', ev: true }));
+    const all = [];
+    const n = Math.max(pics.length, ev.length);
+    for (let k = 0; k < n; k++) { if (pics[k]) all.push(pics[k]); if (ev[k]) all.push(ev[k]); }
+    const cols = [[], [], []];
+    all.forEach((x, k) => cols[k % 3].push(x));
+    cols.forEach((c, k) => {
+      const col = el('div', 'col'), tr = el('div', 'track');
+      tr.style.setProperty('--d', (c.length * 7 + k * 4) + 's');
+      [...c, ...c].forEach((x, j) => { const i = new Image(); i.src = x.src; i.alt = j < c.length ? x.alt : ''; i.loading = 'lazy'; i.decoding = 'async'; if (x.ev) i.className = 'ev'; tr.append(i); });
+      col.append(tr); reel.append(col);
+    });
+  })();
 
   const T = [
     ['Coordinación general', ['Luis Miguel Robles Barbosa', 'Jesús David Hernández Salgado']],
