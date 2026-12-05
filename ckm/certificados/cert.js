@@ -20,6 +20,9 @@
       [['participó en calidad de ', 0], ['panelista', 1], [' en la sesión integradora del' + EV.replace(' el I', ' I') + ', contribuyendo al desarrollo académico y científico del evento.', 0]], ACAD] },
     moderacion: { label: 'Moderación', titulo: 'Reconocimiento', p: [
       [['participó satisfactoriamente en la ', 0], ['moderación académica', 1], [' del' + EV.replace(' el I', ' I') + ', contribuyendo al desarrollo académico y científico del evento.', 0]], ACAD] },
+    coorganizacion: { label: 'Coorganización general', titulo: 'Reconocimiento', p: [
+      [['participó en calidad de ', 0], ['coorganizadora general', 1], [' del' + EV.replace(' el I', ' I') + ', en representación del Capítulo Antioquia-Chocó de la Asociación Colombiana de Medicina Interna.', 0]],
+      [['La presente constancia se expide por parte de los organizadores del I Simposio Cardiorrenometabólico, como reconocimiento a su liderazgo y compromiso con el evento.', 0]]] },
     organizacion: { label: 'Coordinación general', titulo: 'Reconocimiento', p: [
       [['hizo parte de la ', 0], ['coordinación general', 1], [' del' + EV.replace(' el I', ' I') + ' en la Facultad de Medicina de la Universidad de Antioquia, contribuyendo a su planeación y desarrollo.', 0]], COMP] },
     sala: { label: 'Coordinación de sala', titulo: 'Reconocimiento', p: [
