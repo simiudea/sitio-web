@@ -186,7 +186,7 @@ a{color:inherit}
 .ins{background:var(--v);color:#fff}
 .ins h2{font-size:clamp(30px,3.8vw,48px);color:#fff;margin-bottom:12px}
 .ins .lead{max-width:780px;font-size:19px;color:#dcebe0;margin:0 0 28px}
-.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-bottom:18px}
+.kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-bottom:18px}
 .kpi{border:1.5px solid rgba(255,255,255,.28);border-radius:20px;padding:18px 18px 16px}
 .kpi b{display:block;font:900 clamp(38px,4.4vw,54px)/1 "Playfair Display",Georgia,serif;color:var(--oro)}
 .kpi span{display:block;margin-top:8px;font:700 12.5px/1.35 Montserrat,sans-serif;letter-spacing:.07em;text-transform:uppercase;color:#e6f1e9}
@@ -194,9 +194,6 @@ a{color:inherit}
 .ins-c{background:#fff;color:var(--ink);border-radius:24px;padding:22px 26px}
 .ins-c .hd{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;border-bottom:1px solid var(--line);padding-bottom:12px;margin-bottom:16px}
 .ins-c h3{font:800 14px/1.3 Montserrat,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--g);margin:0}
-.seg{display:inline-flex;background:var(--soft);border-radius:99px;padding:4px;gap:2px}
-.seg button{border:0;background:none;border-radius:99px;padding:8px 13px;font:800 12px/1 Montserrat,sans-serif;letter-spacing:.04em;color:var(--gris);cursor:pointer}
-.seg button[aria-pressed="true"]{background:var(--v);color:#fff}
 .bars{list-style:none;margin:0;padding:0;display:grid;gap:13px}
 .bars .r{display:flex;justify-content:space-between;gap:12px;margin-bottom:6px}
 .bars .r b{font:800 15.5px/1.3 Montserrat,sans-serif;color:var(--ink)}
@@ -207,7 +204,7 @@ a{color:inherit}
 .bars .t i{display:block;height:100%;min-width:6px;background:var(--g);border-radius:99px;transition:width .45s ease}
 .bars li.top .t i{background:var(--oro)}
 .ins .src{font-size:14.5px;color:#cfe3d5;margin:18px 0 0}
-@media(max-width:900px){.ins-g{grid-template-columns:minmax(0,1fr)}.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:900px){.ins-g{grid-template-columns:minmax(0,1fr)}.kpis{grid-template-columns:minmax(0,1fr)}}
 </style>
 <section class="band ins" id="inscripciones">
   <div class="wrap">
@@ -216,15 +213,14 @@ a{color:inherit}
     <p class="lead">Inscritos, conferencistas, panelistas, organizadores, voluntarios e invitados, contados juntos. Cada persona cuenta una sola vez, aunque haya tenido más de un rol.</p>
     <div class="kpis">
       <div class="kpi"><b>249</b><span>personas vinculadas al simposio</span></div>
-      <div class="kpi"><b>105</b><span>con asistencia verificada el 1 de diciembre</span></div>
       <div class="kpi"><b>21</b><span>conferencistas y panelistas</span></div>
       <div class="kpi"><b>17</b><span>en organización, moderación y voluntariado</span></div>
     </div>
     <div class="ins-g">
-      <div class="ins-c"><div class="hd"><h3>Por perfil</h3><div class="seg" role="group" aria-label="Base"><button type="button" data-b="all" aria-pressed="true">Vinculados · 249</button><button type="button" data-b="pre" aria-pressed="false">Presentes · 105</button></div></div><ul class="bars" id="barsI"></ul></div>
-      <div class="ins-c"><div class="hd"><h3>Los 105 presentes, por rol</h3></div><ul class="bars" id="barsR"></ul></div>
+      <div class="ins-c"><div class="hd"><h3>Por perfil</h3></div><ul class="bars" id="barsI"></ul></div>
+      <div class="ins-c"><div class="hd"><h3>Por rol</h3></div><ul class="bars" id="barsR"></ul></div>
     </div>
-    <p class="src">Fuentes: formulario de inscripción (perfil declarado por cada persona), base académica del simposio y registro de ingreso. Conferencistas y panelistas se ubican según su formación; la asistencia verificada corresponde a quienes validaron su ingreso.</p>
+    <p class="src">Fuentes: formulario de inscripción (perfil declarado por cada persona), base académica del simposio. Conferencistas y panelistas se ubican según su formación.</p>
   </div>
 </section>
 <script>
@@ -236,23 +232,17 @@ a{color:inherit}
       return '<li' + (n === mx ? ' class="top"' : '') + '><div class="r"><b>' + l + (sub ? '<small>' + sub + '</small>' : '') + '</b><span>' + n + ' <em>· ' + pc + ' %</em></span></div><div class="t"><i style="width:' + (n * 100 / mx) + '%"></i></div></li>';
     }).join('');
   };
-  const P = [
-    ['Estudiantes de pregrado', 'Medicina y otras carreras de la salud', 162, 64],
-    ['Internos', '', 15, 3],
-    ['Médicos generales', '', 30, 4],
-    ['Residentes', 'Medicina interna y otras especialidades', 14, 13],
-    ['Especialistas y subespecialistas', 'Incluye fellows de cardiología y endocrinología', 23, 16],
-    ['Otros profesionales de la salud', '', 2, 2],
-    ['Invitados especiales', '', 3, 3],
-  ];
-  const showP = (b) => {
-    draw('barsI', P.map((r) => [r[0], r[1], b === 'all' ? r[2] : r[3]]));
-    document.querySelectorAll('.seg button').forEach((x) => x.setAttribute('aria-pressed', x.dataset.b === b));
-  };
-  document.querySelector('.seg').addEventListener('click', (e) => { const x = e.target.closest('button'); if (x) showP(x.dataset.b); });
-  showP('all');
+  draw('barsI', [
+    ['Estudiantes de pregrado', 'Medicina y otras carreras de la salud', 162],
+    ['Internos', '', 15],
+    ['Médicos generales', '', 30],
+    ['Residentes', 'Medicina interna y otras especialidades', 14],
+    ['Especialistas y subespecialistas', 'Incluye fellows de cardiología y endocrinología', 23],
+    ['Otros profesionales de la salud', '', 2],
+    ['Invitados especiales', '', 3],
+  ]);
   draw('barsR', [
-    ['Asistentes', '', 64],
+    ['Inscritos', 'Público del simposio', 208],
     ['Conferencistas y panelistas', '', 21],
     ['Coorganización, coordinación y moderación', '', 9],
     ['Voluntarios', '', 8],
@@ -283,7 +273,7 @@ a{color:inherit}
 .spn p{margin:8px 0 0;font-size:17px;color:var(--v);font-weight:700}
 @media(max-width:1000px){.spons{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:520px){.spons{grid-template-columns:minmax(0,1fr)}}
-.coorgs{margin-top:18px;border-top:1px solid var(--line);padding-top:16px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 28px}
+.coorgs{margin-top:18px;border-top:1px solid var(--line);padding-top:16px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px 28px}
 .coorg{display:grid;gap:4px;align-content:start}
 @media(max-width:700px){.coorgs{grid-template-columns:minmax(0,1fr)}}
 .coorg .cap{font-size:12.5px;letter-spacing:.14em;color:#c99a00;margin:0}
@@ -296,7 +286,7 @@ a{color:inherit}
     <p class="kick" style="text-align:center">Lo hicieron posible</p>
     <h2>Organizadores, aval y aliados</h2>
     <div class="tiers">
-      <div class="tier main"><p class="cap">Organizan</p><div class="lgs"><img class="sq" src="assets/simi-logo.png" alt="SIMI · Semillero de Investigación en Medicina Interna UdeA"><img class="sq" src="assets/gic.png" alt="Grupo de Investigación en Cardiología UdeA"><img class="sq" src="assets/imigucc.png" alt="IMIGUCC · Grupo de Interés en Medicina Interna, Universidad Cooperativa de Colombia"></div><p class="note">Semillero de Investigación en Medicina Interna (UdeA) · Grupo de Investigación en Cardiología (UdeA) · Grupo de Interés en Medicina Interna de la Universidad Cooperativa de Colombia (IMIGUCC)</p><div class="coorgs"><div class="coorg"><span class="cap">Coorganizadora general</span><b>Dra. Jennifer Garay Guerrero</b><small>Presidenta del Capítulo Antioquia-Chocó · Asociación Colombiana de Medicina Interna (ACMI)</small></div><div class="coorg"><span class="cap">Coorganizador general</span><b>Dr. Nehomar Pájaro Galvis</b><small>Presidente del Capítulo Costa Atlántica · Asociación Colombiana de Medicina Interna (ACMI)</small></div></div></div>
+      <div class="tier main"><p class="cap">Organizan</p><div class="lgs"><img class="sq" src="assets/simi-logo.png" alt="SIMI · Semillero de Investigación en Medicina Interna UdeA"><img class="sq" src="assets/gic.png" alt="Grupo de Investigación en Cardiología UdeA"><img class="sq" src="assets/imigucc.png" alt="IMIGUCC · Grupo de Interés en Medicina Interna, Universidad Cooperativa de Colombia"></div><p class="note">Semillero de Investigación en Medicina Interna (UdeA) · Grupo de Investigación en Cardiología (UdeA) · Grupo de Interés en Medicina Interna de la Universidad Cooperativa de Colombia (IMIGUCC)</p><div class="coorgs"><div class="coorg"><span class="cap">Coorganizadora general</span><b>Dra. Jennifer Garay Guerrero</b><small>Presidenta del Capítulo Antioquia-Chocó · Asociación Colombiana de Medicina Interna (ACMI)</small></div><div class="coorg"><span class="cap">Coorganizador general</span><b>Dr. Nehomar Pájaro Galvis</b><small>Presidente del Capítulo Costa Atlántica · Asociación Colombiana de Medicina Interna (ACMI)</small></div><div class="coorg"><span class="cap">Representante de los estudiantes</span><b>Luis Miguel Robles Barbosa</b><small>Organización general del simposio · Coordinador general del SIMI, Universidad de Antioquia</small></div></div></div>
       <div class="tier main"><p class="cap">Avalan</p><div class="lgs"><img class="sq" src="assets/acmi.png" alt="Asociación Colombiana de Medicina Interna (ACMI)"><img class="w" src="assets/udea.png" alt="Universidad de Antioquia, Facultad de Medicina"><img class="w" src="assets/acp.png" alt="ACP Colombia Chapter"></div><p class="note">Asociación Colombiana de Medicina Interna (ACMI), aval académico · Facultad de Medicina, Universidad de Antioquia · American College of Physicians, Colombia Chapter</p></div>
       <div class="tier main"><p class="cap">Apoyan</p><div class="lgs"><img class="w" src="assets/redsin.png" alt="RedSIN · Red de Semilleros de Investigación"><img class="w" src="assets/ucc.png" alt="Universidad Cooperativa de Colombia"><img class="sq" src="assets/medinterna.png" alt="Medicina Interna UdeA" style="height:64px"><img class="sq" src="assets/noches.png" alt="Noches de Medicina Interna" style="height:64px"></div><p class="note">Red de Semilleros de Investigación (stand y café para los asistentes) · Universidad Cooperativa de Colombia · Medicina Interna UdeA · Noches de Medicina Interna</p></div>
       <div class="tier main"><p class="cap">Patrocinadores</p>
