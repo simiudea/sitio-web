@@ -79,7 +79,7 @@ a{color:inherit}
 .reel .track{display:grid;gap:12px;animation:reelUp var(--d,60s) linear infinite}
 .reel .col:nth-child(2) .track{animation-name:reelDown}
 .reel:hover .track{animation-play-state:paused}
-.reel img{display:block;width:100%;height:auto;aspect-ratio:4/5;object-fit:cover;object-position:50% 18%;border-radius:18px;background:#fff;border:3px solid #fff;box-shadow:0 18px 30px -18px rgba(0,0,0,.6)}
+.reel img{display:block;width:100%;height:auto;aspect-ratio:4/5;object-fit:cover;object-position:50% 30%;border-radius:18px;background:#fff;border:3px solid #fff;box-shadow:0 18px 30px -18px rgba(0,0,0,.6)}
 .reel img.ev{aspect-ratio:1/1;object-position:50% 50%;background:#0d7a40}
 @keyframes reelUp{from{transform:translateY(0)}to{transform:translateY(calc(-50% - 6px))}}
 @keyframes reelDown{from{transform:translateY(calc(-50% - 6px))}to{transform:translateY(0)}}
@@ -511,7 +511,7 @@ a{color:inherit}
   const P = 'assets/ponentes/';
   const S = [
     { u: 'narvaez', n: 'Dr. Alejandro Narváez Orozco', f: 'narvaez', g: ['1', 'p'], tag: 'Magistral · Sala 1', t: 'Más allá del corazón: cómo el continuo cardiorrenometabólico transformó la cardiología', m: 'Fellow de Cardiología · UdeA', gold: 1 },
-    { u: 'hernandez', n: 'Jesús David Hernández Salgado', f: '', g: ['1'], tag: 'Sala 1 · 1A', t: 'Síndrome cardiorrenometabólico: concepto, fisiopatología y estadificación', m: 'SIMI · Universidad de Antioquia' },
+    { u: 'hernandez', n: 'Jesús David Hernández Salgado', f: 'hernandez', g: ['1'], tag: 'Sala 1 · 1A', t: 'Síndrome cardiorrenometabólico: concepto, fisiopatología y estadificación', m: 'SIMI · Universidad de Antioquia' },
     { u: 'leal', n: 'Dr. Víctor Leal Martínez', f: 'leal', g: ['1'], tag: 'Sala 1 · 1A', t: 'Hipertensión arterial en el paciente cardiorrenometabólico', m: 'Médico internista · ACMI' },
     { u: 'jaramillo', n: 'Dr. Hernán Darío Jaramillo Calderón', f: 'jaramillo', g: ['1'], tag: 'Sala 1 · 2A', t: 'Dislipidemia: metas de colesterol LDL y riesgo residual', m: 'Residente de Medicina Interna · UdeA' },
     { u: 'aristizabal', n: 'Dr. David Aristizabal Colorado', f: 'aristizabal', g: ['1'], tag: 'Sala 1 · 2A', t: 'Prevención secundaria en la enfermedad cardiovascular aterosclerótica', m: 'Fellow de Cardiología · UdeA' },
@@ -528,16 +528,16 @@ a{color:inherit}
     { u: 'bernal', n: 'Dra. Elisa Bernal Sierra', f: 'bernal', g: ['2'], tag: 'Sala 2 · 3B', t: 'Enfermedad renal crónica: detección temprana y estratificación del riesgo', m: 'Médica internista · Hospital Pablo Tobón Uribe' },
     { u: 'villa', n: 'Dr. Cristian Camilo Villa Gómez', f: 'villa', g: ['2'], tag: 'Sala 2 · 3B', t: 'Nefroprotección: los pilares farmacológicos', m: 'Residente de Medicina Interna · UdeA' },
     { u: 'delaespriella', n: 'Dr. Víctor Manuel De La Espriella Palmett', f: 'delaespriella', g: ['2'], tag: 'Sala 2 · 3B', t: 'Hiperpotasemia y acidosis metabólica: habilitar la terapia nefroprotectora', m: 'Residente de Medicina Interna · UdeA' },
-    { u: 'pacheco', n: 'Dr. Cristhyan Pacheco Ayos', f: '', g: ['p'], tag: 'Panel · Medicina interna', t: 'Sesión integradora: un paciente, tres órganos', m: 'Medicina interna' },
-    { u: 'cano', n: 'Dr. Simón Cano Rodas', f: '', g: ['p'], tag: 'Panel · Nefrología', t: 'Sesión integradora: un paciente, tres órganos', m: 'Nefrología' },
-    { u: 'zapata', n: 'Dr. Carlos Andrés Zapata Álvarez', f: '', g: ['p'], tag: 'Panel · Endocrinología', t: 'Sesión integradora: un paciente, tres órganos', m: 'Endocrinología' },
+    { u: 'pacheco', n: 'Dr. Cristhyan Pacheco Ayos', f: 'pacheco', g: ['p'], tag: 'Panel · Medicina interna', t: 'Sesión integradora: un paciente, tres órganos', m: 'Medicina interna' },
+    { u: 'cano', n: 'Dr. Simón Cano Rodas', f: 'cano', g: ['p'], tag: 'Panel · Nefrología', t: 'Sesión integradora: un paciente, tres órganos', m: 'Nefrología' },
+    { u: 'zapata', n: 'Dr. Carlos Andrés Zapata Álvarez', f: 'zapata', g: ['p'], tag: 'Panel · Endocrinología', t: 'Sesión integradora: un paciente, tres órganos', m: 'Endocrinología' },
   ];
   const ini = (n) => n.replace(/^Dra?\.\s+/, '').split(' ').filter((w) => w.length > 2).slice(0, 2).map((w) => w[0]).join('');
   const grid = document.getElementById('grid');
   function card(s, f) {
     const c = el('a', 'sp'), ph = el('div', 'ph');
     c.href = 'ckm/ponentes/' + s.u + '/';
-    if (s.f) { const i = new Image(); i.src = P + s.f + '.jpg'; i.alt = s.n; i.loading = 'lazy'; i.width = 480; i.height = 583; ph.append(i); }
+    if (s.f) { const i = new Image(); i.src = P + s.f + '.jpg'; i.alt = s.n; i.loading = 'lazy'; i.width = 960; i.height = 1200; ph.append(i); }
     else ph.append(el('span', 'ini', ini(s.n)));
     const tag = f === 'p' && s.f === 'narvaez' ? 'Panel · Cardiología' : s.tag;
     ph.append(el('span', 'tg' + (s.gold && f !== 'p' ? ' o' : ''), tag));
