@@ -577,7 +577,9 @@ a{color:inherit}
   // Portada: un ponente a la vez, en grande y tenue, con su nombre, cargo y charla
   (() => {
     const stage = document.getElementById('stage'), who = document.getElementById('who'), bar = document.getElementById('whobar');
-    const list = S.filter((x) => x.f);
+    // Primero Sala 2 (Auditorio de Morfología), luego Sala 1 y el panel (Auditorio Principal)
+    const rank = (x) => x.g.includes('2') ? 0 : x.g.includes('1') ? 1 : 2;
+    const list = S.filter((x) => x.f).sort((a, b) => rank(a) - rank(b));
     const DUR = 6500, reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
     const figs = list.map(() => null);
     const fig = (k) => {
