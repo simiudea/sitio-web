@@ -104,15 +104,19 @@ a{color:inherit}
 .blk:first-of-type{border-top:0}
 .blk h3{font-size:12.5px;letter-spacing:.14em;color:var(--v);font-weight:700;margin-bottom:8px}
 .blk .t{font:700 18px/1.25 "Playfair Display",Georgia,serif;margin-bottom:8px}
-.talk{display:grid;gap:2px;padding:8px 0;border-top:1px dashed var(--line)}
-.talk:first-of-type{border-top:0}
-.talk em{font-style:normal;font-weight:600}
-.talk span{color:var(--gris);font-size:14.5px}
+.talk,.pan a{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:12px;margin-top:8px;padding:11px 12px 11px 14px;border:1px solid var(--line);border-radius:14px;background:#f7faf8;text-decoration:none;color:inherit;cursor:pointer;transition:transform .14s ease,background-color .18s,border-color .18s,box-shadow .18s}
+.talk em{display:block;font-style:normal;font-weight:600;line-height:1.35}
+.talk span{display:block;color:var(--gris);font-size:14.5px;margin-top:3px}
+.go{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:#fff;border:1.5px solid var(--line);color:var(--v);font-style:normal;font-weight:700;font-size:15px;transition:background-color .18s,color .18s,border-color .18s,transform .18s}
+.talk:hover,.pan a:hover{background:var(--soft);border-color:var(--v);box-shadow:0 4px 14px rgba(6,101,51,.10)}
+.talk:hover .go,.pan a:hover .go{background:var(--v);border-color:var(--v);color:#fff;transform:translateX(2px)}
+.talk:active,.pan a:active{transform:scale(.96);box-shadow:none}
 .mod{font-size:13.5px;color:var(--gris);margin-top:6px}
 .integ{margin-top:20px;background:#fff;border-radius:22px;border:1px solid var(--line);padding:22px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:20px;align-items:center}
 .integ h3{font:italic 700 24px/1.2 "Playfair Display",Georgia,serif}
 .pan{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-.pan div{background:var(--soft);border-radius:14px;padding:12px 14px}
+.pan a{margin-top:0;background:var(--soft)}
+.pan a:hover{background:#fff}
 .pan b{display:block;font-size:12px;letter-spacing:.12em;color:var(--v)}
 @media(max-width:860px){.rooms,.integ{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:480px){.pan{grid-template-columns:minmax(0,1fr)}}
@@ -125,10 +129,10 @@ a{color:inherit}
     <div class="integ">
       <div><p class="rc" style="color:var(--v);font-weight:700;font-size:12.5px;margin:0 0 6px">Sesión integradora · Auditorio Principal</p><h3>Un paciente, tres órganos</h3><p class="mod">Moderación: Felipe Orozco Marín y Daniel Mauricio Pereira Valderrama</p></div>
       <div class="pan">
-        <div><b class="rc">Medicina interna</b>Dr. Cristhyan Pacheco Ayos</div>
-        <div><b class="rc">Cardiología</b>Dr. Alejandro Narváez Orozco</div>
-        <div><b class="rc">Nefrología</b>Dr. Simón Cano Rodas</div>
-        <div><b class="rc">Endocrinología</b>Dr. Carlos Andrés Zapata Álvarez</div>
+        <a href="ponentes/pacheco/" aria-label="Panelista de medicina interna: Dr. Cristhyan Pacheco Ayos, ver perfil"><span><b class="rc">Medicina interna</b>Dr. Cristhyan Pacheco Ayos</span><i class="go" aria-hidden="true">→</i></a>
+        <a href="ponentes/narvaez/" aria-label="Panelista de cardiología: Dr. Alejandro Narváez Orozco, ver perfil"><span><b class="rc">Cardiología</b>Dr. Alejandro Narváez Orozco</span><i class="go" aria-hidden="true">→</i></a>
+        <a href="ponentes/cano/" aria-label="Panelista de nefrología: Dr. Simón Cano Rodas, ver perfil"><span><b class="rc">Nefrología</b>Dr. Simón Cano Rodas</span><i class="go" aria-hidden="true">→</i></a>
+        <a href="ponentes/zapata/" aria-label="Panelista de endocrinología: Dr. Carlos Andrés Zapata Álvarez, ver perfil"><span><b class="rc">Endocrinología</b>Dr. Carlos Andrés Zapata Álvarez</span><i class="go" aria-hidden="true">→</i></a>
       </div>
     </div>
   </div>
@@ -168,33 +172,33 @@ footer{text-align:center;color:var(--gris);font-size:12px;padding:18px 16px 32px
 {
   const S = [
     { sala: 'Sala 1', eje: 'Eje cardiovascular', aud: 'Auditorio Principal Tiberio Álvarez Echeverri', blocks: [
-      { b: 'Conferencia magistral', t: '', talks: [['Más allá del corazón: cómo el continuo cardiorrenometabólico transformó la cardiología', 'Dr. Alejandro Narváez Orozco']] },
+      { b: 'Conferencia magistral', t: '', talks: [['Más allá del corazón: cómo el continuo cardiorrenometabólico transformó la cardiología', 'Dr. Alejandro Narváez Orozco', 'narvaez']] },
       { b: 'Bloque 1A', t: 'Síndrome cardiorrenometabólico y riesgo cardiovascular', mod: 'Luis Miguel Robles Barbosa', talks: [
-        ['Síndrome cardiorrenometabólico: concepto, fisiopatología y estadificación', 'Jesús David Hernández Salgado'],
-        ['Riesgo cardiovascular: de la escala a la decisión terapéutica', 'Dr. Alejandro Narváez Orozco'],
-        ['Hipertensión arterial en el paciente cardiorrenometabólico', 'Dr. Víctor Leal Martínez']] },
+        ['Síndrome cardiorrenometabólico: concepto, fisiopatología y estadificación', 'Jesús David Hernández Salgado', 'hernandez'],
+        ['Riesgo cardiovascular: de la escala a la decisión terapéutica', 'Dr. Alejandro Narváez Orozco', 'narvaez'],
+        ['Hipertensión arterial en el paciente cardiorrenometabólico', 'Dr. Víctor Leal Martínez', 'leal']] },
       { b: 'Bloque 2A', t: 'Aterosclerosis y trombosis', mod: 'Jesús David Hernández Salgado', talks: [
-        ['Dislipidemia: metas de colesterol LDL y riesgo residual', 'Dr. Hernán Darío Jaramillo Calderón'],
-        ['Prevención secundaria en la enfermedad cardiovascular aterosclerótica', 'Dr. David Aristizabal Colorado'],
-        ['Fibrilación auricular y anticoagulación en la enfermedad renal crónica', 'Dr. Jairo Andrés Rentería']] },
+        ['Dislipidemia: metas de colesterol LDL y riesgo residual', 'Dr. Hernán Darío Jaramillo Calderón', 'jaramillo'],
+        ['Prevención secundaria en la enfermedad cardiovascular aterosclerótica', 'Dr. David Aristizabal Colorado', 'aristizabal'],
+        ['Fibrilación auricular y anticoagulación en la enfermedad renal crónica', 'Dr. Jairo Andrés Rentería', 'renteria']] },
       { b: 'Bloque 3A', t: 'Insuficiencia cardíaca y eje cardiorrenal', mod: 'Dr. José de Jesús Bohórquez Rivero', talks: [
-        ['Insuficiencia cardíaca con fracción de eyección reducida: la terapia cuádruple', 'Dr. Jose Guillermo Morillo Navarrete'],
-        ['Insuficiencia cardíaca con fracción de eyección preservada: el fenotipo cardiometabólico', 'Dr. Nicolás Gómez Hurtado'],
-        ['Síndrome cardiorrenal: congestión, diuréticos y la creatinina que sube', 'Dra. María Cristina Martínez']] },
+        ['Insuficiencia cardíaca con fracción de eyección reducida: la terapia cuádruple', 'Dr. Jose Guillermo Morillo Navarrete', 'morillo'],
+        ['Insuficiencia cardíaca con fracción de eyección preservada: el fenotipo cardiometabólico', 'Dr. Nicolás Gómez Hurtado', 'gomez'],
+        ['Síndrome cardiorrenal: congestión, diuréticos y la creatinina que sube', 'Dra. María Cristina Martínez', 'martinez']] },
     ] },
     { sala: 'Sala 2', eje: 'Eje renal y metabólico', aud: 'Auditorio de Morfología', blocks: [
-      { b: 'Conferencia magistral', t: '', talks: [['Obesidad y corazón: más allá del peso, el riesgo que no vemos', 'Dr. José de Jesús Bohórquez Rivero']] },
+      { b: 'Conferencia magistral', t: '', talks: [['Obesidad y corazón: más allá del peso, el riesgo que no vemos', 'Dr. José de Jesús Bohórquez Rivero', 'bohorquez']] },
       { b: 'Bloque 1B', t: 'Metabolismo: el origen del continuo', mod: 'Isabella Montoya Tabares', talks: [
-        ['Obesidad: una enfermedad crónica en el centro del continuo', 'Dr. Julián Humberto Ramírez Urrea'],
-        ['Estilo de vida como intervención terapéutica', 'Dr. Carlos Alfonso Builes Barrera'],
-        ['Enfermedad hepática esteatósica asociada a disfunción metabólica (MASLD)', 'Dr. Jhon Edwar García Rueda']] },
+        ['Obesidad: una enfermedad crónica en el centro del continuo', 'Dr. Julián Humberto Ramírez Urrea', 'ramirez'],
+        ['Estilo de vida como intervención terapéutica', 'Dr. Carlos Alfonso Builes Barrera', 'builes'],
+        ['Enfermedad hepática esteatósica asociada a disfunción metabólica (MASLD)', 'Dr. Jhon Edwar García Rueda', 'garcia']] },
       { b: 'Bloque 2B', t: 'Diabetes tipo 2 y protección de órgano', mod: 'Juliana Mejía Quintero', talks: [
-        ['Diabetes tipo 2: tratamiento centrado en la protección cardiorrenal', 'Dra. Danna Lucía Calderón Medina'],
-        ['Diabetes en la enfermedad renal crónica avanzada', 'Dr. Rodolfo Daniel Sussmann Estrada']] },
+        ['Diabetes tipo 2: tratamiento centrado en la protección cardiorrenal', 'Dra. Danna Lucía Calderón Medina', 'calderon'],
+        ['Diabetes en la enfermedad renal crónica avanzada', 'Dr. Rodolfo Daniel Sussmann Estrada', 'sussmann']] },
       { b: 'Bloque 3B', t: 'Enfermedad renal crónica', mod: 'Isabella Montoya Tabares', talks: [
-        ['Enfermedad renal crónica: detección temprana y estratificación del riesgo', 'Dra. Elisa Bernal Sierra'],
-        ['Nefroprotección: los pilares farmacológicos', 'Dr. Cristian Camilo Villa Gómez'],
-        ['Hiperpotasemia y acidosis metabólica: habilitar la terapia nefroprotectora', 'Dr. Víctor Manuel De La Espriella Palmett']] },
+        ['Enfermedad renal crónica: detección temprana y estratificación del riesgo', 'Dra. Elisa Bernal Sierra', 'bernal'],
+        ['Nefroprotección: los pilares farmacológicos', 'Dr. Cristian Camilo Villa Gómez', 'villa'],
+        ['Hiperpotasemia y acidosis metabólica: habilitar la terapia nefroprotectora', 'Dr. Víctor Manuel De La Espriella Palmett', 'delaespriella']] },
     ] },
   ];
   const el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
@@ -205,7 +209,7 @@ footer{text-align:center;color:var(--gris);font-size:12px;padding:18px 16px 32px
     for (const b of r.blocks) {
       const blk = el('div', 'blk'); blk.append(el('h3', 'rc', b.b));
       if (b.t) blk.append(el('div', 't', b.t));
-      for (const [title, who] of b.talks) { const t = el('div', 'talk'); t.append(el('em', '', title), el('span', '', who)); blk.append(t); }
+      for (const [title, who, u] of b.talks) { const t = el('a', 'talk'); t.href = 'ponentes/' + u + '/'; t.setAttribute('aria-label', title + ' · ' + who + ': ver perfil'); const tx = el('div'); tx.append(el('em', '', title), el('span', '', who)); t.append(tx, (() => { const g = el('i', 'go', '→'); g.setAttribute('aria-hidden', 'true'); return g; })()); blk.append(t); }
       if (b.mod) blk.append(el('div', 'mod', 'Moderación: ' + b.mod));
       room.append(blk);
     }
