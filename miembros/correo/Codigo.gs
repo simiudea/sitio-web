@@ -1,7 +1,7 @@
 /**
  * SIMI UdeA · Avisos por correo de la bandeja del espacio de miembros.
  * Corre en la cuenta grupo.simi@udea.edu.co (Google Apps Script) y envía desde ella:
- *  - tareas, comunicados y puntos para el Consejo nuevos -> a quienes los reciben
+ *  - tareas, comunicados y puntos para el Concejo Superior nuevos -> a quienes los reciben
  *  - comentarios nuevos -> a quien creó la tarea y a quienes la reciben
  *  - cambios de estado (hecha, aprobada, rechazada…) -> a quien creó la tarea
  *  - reuniones: crea el evento en el Google Calendar de esta cuenta con enlace de Meet,
@@ -27,7 +27,7 @@ var FRANJA = ['06:30', '19:30']; // horario de envío
 
 var DESTINOS = {
   'todos': 'Todos los integrantes', 'rol:coord-general': 'Coordinación General', 'rol:vice-general': 'Vicecoordinación General',
-  'rol:consejo': 'Consejo', 'grupo:oficinas': 'Todas las oficinas', 'grupo:dep-transparencia': 'Departamento de Transparencia y Trazabilidad',
+  'rol:consejo': 'Concejo Superior', 'grupo:oficinas': 'Todas las oficinas', 'grupo:dep-transparencia': 'Departamento de Transparencia y Trazabilidad',
   'grupo:dep-crecimiento': 'Departamento de Crecimiento Semillerista', 'rol:of-asuntos-generales': 'Oficina de Asuntos Generales',
   'rol:of-informes': 'Oficina de Informes a la Vicecoordinación', 'rol:of-tesoreria': 'Oficina de Tesorería',
   'rol:of-relaciones-externas': 'Oficina de Relaciones Externas', 'rol:of-permanencia': 'Oficina de Permanencia',
@@ -36,7 +36,7 @@ var DESTINOS = {
   'comite:redes': 'Comité de Comunicaciones', 'rol:academico-coord': 'Coordinación del Comité Académico',
   'rol:investigacion-coord': 'Coordinación del Comité de Investigación', 'rol:redes-coord': 'Coordinación del Comité de Comunicaciones'
 };
-var TIPOS = { tarea: 'Tarea', comunicado: 'Comunicado', consejo: 'Punto para el Consejo' };
+var TIPOS = { tarea: 'Tarea', comunicado: 'Comunicado', consejo: 'Punto para el Concejo Superior' };
 var ESTADOS = { pendiente: 'Pendiente', en_curso: 'En curso', hecha: 'Hecha', aprobado: 'Aprobado', rechazado: 'Rechazado', aplazado: 'Aplazado', archivada: 'Archivada' };
 
 function clave_() {
@@ -94,7 +94,7 @@ function armar_(x) {
   var tipo = TIPOS[x.tipo] || 'Tarea', enlace = PORTAL + '#/tarea/' + x.tarea_id, asunto, intro, cuerpo = '';
   if (x.clase === 'nueva') {
     asunto = '[SIMI] ' + tipo + ': ' + x.titulo;
-    intro = esc_(x.autor || 'La coordinación') + ' envió ' + (x.tipo === 'comunicado' ? 'un comunicado' : x.tipo === 'consejo' ? 'un punto para el Consejo' : 'una tarea') +
+    intro = esc_(x.autor || 'La coordinación') + ' envió ' + (x.tipo === 'comunicado' ? 'un comunicado' : x.tipo === 'consejo' ? 'un punto para el Concejo Superior' : 'una tarea') +
             ' para <b>' + esc_(destino_(x.destino)) + '</b>.';
     if (x.descripcion) cuerpo += '<p style="white-space:normal">' + esc_(x.descripcion) + '</p>';
     var meta = [];

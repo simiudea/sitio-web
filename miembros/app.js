@@ -223,11 +223,11 @@
           can("estadisticas") ? h("a", { class: "tile nar", href: "#/panel" }, h("div", { class: "k" }, "Estadísticas"), h("h2", {}, "Panel de coordinación"), h("p", {}, "Inscritos, cuentas activadas, certificados CKM, postulaciones y tareas.")) : null,
           can("miembros") ? h("a", { class: "tile", href: "#/miembros" }, h("div", { class: "k" }, "Personas"), h("h2", {}, "Miembros, cargos y permisos"), h("p", {}, "Agrega miembros, asigna cargos y da permisos.")) : null,
           can("elecciones") ? h("a", { class: "tile oro", href: "#/admin" }, h("div", { class: "k" }, "Elecciones"), h("h2", {}, "Postulaciones, votación y designaciones"), h("p", {}, "Abrir o cerrar, publicar resultados y designar oficinas.")) : null,
-          can("tareas") ? h("a", { class: "tile nar", href: "#/bandeja/nueva" }, h("div", { class: "k" }, "Comunicación"), h("h2", {}, "Enviar tarea o comunicado"), h("p", {}, "A una oficina, un comité, la Vicecoordinación, el Consejo o una persona.")) : null,
+          can("tareas") ? h("a", { class: "tile nar", href: "#/bandeja/nueva" }, h("div", { class: "k" }, "Comunicación"), h("h2", {}, "Enviar tarea o comunicado"), h("p", {}, "A una oficina, un comité, la Vicecoordinación, el Concejo Superior o una persona.")) : null,
           can("textos") ? h("a", { class: "tile", href: "../" }, h("div", { class: "k" }, "Sitio web"), h("h2", {}, "Editar textos del sitio"), h("p", {}, "En simiudea.com aparece el botón «✎ Editar textos».")) : null)] : null,
       h("div", { class: "group" }, h("h2", {}, "Semillero")),
       h("div", { class: "grid" },
-        h("a", { class: "tile nar", href: "#/bandeja" }, h("div", { class: "k" }, "Comunicación"), h("h2", {}, "Mi bandeja"), h("p", {}, "Tareas, comunicados y puntos para el Consejo dirigidos a ti o a tus cargos. "), $nb),
+        h("a", { class: "tile nar", href: "#/bandeja" }, h("div", { class: "k" }, "Comunicación"), h("h2", {}, "Mi bandeja"), h("p", {}, "Tareas, comunicados y puntos para el Concejo Superior dirigidos a ti o a tus cargos. "), $nb),
         h("a", { class: "tile oro", href: "#/reuniones" }, h("div", { class: "k" }, "Google Meet"), h("h2", {}, "Reuniones"), h("p", {}, puedeReunir() ? "Programa videollamadas desde la cuenta del semillero. " : "Las videollamadas a las que te invitan. "), $nr),
         h("a", { class: "tile", href: "#/directorio" }, h("div", { class: "k" }, "Personas"), h("h2", {}, "Directorio interno"), h("p", {}, "Quién ocupa cada cargo y cómo contactarlo.")),
         h("a", { class: "tile", href: "#/informes-2026-2" }, h("div", { class: "k" }, "Carpetas"), h("h2", {}, "Informes de gestión 2026-2"), h("p", {}, SECCIONES["informes-2026-2"].desc)),
@@ -422,8 +422,8 @@
     s += box("docente-tutor", 2.95, 1.2, 1.7, 0.5, ["Docente tutor", "(asesoría)"], { stroke: Y, dash: 1, color: Y, weight: 600, size: 0.11 });
     s += box("coord-general", 0.6, 3.5, 1.8, 0.75, ["COORDINACIÓN", "GENERAL"], { fill: G, color: "#fff", size: 0.14 }) + cuenta("coord-general", 1.5, 4.42);
     s += box("vice-general", 2.95, 3.5, 1.7, 0.75, ["VICECOORDINACIÓN", "GENERAL"], { fill: G, color: "#fff", size: 0.125 }) + cuenta("vice-general", 3.8, 4.42);
-    s += box("consejo", 2.05, 4.62, 1.25, 0.48, ["CONSEJO"], { stroke: N, rx: 0.02, color: N, size: 0.115 });
-    s += `<text x="2.675" y="5.25" text-anchor="middle" font-size="0.075" font-style="italic" fill="${Y}">Al menos dos personas vinculadas, por sorteo</text>`;
+    s += box("consejo", 2.05, 4.62, 1.25, 0.48, ["CONCEJO", "SUPERIOR"], { stroke: N, rx: 0.02, color: N, size: 0.105 });
+    s += `<text x="2.675" y="5.25" text-anchor="middle" font-size="0.075" font-style="italic" fill="${Y}">Coordinador(a) anterior y al menos dos personas</text><text x="2.675" y="5.36" text-anchor="middle" font-size="0.075" font-style="italic" fill="${Y}">vinculadas, por sorteo o elección</text>`;
     s += box("of-asuntos-generales", 0.6, 5.62, 1.8, 0.55, ["Oficina de", "Asuntos Generales"], { fill: L, size: 0.115 }) + cuenta("of-asuntos-generales", 1.5, 6.33);
     // oficinas
     const top = [["of-informes", ["Oficina de", "Informes a la", "Vicecoordinación"]], ["of-tesoreria", ["Oficina de", "Tesorería"]], ["of-relaciones-externas", ["Oficina de", "Relaciones", "Externas"]]];
@@ -671,7 +671,7 @@
   function can(p) { return !!ME && (ME.es_admin || (ME.permisos || []).indexOf(p) >= 0); }
   const PERMISOS = [
     ["textos", "Editar textos del sitio", "Puede cambiar textos y formato de las páginas públicas."],
-    ["tareas", "Enviar tareas y comunicados", "Puede asignar tareas y enviar comunicados o puntos al Consejo."],
+    ["tareas", "Enviar tareas y comunicados", "Puede asignar tareas y enviar comunicados o puntos al Concejo Superior."],
     ["estadisticas", "Ver el panel de estadísticas", "Ve inscritos, cuentas, certificados, postulaciones y bandeja."],
     ["miembros", "Gestionar miembros y cargos", "Agrega o edita miembros y les asigna cargos en el directorio."],
     ["elecciones", "Manejar postulaciones y votaciones", "Abre o cierra postulaciones y votación, publica resultados y designa oficinas."],
@@ -692,7 +692,7 @@
   ];
   const DESTINOS = [
     ["Todo el semillero", [["todos", "Todos los integrantes"]]],
-    ["Dirección", [["rol:coord-general", "Coordinación General"], ["rol:vice-general", "Vicecoordinación General"], ["rol:consejo", "Consejo"]]],
+    ["Dirección", [["rol:coord-general", "Coordinación General"], ["rol:vice-general", "Vicecoordinación General"], ["rol:consejo", "Concejo Superior"]]],
     ["Oficinas", [["grupo:oficinas", "Todas las oficinas"], ["grupo:dep-transparencia", "Departamento de Transparencia y Trazabilidad"], ["grupo:dep-crecimiento", "Departamento de Crecimiento Semillerista"],
       ["rol:of-asuntos-generales", "Oficina de Asuntos Generales"], ["rol:of-informes", "Oficina de Informes a la Vicecoordinación"], ["rol:of-tesoreria", "Oficina de Tesorería"],
       ["rol:of-relaciones-externas", "Oficina de Relaciones Externas"], ["rol:of-permanencia", "Oficina de Permanencia"], ["rol:of-gestion-documental", "Oficina de Gestión Documental"], ["rol:of-asuntos-comites", "Oficina de Asuntos de Comités"]]],
@@ -707,7 +707,7 @@
     for (const [, ops] of DESTINOS) for (const [v, l] of ops) if (v === d) return l;
     return d;
   }
-  const TIPO = { tarea: ["Tarea", ""], comunicado: ["Comunicado", "gris"], consejo: ["Para el Consejo", "nar"] };
+  const TIPO = { tarea: ["Tarea", ""], comunicado: ["Comunicado", "gris"], consejo: ["Para el Concejo Superior", "nar"] };
   const ESTADO = { pendiente: "Pendiente", en_curso: "En curso", hecha: "Hecha", aprobado: "Aprobado", rechazado: "Rechazado", aplazado: "Aplazado", archivada: "Archivada" };
   const CERRADO = ["hecha", "aprobado", "rechazado", "archivada"];
   function fechaCorta(s) { if (!s) return ""; try { return new Date(s + (s.length === 10 ? "T12:00:00" : "")).toLocaleDateString("es-CO", { day: "numeric", month: "short", year: "numeric" }); } catch (e) { return s; } }
@@ -816,7 +816,7 @@
         kpi("Certificados CKM obtenidos", s.cert_personas, (s.cert_descargas || 0) + " descargas o aperturas", "#/panel/certificados"),
         kpi("Con cargo asignado", s.con_cargo, "Ver directorio", "#/directorio"),
         kpi("Postulaciones", s.postulaciones, s.postulantes + " personas · " + s.cargos_sin_postulados + " cargos sin postulados", "#/postulaciones"),
-        kpi("Bandeja", Object.keys(s.tareas || {}).filter(k => !CERRADO.includes(k)).reduce((a, k) => a + s.tareas[k], 0) + " abiertas", s.tareas_vencidas + " vencidas · " + s.consejo_pendientes + " para el Consejo", "#/bandeja")),
+        kpi("Bandeja", Object.keys(s.tareas || {}).filter(k => !CERRADO.includes(k)).reduce((a, k) => a + s.tareas[k], 0) + " abiertas", s.tareas_vencidas + " vencidas · " + s.consejo_pendientes + " para el Concejo Superior", "#/bandeja")),
       h("div", { class: "cols2" },
         h("div", {}, h("div", { class: "group" }, h("h2", {}, "Pendientes de activar su cuenta (" + pendientes.length + ")")),
           pendientes.length ? tabla(["Nombre", "Correo", "Primer ingreso"], pendientes.slice(0, 12).map(m => h("tr", {}, h("td", {}, m.nombre), h("td", { class: "muted" }, m.correo || "— falta correo —"), h("td", {}, m.correo && m.tiene_clave ? h("span", { class: "badge" }, "Listo") : h("span", { class: "badge nar" }, m.correo ? "Falta cédula" : "Falta correo")))))
@@ -829,7 +829,7 @@
       h("div", { class: "cols2" },
         h("div", {}, h("div", { class: "group" }, h("h2", {}, "Tareas vencidas (" + vencidas.length + ")")),
           vencidas.length ? vencidas.slice(0, 8).map(itemTarea) : h("div", { class: "empty" }, "Nada vencido.")),
-        h("div", {}, h("div", { class: "group" }, h("h2", {}, "Para la próxima sesión del Consejo (" + consejo.length + ")")),
+        h("div", {}, h("div", { class: "group" }, h("h2", {}, "Para la próxima sesión del Concejo Superior (" + consejo.length + ")")),
           consejo.length ? consejo.slice(0, 8).map(itemTarea) : h("div", { class: "empty" }, "Sin puntos pendientes."))),
       h("div", { class: "group" }, h("h2", {}, "Accesos de administración")),
       h("div", { class: "grid" },
@@ -1061,12 +1061,12 @@
       todas: todas
     };
     const tabs = [["recibidas", "Recibidas"], ["enviadas", "Enviadas"]];
-    if (esConsejo || grupos.consejo.length) tabs.push(["consejo", "Consejo"]);
+    if (esConsejo || grupos.consejo.length) tabs.push(["consejo", "Concejo Superior"]);
     if (ME.es_admin) tabs.push(["todas", "Todas"]);
     const lista = grupos[tab] || [];
     const abiertas = lista.filter(t => !CERRADO.includes(t.estado)), cerradas = lista.filter(t => CERRADO.includes(t.estado));
     render(crumbs({ t: "Inicio", href: "#/" }, { t: "Bandeja" }),
-      h("div", { class: "head" }, h("div", {}, h("h1", {}, "Bandeja"), h("p", { class: "muted", style: "margin:6px 0 0" }, "Tareas, comunicados y puntos para el Consejo dirigidos a ti o a tus cargos.")),
+      h("div", { class: "head" }, h("div", {}, h("h1", {}, "Bandeja"), h("p", { class: "muted", style: "margin:6px 0 0" }, "Tareas, comunicados y puntos para el Concejo Superior dirigidos a ti o a tus cargos.")),
         can("tareas") ? h("a", { class: "btn nar", href: "#/bandeja/nueva" }, "+ Nueva") : null),
       h("div", { class: "tabs", style: "max-width:560px" }, tabs.map(([k, l]) => h("button", { class: tab === k ? "on" : "", onclick: () => { location.hash = "#/bandeja/" + k; } }, l + " (" + (grupos[k] || []).filter(t => !CERRADO.includes(t.estado)).length + ")"))),
       abiertas.length ? h("div", { class: "lista-t" }, abiertas.map(itemTarea)) : h("div", { class: "empty" }, "No hay nada pendiente aquí."),
@@ -1082,7 +1082,7 @@
       DESTINOS.map(([g, ops]) => h("optgroup", { label: g }, ops.map(([v, l]) => h("option", { value: v }, l)))),
       h("optgroup", { label: "Persona específica" }, dir.filter(p => p.activado).map(p => h("option", { value: "miembro:" + p.id }, p.nombre + ((p.roles || []).length ? " — " + p.roles.map(rolTitulo).join(", ") : "")))));
     const selTipo = h("select", { name: "tipo", onchange: () => { if (selTipo.value === "consejo") selDestino.value = "rol:consejo"; } },
-      [["tarea", "Tarea (alguien debe hacer algo)"], ["comunicado", "Comunicado (informativo)"], ["consejo", "Punto para el Consejo (para su próxima sesión)"]].map(([v, l]) => h("option", { value: v }, l)));
+      [["tarea", "Tarea (alguien debe hacer algo)"], ["comunicado", "Comunicado (informativo)"], ["consejo", "Punto para el Concejo Superior (para su próxima sesión)"]].map(([v, l]) => h("option", { value: v }, l)));
     // firma
     let FIRMAS = [];
     const $firmaBox = h("div"), $firmaPrev = h("div"), $firmaEd = h("div");
@@ -1152,7 +1152,7 @@
       ? (esConsejo ? [["aprobado", "Aprobar"], ["rechazado", "Rechazar"], ["aplazado", "Aplazar"], ["en_curso", "En discusión"]] : [])
       : t.tipo === "comunicado" ? [["hecha", "Marcar como leído"]] : [["en_curso", "En curso"], ["hecha", "Marcar como hecha"], ["pendiente", "Volver a pendiente"]];
     const f = h("form", { onsubmit: (ev) => ev.preventDefault() },
-      botones.length ? h("div", {}, h("label", {}, t.tipo === "consejo" ? "Decisión del Consejo (opcional: escribe la resolución)" : "Respuesta o resultado (opcional)"), h("textarea", { name: "resolucion", maxlength: "3000" }, t.resolucion || ""),
+      botones.length ? h("div", {}, h("label", {}, t.tipo === "consejo" ? "Decisión del Concejo Superior (opcional: escribe la resolución)" : "Respuesta o resultado (opcional)"), h("textarea", { name: "resolucion", maxlength: "3000" }, t.resolucion || ""),
         h("div", { class: "row", style: "margin-top:10px" }, botones.map(([e, l]) => h("button", { type: "button", class: "btn sm " + (e === "hecha" || e === "aprobado" ? "" : e === "rechazado" ? "danger" : "line"), onclick: () => estado(e) }, l)),
           (t.enviada || ME.es_admin) && !CERRADO.includes(t.estado) ? h("button", { type: "button", class: "btn sm line", onclick: () => estado("archivada") }, "Archivar") : null)) : null);
     const fc = h("form", { onsubmit: async (ev) => {
