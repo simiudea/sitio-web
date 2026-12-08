@@ -188,7 +188,7 @@
   window.addEventListener("hashchange", () => { if (ME) route(); });
 
   function route() {
-    const [, a, b] = (location.hash || "#/").split("/");
+    const [, a, b, c] = (location.hash || "#/").split("/");
     if (a && SECCIONES[a]) return b ? viewCarpeta(a, decodeURIComponent(b)) : viewSeccion(a);
     if (a === "postulaciones") return viewPostulaciones();
     if (a === "rol" && b) return viewRol(decodeURIComponent(b));
@@ -200,6 +200,8 @@
     if (a === "perfil") return viewPerfil();
     if (a === "bandeja") return b === "nueva" ? viewNuevaTarea() : viewBandeja(b);
     if (a === "tarea" && b) return viewTarea(decodeURIComponent(b));
+    if (a === "reuniones") return b === "nueva" ? viewFormReunion() : viewReuniones();
+    if (a === "reunion" && b) return c === "editar" ? viewFormReunion(decodeURIComponent(b)) : viewReunion(decodeURIComponent(b));
     viewInicio();
   }
 
@@ -208,7 +210,7 @@
     const estado = CONF.eleccion_estado === "abierta" ? h("span", { class: "badge nar" }, "Votación abierta")
       : CONF.eleccion_estado === "cerrada" ? h("span", { class: "badge gris" }, CONF.resultados_publicados ? "Resultados publicados" : "Votación cerrada")
       : h("span", { class: "badge gris" }, "Aún no abre");
-    const $aviso = h("div"), $nb = h("span", { class: "badge gris" }, "…");
+    const $aviso = h("div"), $nb = h("span", { class: "badge gris" }, "…"), $nr = h("span", { class: "badge gris" }, "…");
     const roles = (window.__misRoles || []).map(k => (window.SIMI_ROLES.R[k] || {}).titulo).filter(Boolean);
     render(
       h("div", { class: "head" }, h("div", {},
@@ -226,6 +228,7 @@
       h("div", { class: "group" }, h("h2", {}, "Semillero")),
       h("div", { class: "grid" },
         h("a", { class: "tile nar", href: "#/bandeja" }, h("div", { class: "k" }, "Comunicación"), h("h2", {}, "Mi bandeja"), h("p", {}, "Tareas, comunicados y puntos para el Consejo dirigidos a ti o a tus cargos. "), $nb),
+        h("a", { class: "tile oro", href: "#/reuniones" }, h("div", { class: "k" }, "Google Meet"), h("h2", {}, "Reuniones"), h("p", {}, "Programa videollamadas desde la cuenta del semillero. "), $nr),
         h("a", { class: "tile", href: "#/directorio" }, h("div", { class: "k" }, "Personas"), h("h2", {}, "Directorio interno"), h("p", {}, "Quién ocupa cada cargo y cómo contactarlo.")),
         h("a", { class: "tile", href: "#/informes-2026-2" }, h("div", { class: "k" }, "Carpetas"), h("h2", {}, "Informes de gestión 2026-2"), h("p", {}, SECCIONES["informes-2026-2"].desc)),
         h("a", { class: "tile", href: "#/propuestas-2027-1" }, h("div", { class: "k" }, "Carpetas"), h("h2", {}, "Propuestas 2027-1"), h("p", {}, SECCIONES["propuestas-2027-1"].desc)),
@@ -233,6 +236,11 @@
           h("p", {}, CONF.postulaciones_abiertas ? "Abiertas: postúlate a los cargos del semillero." : "Cerradas. Consulta quiénes se postularon.")),
         h("a", { class: "tile nar", href: "#/elecciones" }, h("div", { class: "k" }, "Voto secreto"), h("h2", {}, "Elecciones"), h("p", {}, "Elige entre los postulados de cada cargo. "), estado)),
       h("p", { class: "foot" }, "Semillero de Investigación en Medicina Interna · Facultad de Medicina, Universidad de Antioquia"));
+    sb.rpc("mis_reuniones").then(({ data: rs, error: er }) => {
+      if (er) { $nr.textContent = "Disponible al activarlas"; return; }
+      const prox = (rs || []).filter(r => r.estado !== "cancelada" && finReu(r) >= new Date());
+      $nr.className = "badge " + (prox.length ? "nar" : ""); $nr.textContent = prox.length ? "Próxima: " + fechaReu(prox[0].inicio, true) : "Sin reuniones próximas";
+    });
     const { data, error } = await sb.rpc("mis_tareas");
     if (error) { $nb.textContent = "Disponible al activar el panel"; return; }
     const pend = (data || []).filter(t => t.recibida && !CERRADO.includes(t.estado));
@@ -1139,6 +1147,165 @@
       (coms || []).map(c => h("div", { class: "card", style: "padding:12px 16px;margin-bottom:8px" }, h("div", { class: "small muted" }, (c.autor || "—") + " · " + fmtFecha(c.creado_en)), h("p", { style: "white-space:pre-wrap;margin:4px 0 0" }, c.texto))),
       h("div", { class: "card" }, fc),
       (t.enviada || ME.es_admin) ? h("p", { style: "margin-top:18px" }, h("button", { class: "btn sm danger", onclick: async () => { if (!confirm("¿Borrar esta tarea y sus comentarios?")) return; await sb.rpc("borrar_tarea", { p_id: id }); location.hash = "#/bandeja/enviadas"; } }, "Borrar")) : null);
+  }
+
+  // ---------- reuniones (Google Meet desde grupo.simi) ----------
+  const FALTA_REU = "Falta activar las reuniones en Supabase: corre una vez el archivo «SIMI - reuniones.sql» en el SQL Editor.";
+  const EST_REU = { programando: ["Creando en Google Calendar…", "gris"], actualizando: ["Actualizando invitaciones…", "gris"], lista: ["Lista", ""],
+    error: ["No se pudo crear", "nar"], cancelando: ["Cancelando…", "gris"], cancelada: ["Cancelada", "gris"] };
+  const ZONA = "America/Bogota";
+  function errReu(e) { return msg(faltaPanel(e) ? "info" : "err", faltaPanel(e) ? FALTA_REU : errText(e)); }
+  function fechaReu(iso, corto) {
+    try { return new Date(iso).toLocaleString("es-CO", corto ? { timeZone: ZONA, weekday: "short", day: "numeric", month: "short", hour: "numeric", minute: "2-digit" }
+      : { timeZone: ZONA, weekday: "long", day: "numeric", month: "long", year: "numeric", hour: "numeric", minute: "2-digit" }); } catch (e) { return iso; }
+  }
+  function durTxt(m) { const h0 = Math.floor(m / 60), r = m % 60; return (h0 ? h0 + " h" : "") + (h0 && r ? " " : "") + (r ? r + " min" : ""); }
+  function finReu(r) { return new Date(new Date(r.inicio).getTime() + r.duracion_min * 60000); }
+  function partesBogota(iso) { // -> ["2026-12-10", "15:00"]
+    const d = new Date(new Date(iso).getTime() - 5 * 3600000).toISOString(); return [d.slice(0, 10), d.slice(11, 16)];
+  }
+  function invitadosReu(destinos, externos, dir) {
+    const vistos = new Map();
+    (destinos || []).forEach(d => destinatarios(d, dir).forEach(p => vistos.set(p.id, p)));
+    return { personas: [...vistos.values()], externos: externos || [] };
+  }
+  function botonMeet(r, grande) {
+    if (r.estado !== "lista" || !r.meet_url || finReu(r) < new Date()) return null;
+    return h("a", { class: "btn" + (grande ? "" : " sm"), href: r.meet_url, target: "_blank", rel: "noopener", onclick: (ev) => ev.stopPropagation() }, "Unirse con Google Meet");
+  }
+  function itemReunion(r) {
+    const e = EST_REU[r.estado] || [r.estado, "gris"], pasada = finReu(r) < new Date();
+    return h("div", { class: "card tarea" + (pasada || r.estado === "cancelada" ? " cerrada" : ""), style: "cursor:pointer", onclick: () => { location.hash = "#/reunion/" + r.id; } },
+      h("div", { class: "row", style: "justify-content:space-between" },
+        h("div", { class: "row" }, h("span", { class: "badge nar" }, fechaReu(r.inicio, true)), h("span", { class: "badge gris" }, durTxt(r.duracion_min)), r.estado !== "lista" ? h("span", { class: "badge " + e[1] }, e[0]) : null),
+        botonMeet(r)),
+      h("h3", { style: "margin-top:8px" }, r.titulo),
+      h("div", { class: "small muted" }, (r.mia ? "Programada por ti" : "De " + (r.autor || "—")) + " · para " +
+        [...(r.destinos || []).map(destinoLabel), ...((r.externos || []).length ? [(r.externos.length) + " externo(s)"] : [])].join(", ")));
+  }
+
+  async function viewReuniones() {
+    render(crumbs({ t: "Inicio", href: "#/" }, { t: "Reuniones" }), h("h1", {}, "Reuniones"), loading());
+    const { data, error } = await sb.rpc("mis_reuniones");
+    const cab = h("div", { class: "head" }, h("div", {}, h("h1", {}, "Reuniones"),
+        h("p", { class: "muted", style: "margin:6px 0 0" }, "Videollamadas de Google Meet desde la cuenta del semillero. Las invitaciones llegan de grupo.simi@udea.edu.co.")),
+      h("a", { class: "btn nar", href: "#/reuniones/nueva" }, "+ Programar reunión"));
+    if (error) return render(crumbs({ t: "Inicio", href: "#/" }, { t: "Reuniones" }), cab, errReu(error));
+    try { await directorio(); } catch (e) { }
+    const ahora = new Date(), todas = data || [];
+    const prox = todas.filter(r => r.estado !== "cancelada" && finReu(r) >= ahora);
+    const pas = todas.filter(r => r.estado === "cancelada" || finReu(r) < ahora).reverse();
+    render(crumbs({ t: "Inicio", href: "#/" }, { t: "Reuniones" }), cab,
+      prox.length ? h("div", { class: "lista-t" }, prox.map(itemReunion)) : h("div", { class: "empty" }, "No tienes reuniones próximas."),
+      h("div", { class: "hint", style: "margin-top:14px" }, "Cada persona invitada recibe la invitación oficial de Google Calendar (Sí / No / Quizás) y un recordatorio por correo un día antes y una hora antes. Quien entra con el correo invitado pasa directo, sin que nadie tenga que aceptarlo."),
+      pas.length ? [h("div", { class: "group" }, h("h2", {}, "Pasadas y canceladas (" + pas.length + ")")), h("div", { class: "lista-t" }, pas.map(itemReunion))] : null);
+  }
+
+  async function viewFormReunion(id) {
+    render(loading());
+    let dir = []; try { dir = await directorio(); } catch (e) { return render(errPanel(e)); }
+    let r0 = null;
+    if (id) {
+      const { data, error } = await sb.rpc("mis_reuniones");
+      if (error) return render(errReu(error));
+      r0 = (data || []).find(x => x.id === id);
+      if (!r0 || !(r0.mia || ME.es_admin)) return render(msg("err", "Solo quien programó la reunión puede cambiarla."));
+    }
+    const $msg = h("div"), $chips = h("div", { class: "row", style: "margin-top:8px;gap:6px" }), $resumen = h("div", { class: "hint" });
+    let destinos = r0 ? [...r0.destinos] : [];
+    const selPara = h("select", {},
+      h("option", { value: "" }, "Elige un cargo, grupo o persona…"),
+      DESTINOS.map(([g, ops]) => h("optgroup", { label: g }, ops.map(([v, l]) => h("option", { value: v }, l)))),
+      h("optgroup", { label: "Persona específica" }, dir.map(p => h("option", { value: "miembro:" + p.id }, p.nombre + ((p.roles || []).length ? " — " + p.roles.map(rolTitulo).join(", ") : "")))));
+    const taExt = h("textarea", { name: "externos", placeholder: "correo1@ejemplo.com, correo2@udea.edu.co", style: "min-height:60px", oninput: () => resumen() }, r0 ? (r0.externos || []).join(", ") : "");
+    const externos = () => taExt.value.split(/[\s,;]+/).map(x => x.trim().toLowerCase()).filter(Boolean);
+    function pintarChips() {
+      $chips.replaceChildren(...destinos.map(d => h("span", { class: "badge", style: "display:inline-flex;align-items:center;gap:6px;padding:6px 10px" }, destinoLabel(d),
+        h("button", { type: "button", title: "Quitar", style: "border:0;background:none;cursor:pointer;font-weight:900;color:inherit;padding:0", onclick: () => { destinos = destinos.filter(x => x !== d); pintarChips(); } }, "×"))));
+      resumen();
+    }
+    function resumen() {
+      const inv = invitadosReu(destinos, externos(), dir);
+      const sin = inv.personas.filter(p => !p.correo);
+      const total = inv.personas.filter(p => p.correo).length + inv.externos.length;
+      $resumen.replaceChildren(total ? "Se invitará a " + total + " persona(s)" + (inv.personas.length ? ": " + inv.personas.slice(0, 8).map(p => p.nombre.split(" ").slice(0, 2).join(" ")).join(", ") + (inv.personas.length > 8 ? " y " + (inv.personas.length - 8) + " más" : "") : "") + (inv.externos.length ? (inv.personas.length ? " + " : ": ") + inv.externos.length + " externo(s)" : "") + ". También quedas invitado(a) tú."
+        : "Agrega al menos un cargo, grupo, persona o correo externo.",
+        ...(sin.length ? [h("div", { style: "color:var(--err);margin-top:4px" }, "Sin correo registrado (no les llegará): " + sin.map(p => p.nombre).join(", "))] : []));
+    }
+    selPara.onchange = () => { const v = selPara.value; if (v && !destinos.includes(v)) { destinos.push(v); pintarChips(); } selPara.value = ""; };
+    const hoyB = partesBogota(new Date().toISOString())[0];
+    const [f0, h0] = r0 ? partesBogota(r0.inicio) : ["", ""];
+    const durs = [[15, "15 min"], [30, "30 min"], [45, "45 min"], [60, "1 hora"], [90, "1 h 30 min"], [120, "2 horas"], [180, "3 horas"], [240, "4 horas"]];
+    if (r0 && !durs.some(d => d[0] === r0.duracion_min)) durs.push([r0.duracion_min, durTxt(r0.duracion_min)]);
+    const f = h("form", { class: "card", onsubmit: async (ev) => {
+        ev.preventDefault();
+        const b = ev.submitter; b.disabled = true;
+        const inicio = new Date(f.fecha.value + "T" + f.hora.value + ":00-05:00").toISOString();
+        const args = { p_titulo: f.titulo.value, p_descripcion: f.desc.value, p_inicio: inicio, p_duracion: Number(f.dur.value), p_destinos: destinos, p_externos: externos() };
+        const { data, error } = r0 ? await sb.rpc("editar_reunion", Object.assign({ p_id: r0.id }, args)) : await sb.rpc("crear_reunion", args);
+        if (error) { b.disabled = false; return $msg.replaceChildren(errReu(error)); }
+        location.hash = "#/reunion/" + (r0 ? r0.id : data);
+      } },
+      h("label", {}, "Asunto"), h("input", { name: "titulo", type: "text", maxlength: "200", required: true, value: r0 ? r0.titulo : "", placeholder: "Ej.: Reunión del Comité Académico" }),
+      h("div", { class: "cols3" },
+        h("div", {}, h("label", {}, "Fecha"), h("input", { name: "fecha", type: "date", required: true, min: hoyB, value: f0 })),
+        h("div", {}, h("label", {}, "Hora (Colombia)"), h("input", { name: "hora", type: "time", required: true, step: "300", value: h0 })),
+        h("div", {}, h("label", {}, "Duración"), h("select", { name: "dur" }, durs.map(([v, l]) => h("option", { value: v, selected: (r0 ? r0.duracion_min : 60) === v }, l))))),
+      h("label", {}, "Para (puedes agregar varios)"), selPara, $chips,
+      h("label", {}, "Invitados externos (opcional)"), taExt,
+      h("div", { class: "hint", style: "margin-top:2px" }, "Correos de personas que no están en el directorio, por ejemplo un docente invitado. Sepáralos con coma."),
+      $resumen,
+      h("label", {}, "Orden del día o detalle (opcional)"), h("textarea", { name: "desc", maxlength: "5000", style: "min-height:110px" }, r0 ? (r0.descripcion || "") : ""),
+      h("div", { class: "hint" }, r0 ? "Al guardar, Google avisa el cambio a todos los invitados." : "En menos de un minuto la cuenta del semillero crea el evento con enlace de Meet y Google envía las invitaciones."),
+      h("div", { class: "row", style: "margin-top:16px" }, h("button", { class: "btn nar", type: "submit" }, r0 ? "Guardar cambios" : "Programar reunión"),
+        h("a", { class: "btn line", href: r0 ? "#/reunion/" + r0.id : "#/reuniones" }, "Cancelar")));
+    pintarChips();
+    render(crumbs({ t: "Inicio", href: "#/" }, { t: "Reuniones", href: "#/reuniones" }, { t: r0 ? "Editar" : "Programar" }), h("h1", {}, r0 ? "Editar reunión" : "Programar reunión"), $msg, f);
+  }
+
+  async function viewReunion(id) {
+    render(loading());
+    const { data, error } = await sb.rpc("mis_reuniones");
+    if (error) return render(errReu(error));
+    let dir = []; try { dir = await directorio(); } catch (e) { }
+    const r = (data || []).find(x => x.id === id);
+    const migas = crumbs({ t: "Inicio", href: "#/" }, { t: "Reuniones", href: "#/reuniones" }, { t: r ? r.titulo : "Reunión" });
+    if (!r) return render(migas, msg("err", "No encontramos esa reunión o no estás invitado(a)."));
+    const e = EST_REU[r.estado] || [r.estado, "gris"], puede = r.mia || ME.es_admin, $msg = h("div");
+    const inv = invitadosReu(r.destinos, r.externos, dir), autor = dir.find(p => p.id === r.creado_por);
+    const espera = { programando: "La cuenta del semillero está creando el evento. En menos de un minuto aparece aquí el enlace de Meet y llegan las invitaciones.",
+      actualizando: "Se están enviando los cambios a los invitados.", cancelando: "Se está cancelando el evento y avisando a los invitados." }[r.estado];
+    const copiar = r.meet_url ? h("button", { class: "btn sm line", type: "button", onclick: async (ev) => { try { await navigator.clipboard.writeText(r.meet_url); ev.target.textContent = "Copiado ✓"; } catch (x) { prompt("Copia el enlace:", r.meet_url); } } }, "Copiar enlace") : null;
+    render(migas,
+      h("div", { class: "row", style: "margin-bottom:8px" }, h("span", { class: "badge nar" }, "Reunión"), h("span", { class: "badge " + e[1] }, e[0])),
+      h("h1", { style: "text-transform:none" }, r.titulo),
+      h("p", { style: "font-size:17px;margin:4px 0 2px" }, h("b", {}, fechaReu(r.inicio)), " · " + durTxt(r.duracion_min)),
+      h("p", { class: "small muted", style: "margin:0 0 14px" }, "Hora de Colombia. Termina a las " + new Date(finReu(r)).toLocaleTimeString("es-CO", { timeZone: ZONA, hour: "numeric", minute: "2-digit" })),
+      $msg,
+      espera ? h("div", { style: "margin-bottom:14px" }, msg("info", espera)) : null,
+      r.estado === "error" ? h("div", { style: "margin-bottom:14px" }, msg("err", "No se pudo crear en Google Calendar" + (r.error ? ": " + r.error : ".") + (puede ? " Puedes intentarlo de nuevo con «Editar» → «Guardar cambios»." : ""))) : null,
+      r.meet_url && r.estado !== "cancelada" ? h("div", { class: "card", style: "margin-bottom:14px" },
+        h("div", { class: "ct" }, "Videollamada"),
+        h("div", { class: "row", style: "margin-top:6px" }, botonMeet(r, true), copiar, r.evento_url ? h("a", { class: "btn sm line", href: r.evento_url, target: "_blank", rel: "noopener" }, "Abrir en Google Calendar") : null),
+        h("p", { class: "small", style: "margin:10px 0 0" }, h("a", { href: r.meet_url, target: "_blank", rel: "noopener" }, r.meet_url)),
+        h("p", { class: "small muted", style: "margin:6px 0 0" }, "Entra con el mismo correo al que te llegó la invitación y pasarás directo, sin esperar a que te acepten.")) : null,
+      h("div", { class: "cols2", style: "margin-bottom:14px" },
+        h("div", { class: "card" }, h("div", { class: "ct" }, "Programada por"), autor ? personaCard(autor) : h("p", { class: "muted" }, r.autor || "—")),
+        h("div", { class: "card" }, h("div", { class: "ct" }, "Invitados · " + [...r.destinos.map(destinoLabel)].join(", ") + " (" + (inv.personas.length + inv.externos.length) + ")"),
+          inv.personas.slice(0, 8).map(p => personaCard(p)),
+          inv.personas.length > 8 ? h("p", { class: "small muted" }, "y " + (inv.personas.length - 8) + " más del semillero") : null,
+          inv.externos.length ? h("p", { class: "small", style: "margin-top:8px" }, h("b", {}, "Externos: "), inv.externos.join(", ")) : null,
+          !inv.personas.length && !inv.externos.length ? h("p", { class: "small muted" }, "Nadie tiene esos cargos en el directorio todavía.") : null)),
+      r.descripcion ? h("div", { class: "card" }, h("div", { class: "ct" }, "Orden del día"), h("p", { style: "white-space:pre-wrap;margin:6px 0 0" }, r.descripcion)) : null,
+      puede && r.estado !== "cancelada" && r.estado !== "cancelando" && finReu(r) > new Date() ? h("div", { class: "row", style: "margin-top:18px" },
+        h("a", { class: "btn sm", href: "#/reunion/" + r.id + "/editar" }, "Editar"),
+        h("button", { class: "btn sm danger", onclick: async () => {
+          if (!confirm("¿Cancelar esta reunión? Google avisará a todos los invitados.")) return;
+          const { error: er } = await sb.rpc("cancelar_reunion", { p_id: r.id });
+          if (er) return $msg.replaceChildren(errReu(er));
+          viewReunion(r.id);
+        } }, "Cancelar reunión")) : null);
+    if (espera) { const h0 = location.hash; setTimeout(() => { if (location.hash === h0) viewReunion(id); }, 8000); }
   }
 
 
