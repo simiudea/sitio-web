@@ -99,7 +99,7 @@ function armar_(x) {
   return { asunto: asunto, html: html, texto: texto };
 }
 
-/** Revisa la bandeja y envía lo pendiente. La ejecuta el activador cada 10 minutos. */
+/** Revisa la bandeja y envía lo pendiente. La ejecuta el activador cada minuto. */
 function enviarPendientes() {
   var lock = LockService.getScriptLock();
   if (!lock.tryLock(30000)) return;
@@ -125,15 +125,15 @@ function enviarPendientes() {
   }
 }
 
-/** Ejecutar una vez: crea el activador cada 10 minutos y envía un correo de prueba a esta cuenta. */
+/** Ejecutar una vez: crea el activador cada minuto y envía un correo de prueba a esta cuenta. */
 function instalar() {
   ScriptApp.getProjectTriggers().forEach(function (t) {
     if (t.getHandlerFunction() === 'enviarPendientes') ScriptApp.deleteTrigger(t);
   });
-  ScriptApp.newTrigger('enviarPendientes').timeBased().everyMinutes(10).create();
+  ScriptApp.newTrigger('enviarPendientes').timeBased().everyMinutes(1).create();
   var n = (rpc_('correo_pendientes') || []).length;
   GmailApp.sendEmail(Session.getEffectiveUser().getEmail(), '[SIMI] Avisos por correo activados',
-    'Los avisos de la bandeja del espacio de miembros ya se envían desde esta cuenta cada 10 minutos.\n' +
+    'Los avisos de la bandeja del espacio de miembros ya se envían desde esta cuenta cada minuto.\n' +
     'Pendientes en este momento: ' + n + '.\nCupo de correos que quedan hoy: ' + MailApp.getRemainingDailyQuota() + '.', { name: REMITENTE });
   console.log('Listo. Pendientes: ' + n);
 }
