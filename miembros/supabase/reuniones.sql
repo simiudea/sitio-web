@@ -1,7 +1,7 @@
 -- =====================================================================
 -- SIMI · Reuniones con Google Meet desde la cuenta del semillero.
 -- Programan reuniones quienes tienen un cargo en la estructura (coordinación,
--- vicecoordinación, oficinas, comités, Consejo, representante ante la Asamblea…)
+-- vicecoordinación, oficinas, comités, Consejo Superior, representante ante la Asamblea…)
 -- o el permiso «reuniones» dado por el administrador. Los miembros generales
 -- no programan, pero sí ven y reciben las reuniones a las que los invitan. El
 -- script de grupo.simi@udea.edu.co crea el evento en su Google Calendar
