@@ -302,6 +302,19 @@ footer{text-align:center;color:var(--gris);font-size:12px;padding:18px 16px 32px
 
   const fname = (role, n) => (role.titulo === 'Reconocimiento' ? 'Reconocimiento ' + role.label : 'Certificado de asistencia') + ' CKM - ' + n.normalize('NFC').replace(/[^\p{L}\p{N} .\-]/gu, '').trim() + '.pdf';
 
+  // Registro de consultas y descargas (solo para las estadísticas de la coordinación del SIMI)
+  const yaRegistrado = new Set();
+  function registrar(c, accion) {
+    const k = c.c + ':' + accion; if (yaRegistrado.has(k)) return; yaRegistrado.add(k);
+    try {
+      fetch('https://rxtptnjesbvxnqnulgqo.supabase.co/rest/v1/descargas_cert', {
+        method: 'POST', keepalive: true,
+        headers: { apikey: 'sb_publishable_wiGxtkGgCsDMos9mDTIQgQ_9xCEAM0V', 'Content-Type': 'application/json', Prefer: 'return=minimal' },
+        body: JSON.stringify({ codigo: fmtCode(c.c), rol: c.r || null, nombre: c.n || null, accion })
+      }).catch(() => {});
+    } catch (e) { /* nunca bloquea la descarga */ }
+  }
+
   async function card(c, d, dl) {
     const role = ROLES[c.r] || ROLES.asistente;
     const box = el('article', 'cert');
@@ -314,11 +327,12 @@ footer{text-align:center;color:var(--gris);font-size:12px;padding:18px 16px 32px
     const bytes = await buildCert(PDFLib, fontkit, qrcode, await loadAssets(),
       { nombre: c.n, tipo: c.t, doc: c.d, rol: c.r, codigo: fmtCode(c.c), url: 'https://simiudea.com/ckm/certificados/#v-' + c.c.toLowerCase() });
     const url = URL.createObjectURL(new Blob([bytes], { type: 'application/pdf' })); blobs.push(url);
-    a.href = url; a.hidden = false;
+    a.href = url; a.hidden = false; registrar(c, 'consulta');
+    a.addEventListener('click', () => registrar(c, 'abrir'));
     if (dl) {
       b.disabled = false;
       b.addEventListener('click', async () => {
-        try { await dl.save({ filename: fname(role, c.n), data: new Blob([bytes], { type: 'application/pdf' }) }); fb.textContent = 'Certificado descargado.'; }
+        try { await dl.save({ filename: fname(role, c.n), data: new Blob([bytes], { type: 'application/pdf' }) }); fb.textContent = 'Certificado descargado.'; registrar(c, 'descarga'); }
         catch (e) {
           const k = e && e.code;
           if (k === 'declined') fb.textContent = 'Descarga cancelada. Puedes intentarlo de nuevo.';
@@ -406,6 +420,6 @@ footer{text-align:center;color:var(--gris);font-size:12px;padding:18px 16px 32px
   dataP.catch(() => say('No se pudo cargar la lista de certificados. Recarga la página.', 'err'));
 }
 </script>
-<script src="/editor.js?v=2" defer></script>
+<script src="/editor.js?v=3" defer></script>
 </body>
 </html>

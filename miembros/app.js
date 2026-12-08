@@ -163,7 +163,8 @@
     if (!session) { ME = null; return viewAuth("login"); }
     render(loading());
     const [m, c] = await Promise.all([
-      sb.from("miembros").select("id,nombre,correo,tipo,cargo_actual,es_admin,puede_votar,puede_postularse").maybeSingle(),
+      sb.from("miembros").select("id,nombre,correo,tipo,cargo_actual,es_admin,puede_votar,puede_postularse,permisos").maybeSingle()
+        .then(r => r.error && /permisos/.test(r.error.message) ? sb.from("miembros").select("id,nombre,correo,tipo,cargo_actual,es_admin,puede_votar,puede_postularse").maybeSingle() : r),
       sb.from("config").select("*").maybeSingle()
     ]);
     if (m.error || !m.data) {
@@ -171,7 +172,9 @@
       return viewAuth("login", "Tu cuenta no está vinculada a un perfil del SIMI. Escríbele a la coordinación.");
     }
     ME = m.data; CONF = c.data || {};
-    $who.replaceChildren(h("b", {}, ME.nombre), ME.cargo_actual || "");
+    const rr = await sb.rpc("mis_roles"); window.__misRoles = rr.error ? [] : (rr.data || []);
+    const titulos = window.__misRoles.map(k => (window.SIMI_ROLES.R[k] || {}).titulo).filter(Boolean);
+    $who.replaceChildren(h("b", {}, ME.nombre), titulos.length ? titulos.join(" · ") : (ME.cargo_actual || ""));
     $salir.hidden = false;
     route();
   }
@@ -190,27 +193,50 @@
     if (a === "postulaciones") return viewPostulaciones();
     if (a === "rol" && b) return viewRol(decodeURIComponent(b));
     if (a === "elecciones") return viewElecciones();
-    if (a === "admin" && ME.es_admin) return viewAdmin();
+    if (a === "admin" && can("elecciones")) return viewAdmin();
+    if (a === "panel" && can("estadisticas")) return b === "cuentas" ? viewPanelCuentas() : b === "certificados" ? viewPanelCertificados() : viewPanel();
+    if (a === "miembros" && can("miembros")) return viewMiembros();
+    if (a === "directorio") return viewDirectorio();
+    if (a === "bandeja") return b === "nueva" ? viewNuevaTarea() : viewBandeja(b);
+    if (a === "tarea" && b) return viewTarea(decodeURIComponent(b));
     viewInicio();
   }
 
   // ---------- inicio ----------
-  function viewInicio() {
+  async function viewInicio() {
     const estado = CONF.eleccion_estado === "abierta" ? h("span", { class: "badge nar" }, "Votación abierta")
       : CONF.eleccion_estado === "cerrada" ? h("span", { class: "badge gris" }, CONF.resultados_publicados ? "Resultados publicados" : "Votación cerrada")
       : h("span", { class: "badge gris" }, "Aún no abre");
+    const $aviso = h("div"), $nb = h("span", { class: "badge gris" }, "…");
+    const roles = (window.__misRoles || []).map(k => (window.SIMI_ROLES.R[k] || {}).titulo).filter(Boolean);
     render(
       h("div", { class: "head" }, h("div", {},
         h("p", { class: "muted", style: "margin:0 0 4px;font-weight:700" }, "Hola, " + ME.nombre.replace(/^Dra?\.\s*/, "").split(" ")[0]),
-        h("h1", {}, "Espacio de miembros"))),
+        h("h1", {}, ME.es_admin ? "Coordinación General" : "Espacio de miembros"),
+        roles.length ? h("p", { class: "muted", style: "margin:6px 0 0" }, "Tus cargos: " + roles.join(" · ")) : null)),
+      $aviso,
+      ["estadisticas", "miembros", "elecciones", "textos", "tareas"].some(can) ? [h("div", { class: "group", style: "margin-top:4px" }, h("h2", {}, ME.es_admin ? "Administración" : "Herramientas de tu perfil")),
+        h("div", { class: "grid" },
+          can("estadisticas") ? h("a", { class: "tile nar", href: "#/panel" }, h("div", { class: "k" }, "Estadísticas"), h("h2", {}, "Panel de coordinación"), h("p", {}, "Inscritos, cuentas activadas, certificados CKM, postulaciones y tareas.")) : null,
+          can("miembros") ? h("a", { class: "tile", href: "#/miembros" }, h("div", { class: "k" }, "Personas"), h("h2", {}, "Miembros, cargos y permisos"), h("p", {}, "Agrega miembros, asigna cargos y da permisos.")) : null,
+          can("elecciones") ? h("a", { class: "tile oro", href: "#/admin" }, h("div", { class: "k" }, "Elecciones"), h("h2", {}, "Postulaciones, votación y designaciones"), h("p", {}, "Abrir o cerrar, publicar resultados y designar oficinas.")) : null,
+          can("tareas") ? h("a", { class: "tile nar", href: "#/bandeja/nueva" }, h("div", { class: "k" }, "Comunicación"), h("h2", {}, "Enviar tarea o comunicado"), h("p", {}, "A una oficina, un comité, la Vicecoordinación, el Consejo o una persona.")) : null,
+          can("textos") ? h("a", { class: "tile", href: "../" }, h("div", { class: "k" }, "Sitio web"), h("h2", {}, "Editar textos del sitio"), h("p", {}, "En simiudea.com aparece el botón «✎ Editar textos».")) : null)] : null,
+      h("div", { class: "group" }, h("h2", {}, "Semillero")),
       h("div", { class: "grid" },
+        h("a", { class: "tile nar", href: "#/bandeja" }, h("div", { class: "k" }, "Comunicación"), h("h2", {}, "Mi bandeja"), h("p", {}, "Tareas, comunicados y puntos para el Consejo dirigidos a ti o a tus cargos. "), $nb),
+        h("a", { class: "tile", href: "#/directorio" }, h("div", { class: "k" }, "Personas"), h("h2", {}, "Directorio interno"), h("p", {}, "Quién ocupa cada cargo y cómo contactarlo.")),
         h("a", { class: "tile", href: "#/informes-2026-2" }, h("div", { class: "k" }, "Carpetas"), h("h2", {}, "Informes de gestión 2026-2"), h("p", {}, SECCIONES["informes-2026-2"].desc)),
         h("a", { class: "tile", href: "#/propuestas-2027-1" }, h("div", { class: "k" }, "Carpetas"), h("h2", {}, "Propuestas 2027-1"), h("p", {}, SECCIONES["propuestas-2027-1"].desc)),
         h("a", { class: "tile oro", href: "#/postulaciones" }, h("div", { class: "k" }, "Estructura organizacional"), h("h2", {}, "Postulaciones"),
           h("p", {}, CONF.postulaciones_abiertas ? "Abiertas: postúlate a los cargos del semillero." : "Cerradas. Consulta quiénes se postularon.")),
-        h("a", { class: "tile nar", href: "#/elecciones" }, h("div", { class: "k" }, "Voto secreto"), h("h2", {}, "Elecciones"), h("p", {}, "Elige entre los postulados de cada cargo. "), estado),
-        ME.es_admin ? h("a", { class: "tile", href: "#/admin" }, h("div", { class: "k" }, "Solo coordinación general"), h("h2", {}, "Panel de coordinación"), h("p", {}, "Abrir o cerrar postulaciones y votaciones, publicar resultados y ver quién activó su cuenta.")) : null),
+        h("a", { class: "tile nar", href: "#/elecciones" }, h("div", { class: "k" }, "Voto secreto"), h("h2", {}, "Elecciones"), h("p", {}, "Elige entre los postulados de cada cargo. "), estado)),
       h("p", { class: "foot" }, "Semillero de Investigación en Medicina Interna · Facultad de Medicina, Universidad de Antioquia"));
+    const { data, error } = await sb.rpc("mis_tareas");
+    if (error) { $nb.textContent = "Disponible al activar el panel"; return; }
+    const pend = (data || []).filter(t => t.recibida && !CERRADO.includes(t.estado));
+    $nb.className = "badge " + (pend.length ? "nar" : ""); $nb.textContent = pend.length ? pend.length + " pendiente(s)" : "Al día";
+    if (pend.length) $aviso.replaceChildren(h("a", { class: "msg info", href: "#/bandeja", style: "display:block;text-decoration:none;margin:0 0 18px" }, "Tienes " + pend.length + " pendiente(s) en tu bandeja" + (pend[0].autor ? ", la más reciente de " + pend[0].autor : "") + ". Ver →"));
   }
 
   // ---------- carpetas ----------
@@ -563,7 +589,7 @@
 
   // ---------- panel de coordinación ----------
   async function viewAdmin() {
-    render(crumbs({ t: "Inicio", href: "#/" }, { t: "Panel de coordinación" }), h("h1", {}, "Panel de coordinación"), loading());
+    render(crumbs({ t: "Inicio", href: "#/" }, { t: "Elecciones y designaciones" }), h("h1", {}, "Postulaciones, votación y designaciones"), loading());
     const [{ data: cf }, { data: ms, error }] = await Promise.all([sb.from("config").select("*").maybeSingle(), sb.rpc("admin_miembros")]);
     if (error) return render(msg("err", errText(error)));
     let dc = { cargos: [], posts: [] }; try { dc = await datosCargos(); } catch (e) { /* sigue sin designaciones */ }
@@ -576,8 +602,8 @@
     }
     const est = CONF.eleccion_estado;
     const activos = ms.filter(m => m.activado).length;
-    render(crumbs({ t: "Inicio", href: "#/" }, { t: "Panel de coordinación" }),
-      h("div", { class: "head" }, h("h1", {}, "Panel de coordinación")),
+    render(crumbs({ t: "Inicio", href: "#/" }, { t: "Elecciones y designaciones" }),
+      h("div", { class: "head" }, h("h1", {}, "Postulaciones, votación y designaciones")),
       $msg,
       h("div", { class: "grid" },
         h("div", { class: "card" }, h("h3", {}, "Postulaciones"),
@@ -622,6 +648,335 @@
           h("td", {}, m.activado ? h("span", { class: "badge" }, "Activa") : h("span", { class: "badge gris" }, "Pendiente")), h("td", { class: "muted" }, m.puede_votar ? "Sí" : "No")))))),
       h("p", { class: "small muted" }, "Para agregar miembros o completar correos se usa la tabla «miembros» en Supabase (Table Editor)."));
   }
+
+  // =====================================================================
+  // Panel de coordinación, miembros y permisos, directorio y bandeja
+  // =====================================================================
+  const FALTA_PANEL = "Falta activar el panel en Supabase: corre una vez el archivo «SIMI - activar panel y edicion.sql» en el SQL Editor.";
+  function faltaPanel(e) { return /does not exist|schema cache|Could not find the function|function .* does not exist|PGRST202/i.test((e && e.message) || ""); }
+  function errPanel(e) { return msg(faltaPanel(e) ? "info" : "err", faltaPanel(e) ? FALTA_PANEL : errText(e)); }
+  function can(p) { return !!ME && (ME.es_admin || (ME.permisos || []).indexOf(p) >= 0); }
+  const PERMISOS = [
+    ["textos", "Editar textos del sitio", "Puede cambiar textos y formato de las páginas públicas."],
+    ["tareas", "Enviar tareas y comunicados", "Puede asignar tareas y enviar comunicados o puntos al Consejo."],
+    ["estadisticas", "Ver el panel de estadísticas", "Ve inscritos, cuentas, certificados, postulaciones y bandeja."],
+    ["miembros", "Gestionar miembros y cargos", "Agrega o edita miembros y les asigna cargos en el directorio."],
+    ["elecciones", "Manejar postulaciones y votaciones", "Abre o cierra postulaciones y votación, publica resultados y designa oficinas."]
+  ];
+  function rolTitulo(k) {
+    const R = window.SIMI_ROLES.R;
+    if (k === "docente-tutor" && R[k]) return "Docente tutor";
+    return R[k] ? R[k].titulo.replace(/^Oficina de /, "Of. ").replace(/ del Comité de Comunicaciones$/, " · Comunicaciones").replace(/ del Comité de Investigación$/, " · Investigación").replace(/ del Comité Académico$/, " · Académico") : k;
+  }
+  const ROL_GRUPOS = [
+    ["Dirección y asesoría", ["coord-general", "vice-general", "consejo", "docente-tutor"]],
+    ["Oficinas", ["of-asuntos-generales", "of-informes", "of-tesoreria", "of-relaciones-externas", "of-permanencia", "of-gestion-documental", "of-asuntos-comites"]],
+    ["Comité Académico", ["academico-coord", "academico-vice", "academico-delegados"]],
+    ["Comité de Investigación", ["investigacion-coord", "investigacion-vice", "investigacion-delegados"]],
+    ["Comité de Comunicaciones", ["redes-coord", "redes-vice", "redes-delegados"]]
+  ];
+  const DESTINOS = [
+    ["Todo el semillero", [["todos", "Todos los integrantes"]]],
+    ["Dirección", [["rol:coord-general", "Coordinación General"], ["rol:vice-general", "Vicecoordinación General"], ["rol:consejo", "Consejo"]]],
+    ["Oficinas", [["grupo:oficinas", "Todas las oficinas"], ["grupo:dep-transparencia", "Departamento de Transparencia y Trazabilidad"], ["grupo:dep-crecimiento", "Departamento de Crecimiento Semillerista"],
+      ["rol:of-asuntos-generales", "Oficina de Asuntos Generales"], ["rol:of-informes", "Oficina de Informes a la Vicecoordinación"], ["rol:of-tesoreria", "Oficina de Tesorería"],
+      ["rol:of-relaciones-externas", "Oficina de Relaciones Externas"], ["rol:of-permanencia", "Oficina de Permanencia"], ["rol:of-gestion-documental", "Oficina de Gestión Documental"], ["rol:of-asuntos-comites", "Oficina de Asuntos de Comités"]]],
+    ["Comités", [["grupo:comites", "Todos los comités"], ["comite:academico", "Comité Académico (todo)"], ["rol:academico-coord", "Coordinación · Académico"],
+      ["comite:investigacion", "Comité de Investigación (todo)"], ["rol:investigacion-coord", "Coordinación · Investigación"],
+      ["comite:redes", "Comité de Comunicaciones (todo)"], ["rol:redes-coord", "Coordinación · Comunicaciones"]]]
+  ];
+  let DIR_CACHE = null;
+  function destinoLabel(d) {
+    if (!d) return "";
+    if (d.startsWith("miembro:")) { const p = (DIR_CACHE || []).find(x => x.id === d.slice(8)); return p ? p.nombre : "Persona"; }
+    for (const [, ops] of DESTINOS) for (const [v, l] of ops) if (v === d) return l;
+    return d;
+  }
+  const TIPO = { tarea: ["Tarea", ""], comunicado: ["Comunicado", "gris"], consejo: ["Para el Consejo", "nar"] };
+  const ESTADO = { pendiente: "Pendiente", en_curso: "En curso", hecha: "Hecha", aprobado: "Aprobado", rechazado: "Rechazado", aplazado: "Aplazado", archivada: "Archivada" };
+  const CERRADO = ["hecha", "aprobado", "rechazado", "archivada"];
+  function fechaCorta(s) { if (!s) return ""; try { return new Date(s + (s.length === 10 ? "T12:00:00" : "")).toLocaleDateString("es-CO", { day: "numeric", month: "short", year: "numeric" }); } catch (e) { return s; } }
+  async function directorio() { if (DIR_CACHE) return DIR_CACHE; const { data, error } = await sb.rpc("listar_directorio"); if (error) throw error; DIR_CACHE = data || []; return DIR_CACHE; }
+
+  // ---------- estadísticas ----------
+  function kpi(t, v, sub, href) {
+    const el = h(href ? "a" : "div", { class: "tile kpi", href: href || null }, h("div", { class: "k" }, t), h("div", { class: "num" }, String(v)), sub ? h("p", {}, sub) : null);
+    return el;
+  }
+  function barra(p) { return h("div", { class: "bar" }, h("i", { style: "width:" + Math.max(0, Math.min(100, p)) + "%" })); }
+  async function viewPanel() {
+    render(crumbs({ t: "Inicio", href: "#/" }, { t: "Panel de coordinación" }), h("h1", {}, "Panel de coordinación"), loading());
+    const [st, ms, tk] = await Promise.all([sb.rpc("admin_estadisticas"), sb.rpc("admin_miembros"), sb.rpc("mis_tareas")]);
+    if (st.error) return render(crumbs({ t: "Inicio", href: "#/" }, { t: "Panel de coordinación" }), h("h1", {}, "Panel de coordinación"), errPanel(st.error));
+    const s = st.data || {}, miembros = ms.data || [], tareas = tk.data || [];
+    const pctAct = s.miembros ? Math.round(100 * s.activados / s.miembros) : 0;
+    const pendientes = miembros.filter(m => !m.activado);
+    const vencidas = tareas.filter(t => t.fecha_limite && t.fecha_limite < new Date().toISOString().slice(0, 10) && !CERRADO.includes(t.estado));
+    const consejo = tareas.filter(t => t.tipo === "consejo" && !CERRADO.includes(t.estado));
+    const certs = s.cert_personas_lista || [];
+    const tabla = (cols, rows) => h("div", { class: "card", style: "padding:6px 16px;overflow-x:auto" }, h("table", {}, h("thead", {}, h("tr", {}, cols.map(c => h("th", {}, c)))), h("tbody", {}, rows)));
+    render(crumbs({ t: "Inicio", href: "#/" }, { t: "Panel de coordinación" }),
+      h("div", { class: "head" }, h("div", {}, h("h1", {}, "Panel de coordinación"), h("p", { class: "muted", style: "margin:6px 0 0" }, "Todo lo que está pasando en el semillero, en un solo lugar.")),
+        h("div", { class: "row" }, can("tareas") ? h("a", { class: "btn nar", href: "#/bandeja/nueva" }, "Enviar tarea o comunicado") : null,
+          can("miembros") ? h("a", { class: "btn line", href: "#/miembros" }, "Miembros y permisos") : null)),
+      h("div", { class: "grid kpis" },
+        kpi("Inscritos al semillero", s.miembros, (s.por_tipo && s.por_tipo.integrante || 0) + " integrantes · " + (s.por_tipo && s.por_tipo.coordinacion || 0) + " coordinación · " + (s.por_tipo && s.por_tipo.invitado || 0) + " invitados", can("miembros") ? "#/miembros" : null),
+        h("a", { class: "tile kpi", href: "#/panel/cuentas" }, h("div", { class: "k" }, "Cuentas activadas"), h("div", { class: "num" }, s.activados + " / " + s.miembros), barra(pctAct), h("p", {}, pctAct + " % · " + pendientes.length + " pendientes")),
+        kpi("Certificados CKM obtenidos", s.cert_personas, (s.cert_descargas || 0) + " descargas o aperturas", "#/panel/certificados"),
+        kpi("Con cargo asignado", s.con_cargo, "Ver directorio", "#/directorio"),
+        kpi("Postulaciones", s.postulaciones, s.postulantes + " personas · " + s.cargos_sin_postulados + " cargos sin postulados", "#/postulaciones"),
+        kpi("Bandeja", Object.keys(s.tareas || {}).filter(k => !CERRADO.includes(k)).reduce((a, k) => a + s.tareas[k], 0) + " abiertas", s.tareas_vencidas + " vencidas · " + s.consejo_pendientes + " para el Consejo", "#/bandeja")),
+      h("div", { class: "cols2" },
+        h("div", {}, h("div", { class: "group" }, h("h2", {}, "Pendientes de activar su cuenta (" + pendientes.length + ")")),
+          pendientes.length ? tabla(["Nombre", "Correo", "Primer ingreso"], pendientes.slice(0, 12).map(m => h("tr", {}, h("td", {}, m.nombre), h("td", { class: "muted" }, m.correo || "— falta correo —"), h("td", {}, m.correo && m.tiene_clave ? h("span", { class: "badge" }, "Listo") : h("span", { class: "badge nar" }, m.correo ? "Falta cédula" : "Falta correo")))))
+            : h("div", { class: "empty" }, "Todos activaron su cuenta."),
+          pendientes.length > 12 ? h("p", {}, h("a", { href: "#/panel/cuentas" }, "Ver los " + pendientes.length + " →")) : null),
+        h("div", {}, h("div", { class: "group" }, h("h2", {}, "Certificados CKM recientes")),
+          certs.length ? tabla(["Nombre", "Rol", "Fecha", "Descargó"], certs.slice(0, 10).map(c => h("tr", {}, h("td", {}, c.nombre || "—"), h("td", { class: "muted" }, c.rol || ""), h("td", { class: "muted" }, fmtFecha(c.primera)), h("td", {}, c.descargo ? "Sí" : "Vio")))) 
+            : h("div", { class: "empty" }, "Aún no hay registros. Se cuentan desde que se activó el panel."),
+          certs.length > 10 ? h("p", {}, h("a", { href: "#/panel/certificados" }, "Ver todos (" + certs.length + ") →")) : null)),
+      h("div", { class: "cols2" },
+        h("div", {}, h("div", { class: "group" }, h("h2", {}, "Tareas vencidas (" + vencidas.length + ")")),
+          vencidas.length ? vencidas.slice(0, 8).map(itemTarea) : h("div", { class: "empty" }, "Nada vencido.")),
+        h("div", {}, h("div", { class: "group" }, h("h2", {}, "Para la próxima sesión del Consejo (" + consejo.length + ")")),
+          consejo.length ? consejo.slice(0, 8).map(itemTarea) : h("div", { class: "empty" }, "Sin puntos pendientes."))),
+      h("div", { class: "group" }, h("h2", {}, "Accesos de administración")),
+      h("div", { class: "grid" },
+        can("elecciones") ? h("a", { class: "tile oro", href: "#/admin" }, h("div", { class: "k" }, "Elecciones"), h("h2", {}, "Postulaciones, votación y designaciones"), h("p", {}, "Abrir o cerrar, publicar resultados y designar oficinas.")) : null,
+        can("miembros") ? h("a", { class: "tile", href: "#/miembros" }, h("div", { class: "k" }, "Personas"), h("h2", {}, "Miembros, cargos y permisos"), h("p", {}, "Agregar miembros, asignar cargos y dar permisos.")) : null,
+        can("textos") ? h("a", { class: "tile nar", href: "../" }, h("div", { class: "k" }, "Sitio web"), h("h2", {}, "Editar textos del sitio"), h("p", {}, "Abre simiudea.com y usa el botón «✎ Editar textos».")) : null));
+  }
+
+  async function viewPanelCuentas() {
+    render(loading());
+    const { data, error } = await sb.rpc("admin_miembros");
+    if (error) return render(errPanel(error));
+    const lista = data || [];
+    const fila = m => h("tr", {}, h("td", {}, m.nombre), h("td", { class: "muted" }, m.correo || "— falta correo —"), h("td", { class: "muted" }, m.tipo),
+      h("td", {}, m.activado ? h("span", { class: "badge" }, "Activa") : h("span", { class: "badge " + (m.correo && m.tiene_clave ? "gris" : "nar") }, m.correo && m.tiene_clave ? "Pendiente" : (m.correo ? "Falta cédula" : "Falta correo"))));
+    render(crumbs({ t: "Inicio", href: "#/" }, { t: "Panel de coordinación", href: "#/panel" }, { t: "Cuentas" }),
+      h("h1", {}, "Cuentas del espacio de miembros"),
+      h("p", { class: "muted" }, lista.filter(m => m.activado).length + " de " + lista.length + " activaron su cuenta. «Falta correo» o «Falta cédula» significa que esa persona todavía no puede hacer el primer ingreso: complétalo en Miembros y permisos."),
+      h("div", { class: "card", style: "padding:6px 16px;overflow-x:auto" }, h("table", {}, h("thead", {}, h("tr", {}, ["Nombre", "Correo", "Tipo", "Cuenta"].map(c => h("th", {}, c)))),
+        h("tbody", {}, lista.slice().sort((a, b) => (a.activado - b.activado) || a.nombre.localeCompare(b.nombre)).map(fila)))));
+  }
+
+  async function viewPanelCertificados() {
+    render(loading());
+    const { data, error } = await sb.rpc("admin_estadisticas");
+    if (error) return render(errPanel(error));
+    const s = data || {}, lista = s.cert_personas_lista || [];
+    const $q = h("input", { type: "text", placeholder: "Buscar por nombre…", style: "max-width:340px" });
+    const $tb = h("tbody");
+    function pintar() {
+      const q = $q.value.trim().toLowerCase();
+      $tb.replaceChildren(...lista.filter(c => !q || (c.nombre || "").toLowerCase().includes(q)).map(c => h("tr", {}, h("td", {}, c.nombre || "—"), h("td", { class: "muted" }, c.rol || ""), h("td", { class: "muted" }, c.codigo), h("td", { class: "muted" }, fmtFecha(c.primera)), h("td", {}, String(c.veces)), h("td", {}, c.descargo ? h("span", { class: "badge" }, "Sí") : h("span", { class: "badge gris" }, "Solo vio")))));
+    }
+    $q.addEventListener("input", pintar); pintar();
+    render(crumbs({ t: "Inicio", href: "#/" }, { t: "Panel de coordinación", href: "#/panel" }, { t: "Certificados CKM" }),
+      h("h1", {}, "Certificados del Simposio CKM"),
+      h("p", { class: "muted" }, (s.cert_personas || 0) + " personas obtuvieron su certificado · " + (s.cert_descargas || 0) + " descargas o aperturas. " +
+        Object.entries(s.cert_por_rol || {}).map(([r, n]) => r + ": " + n).join(" · ") + ". Se registran desde que se activó el panel; las descargas anteriores no quedaron guardadas."),
+      $q, h("div", { class: "card", style: "padding:6px 16px;overflow-x:auto;margin-top:12px" }, h("table", {}, h("thead", {}, h("tr", {}, ["Nombre", "Rol", "Código", "Primera vez", "Veces", "Descargó"].map(c => h("th", {}, c)))), $tb)));
+  }
+
+  // ---------- miembros, cargos y permisos ----------
+  async function viewMiembros() {
+    render(crumbs({ t: "Inicio", href: "#/" }, { t: "Miembros y permisos" }), h("h1", {}, "Miembros, cargos y permisos"), loading());
+    const { data, error } = await sb.rpc("admin_miembros");
+    if (error) return render(crumbs({ t: "Inicio", href: "#/" }, { t: "Miembros y permisos" }), h("h1", {}, "Miembros, cargos y permisos"), errPanel(error));
+    DIR_CACHE = null;
+    const lista = data || [];
+    const $msg = h("div"), $q = h("input", { type: "text", placeholder: "Buscar por nombre, correo o cargo…" });
+    const $list = h("div");
+    function pintar() {
+      const q = $q.value.trim().toLowerCase();
+      $list.replaceChildren(...lista.filter(m => !q || [m.nombre, m.correo, m.cargo_actual, (m.roles || []).map(rolTitulo).join(" ")].join(" ").toLowerCase().includes(q)).map(tarjetaMiembro));
+    }
+    function tarjetaMiembro(m) {
+      const $det = h("div");
+      const card = h("div", { class: "card", style: "padding:14px 18px;margin-bottom:10px" },
+        h("div", { class: "row", style: "justify-content:space-between;cursor:pointer", onclick: () => { $det.childNodes.length ? $det.replaceChildren() : $det.replaceChildren(editorMiembro(m)); } },
+          h("div", {}, h("b", {}, m.nombre), m.es_admin ? h("span", { class: "badge nar", style: "margin-left:8px" }, "Administrador") : null,
+            h("div", { class: "small muted" }, [m.correo || "sin correo", (m.roles || []).map(rolTitulo).join(" · ") || m.cargo_actual || "sin cargo"].join(" — "))),
+          h("div", { class: "row" }, (m.permisos || []).length ? h("span", { class: "badge gris" }, (m.permisos || []).length + " permiso(s)") : null,
+            m.activado ? h("span", { class: "badge" }, "Cuenta activa") : h("span", { class: "badge gris" }, "Sin activar"), h("span", { class: "muted" }, "▾"))),
+        $det);
+      return card;
+    }
+    function editorMiembro(m) {
+      const nuevo = !m.id;
+      const f = h("form", { style: "margin-top:12px", onsubmit: async (ev) => {
+          ev.preventDefault(); const b = ev.submitter; b.disabled = true;
+          const { data: id, error: e } = await sb.rpc("admin_guardar_miembro", {
+            p_id: m.id || null, p_nombre: f.nombre.value, p_correo: f.correo.value, p_tipo: f.tipo.value, p_cargo_actual: f.cargo.value,
+            p_puede_votar: f.vota.checked, p_puede_postularse: f.postula.checked, p_cedula: f.cedula ? f.cedula.value : null });
+          if (e) { b.disabled = false; return $msg.replaceChildren(msg("err", errText(e))); }
+          const roles = Array.from(f.querySelectorAll("input[name=rol]:checked")).map(i => i.value);
+          const r2 = await sb.rpc("admin_roles", { p_id: id, p_roles: roles });
+          if (r2.error) { b.disabled = false; return $msg.replaceChildren(msg("err", errText(r2.error))); }
+          if (ME.es_admin && !m.es_admin) {
+            const perms = Array.from(f.querySelectorAll("input[name=perm]:checked")).map(i => i.value);
+            const r3 = await sb.rpc("admin_permisos", { p_id: id, p_permisos: perms });
+            if (r3.error) { b.disabled = false; return $msg.replaceChildren(msg("err", errText(r3.error))); }
+          }
+          $msg.replaceChildren(msg("ok", (nuevo ? "Miembro agregado: " : "Cambios guardados: ") + f.nombre.value)); window.scrollTo(0, 0);
+          viewMiembros().then(() => {});
+        } },
+        h("div", { class: "cols2" },
+          h("div", {}, h("label", {}, "Nombre completo"), h("input", { name: "nombre", type: "text", value: m.nombre || "", required: true })),
+          h("div", {}, h("label", {}, "Correo (con el que entra)"), h("input", { name: "correo", type: "email", value: m.correo || "" }))),
+        h("div", { class: "cols2" },
+          h("div", {}, h("label", {}, "Tipo"), h("select", { name: "tipo" }, [["integrante", "Integrante"], ["coordinacion", "Coordinación"], ["invitado", "Invitado (no vota ni se postula)"]].map(([v, l]) => h("option", { value: v, selected: (m.tipo || "integrante") === v }, l)))),
+          h("div", {}, h("label", {}, "Descripción visible (opcional)"), h("input", { name: "cargo", type: "text", value: m.cargo_actual || "", placeholder: "p. ej. Integrante desde 2026-2" }))),
+        m.activado ? null : h("div", {}, h("label", {}, nuevo ? "Cédula (para el primer ingreso)" : "Cédula para el primer ingreso " + (m.tiene_clave ? "(ya cargada; escribe solo si quieres cambiarla)" : "(falta)")),
+          h("input", { name: "cedula", type: "text", inputmode: "numeric", autocomplete: "off", placeholder: "Solo números" }),
+          h("div", { class: "hint" }, "Se guarda cifrada y se borra cuando la persona activa su cuenta.")),
+        h("div", { class: "row", style: "margin-top:12px" },
+          h("label", { class: "row", style: "margin:0;font-weight:600" }, h("input", { type: "checkbox", name: "vota", checked: m.puede_votar !== false && m.tipo !== "invitado" }), "Puede votar"),
+          h("label", { class: "row", style: "margin:0;font-weight:600" }, h("input", { type: "checkbox", name: "postula", checked: m.puede_postularse !== false && m.tipo !== "invitado" }), "Puede postularse")),
+        h("div", { class: "ct", style: "margin-top:18px" }, "Cargos en el directorio"),
+        h("div", { class: "rolsel" }, ROL_GRUPOS.map(([g, ks]) => h("div", {}, h("div", { class: "small muted", style: "font-weight:800;margin:8px 0 4px" }, g),
+          ks.map(k => h("label", { class: "chk" }, h("input", { type: "checkbox", name: "rol", value: k, checked: (m.roles || []).includes(k) }), rolTitulo(k)))))),
+        ME.es_admin ? h("div", {}, h("div", { class: "ct", style: "margin-top:18px" }, "Permisos"),
+          m.es_admin ? h("p", { class: "small muted" }, "Es administrador: tiene todos los permisos.")
+            : PERMISOS.map(([k, l, d]) => h("label", { class: "opt" }, h("input", { type: "checkbox", name: "perm", value: k, checked: (m.permisos || []).includes(k) }), h("span", {}, h("b", {}, l), h("span", { class: "small muted", style: "display:block" }, d))))) : null,
+        h("div", { class: "row", style: "margin-top:16px" }, h("button", { class: "btn nar", type: "submit" }, nuevo ? "Agregar miembro" : "Guardar cambios")));
+      return f;
+    }
+    $q.addEventListener("input", pintar); pintar();
+    const $nuevo = h("div");
+    render(crumbs({ t: "Inicio", href: "#/" }, { t: "Miembros y permisos" }),
+      h("div", { class: "head" }, h("div", {}, h("h1", {}, "Miembros, cargos y permisos"), h("p", { class: "muted", style: "margin:6px 0 0" }, lista.length + " miembros · " + lista.filter(m => m.activado).length + " con cuenta activa. Toca un miembro para editar sus datos, cargos y permisos.")),
+        h("button", { class: "btn nar", onclick: () => { $nuevo.childNodes.length ? $nuevo.replaceChildren() : $nuevo.replaceChildren(h("div", { class: "card" }, h("h2", {}, "Agregar miembro"), editorMiembro({ tipo: "integrante" }))); } }, "+ Agregar miembro")),
+      $msg, $nuevo, $q, h("div", { style: "margin-top:14px" }, $list));
+  }
+
+  // ---------- directorio ----------
+  async function viewDirectorio() {
+    render(crumbs({ t: "Inicio", href: "#/" }, { t: "Directorio" }), h("h1", {}, "Directorio interno"), loading());
+    let lista; try { DIR_CACHE = null; lista = await directorio(); } catch (e) { return render(crumbs({ t: "Inicio", href: "#/" }, { t: "Directorio" }), h("h1", {}, "Directorio interno"), errPanel(e)); }
+    const persona = p => h("div", { class: "dirp" }, h("b", {}, p.nombre), p.correo ? h("a", { href: "mailto:" + p.correo, class: "small" }, p.correo) : h("span", { class: "small muted" }, "sin correo"), p.activado ? null : h("span", { class: "small muted" }, " · sin cuenta"));
+    const bloques = ROL_GRUPOS.map(([g, ks]) => h("div", { class: "card", style: "margin-bottom:14px" }, h("h2", { style: "font-size:16px;margin-bottom:6px" }, g),
+      ks.map(k => { const ps = lista.filter(p => (p.roles || []).includes(k)); return h("div", { class: "dirrow" }, h("a", { href: "#/rol/" + k, class: "dirk" }, rolTitulo(k)), h("div", {}, ps.length ? ps.map(persona) : h("span", { class: "small muted" }, "Sin asignar"))); })));
+    const sin = lista.filter(p => !(p.roles || []).length);
+    render(crumbs({ t: "Inicio", href: "#/" }, { t: "Directorio" }),
+      h("div", { class: "head" }, h("div", {}, h("h1", {}, "Directorio interno"), h("p", { class: "muted", style: "margin:6px 0 0" }, "Quién ocupa cada cargo del semillero y cómo contactarlo.")),
+        can("miembros") ? h("a", { class: "btn line", href: "#/miembros" }, "Asignar cargos") : null),
+      bloques,
+      h("div", { class: "card" }, h("h2", { style: "font-size:16px;margin-bottom:6px" }, "Integrantes sin cargo (" + sin.length + ")"), h("div", { class: "dirgrid" }, sin.map(persona))));
+  }
+
+  // ---------- bandeja ----------
+  function itemTarea(t) {
+    const hoy = new Date().toISOString().slice(0, 10);
+    const venc = t.fecha_limite && t.fecha_limite < hoy && !CERRADO.includes(t.estado);
+    return h("a", { class: "card tarea" + (CERRADO.includes(t.estado) ? " cerrada" : ""), href: "#/tarea/" + t.id },
+      h("div", { class: "row", style: "justify-content:space-between" },
+        h("div", { class: "row" }, h("span", { class: "badge " + TIPO[t.tipo][1] }, TIPO[t.tipo][0]), t.prioridad === "alta" ? h("span", { class: "badge nar" }, "Prioridad alta") : null, h("span", { class: "badge gris" }, ESTADO[t.estado] || t.estado)),
+        t.fecha_limite ? h("span", { class: "small", style: "font-weight:700;color:" + (venc ? "var(--err)" : "var(--gris)") }, (venc ? "Venció " : "Para el ") + fechaCorta(t.fecha_limite)) : null),
+      h("h3", { style: "margin-top:8px" }, t.titulo),
+      h("div", { class: "small muted" }, (t.enviada ? "Para: " + destinoLabel(t.destino) : "De: " + (t.autor || "—") + " · para " + destinoLabel(t.destino)) + (t.comentarios ? " · " + t.comentarios + " comentario(s)" : "")));
+  }
+
+  async function viewBandeja(tab) {
+    tab = tab || "recibidas";
+    render(crumbs({ t: "Inicio", href: "#/" }, { t: "Bandeja" }), h("h1", {}, "Bandeja"), loading());
+    const { data, error } = await sb.rpc("mis_tareas");
+    if (error) return render(crumbs({ t: "Inicio", href: "#/" }, { t: "Bandeja" }), h("h1", {}, "Bandeja"), errPanel(error));
+    try { await directorio(); } catch (e) { }
+    const todas = data || [];
+    const esConsejo = (window.__misRoles || []).includes("consejo") || ME.es_admin;
+    const grupos = {
+      recibidas: todas.filter(t => t.recibida && t.tipo !== "consejo"),
+      enviadas: todas.filter(t => t.enviada),
+      consejo: todas.filter(t => t.tipo === "consejo"),
+      todas: todas
+    };
+    const tabs = [["recibidas", "Recibidas"], ["enviadas", "Enviadas"]];
+    if (esConsejo || grupos.consejo.length) tabs.push(["consejo", "Consejo"]);
+    if (ME.es_admin) tabs.push(["todas", "Todas"]);
+    const lista = grupos[tab] || [];
+    const abiertas = lista.filter(t => !CERRADO.includes(t.estado)), cerradas = lista.filter(t => CERRADO.includes(t.estado));
+    render(crumbs({ t: "Inicio", href: "#/" }, { t: "Bandeja" }),
+      h("div", { class: "head" }, h("div", {}, h("h1", {}, "Bandeja"), h("p", { class: "muted", style: "margin:6px 0 0" }, "Tareas, comunicados y puntos para el Consejo dirigidos a ti o a tus cargos.")),
+        can("tareas") ? h("a", { class: "btn nar", href: "#/bandeja/nueva" }, "+ Nueva") : null),
+      h("div", { class: "tabs", style: "max-width:560px" }, tabs.map(([k, l]) => h("button", { class: tab === k ? "on" : "", onclick: () => { location.hash = "#/bandeja/" + k; } }, l + " (" + (grupos[k] || []).filter(t => !CERRADO.includes(t.estado)).length + ")"))),
+      abiertas.length ? h("div", { class: "lista-t" }, abiertas.map(itemTarea)) : h("div", { class: "empty" }, "No hay nada pendiente aquí."),
+      cerradas.length ? [h("div", { class: "group" }, h("h2", {}, "Cerradas (" + cerradas.length + ")")), h("div", { class: "lista-t" }, cerradas.map(itemTarea))] : null);
+  }
+
+  async function viewNuevaTarea() {
+    if (!can("tareas")) return viewBandeja();
+    render(loading());
+    let dir = []; try { dir = await directorio(); } catch (e) { return render(errPanel(e)); }
+    const $msg = h("div");
+    const selDestino = h("select", { name: "destino", required: true },
+      DESTINOS.map(([g, ops]) => h("optgroup", { label: g }, ops.map(([v, l]) => h("option", { value: v }, l)))),
+      h("optgroup", { label: "Persona específica" }, dir.filter(p => p.activado).map(p => h("option", { value: "miembro:" + p.id }, p.nombre + ((p.roles || []).length ? " — " + p.roles.map(rolTitulo).join(", ") : "")))));
+    const selTipo = h("select", { name: "tipo", onchange: () => { if (selTipo.value === "consejo") selDestino.value = "rol:consejo"; } },
+      [["tarea", "Tarea (alguien debe hacer algo)"], ["comunicado", "Comunicado (informativo)"], ["consejo", "Punto para el Consejo (para su próxima sesión)"]].map(([v, l]) => h("option", { value: v }, l)));
+    const f = h("form", { class: "card", onsubmit: async (ev) => {
+        ev.preventDefault(); const b = ev.submitter; b.disabled = true;
+        const { data: id, error } = await sb.rpc("crear_tarea", { p_tipo: f.tipo.value, p_titulo: f.titulo.value, p_descripcion: f.desc.value, p_destino: f.destino.value, p_prioridad: f.prioridad.value, p_fecha: f.fecha.value || null });
+        if (error) { b.disabled = false; return $msg.replaceChildren(faltaPanel(error) ? msg("info", FALTA_PANEL) : msg("err", errText(error))); }
+        location.hash = "#/tarea/" + id;
+      } },
+      h("div", { class: "cols2" }, h("div", {}, h("label", {}, "Tipo"), selTipo), h("div", {}, h("label", {}, "Para"), selDestino)),
+      h("label", {}, "Asunto"), h("input", { name: "titulo", type: "text", maxlength: "200", required: true }),
+      h("label", {}, "Detalle"), h("textarea", { name: "desc", maxlength: "5000", style: "min-height:140px" }),
+      h("div", { class: "cols2" },
+        h("div", {}, h("label", {}, "Prioridad"), h("select", { name: "prioridad" }, [["normal", "Normal"], ["alta", "Alta"], ["baja", "Baja"]].map(([v, l]) => h("option", { value: v }, l)))),
+        h("div", {}, h("label", {}, "Fecha límite (opcional)"), h("input", { name: "fecha", type: "date" }))),
+      h("div", { class: "hint" }, "Lo verán al iniciar sesión las personas que tengan ese cargo en el directorio."),
+      h("div", { style: "margin-top:16px" }, h("button", { class: "btn nar", type: "submit" }, "Enviar")));
+    render(crumbs({ t: "Inicio", href: "#/" }, { t: "Bandeja", href: "#/bandeja" }, { t: "Nueva" }), h("h1", {}, "Nueva tarea o comunicado"), $msg, f);
+  }
+
+  async function viewTarea(id) {
+    render(loading());
+    const { data, error } = await sb.rpc("mis_tareas");
+    if (error) return render(errPanel(error));
+    try { await directorio(); } catch (e) { }
+    const t = (data || []).find(x => x.id === id);
+    if (!t) return render(crumbs({ t: "Inicio", href: "#/" }, { t: "Bandeja", href: "#/bandeja" }), msg("err", "No encontramos esa tarea o no tienes acceso."));
+    const { data: coms } = await sb.rpc("comentarios_tarea", { p_id: id });
+    const $msg = h("div");
+    const esConsejo = (window.__misRoles || []).includes("consejo") || ME.es_admin;
+    async function estado(e) {
+      const r = f.resolucion ? f.resolucion.value : null;
+      const { error: er } = await sb.rpc("actualizar_tarea", { p_id: id, p_estado: e, p_resolucion: r });
+      if (er) return $msg.replaceChildren(msg("err", errText(er)));
+      viewTarea(id);
+    }
+    const botones = t.tipo === "consejo"
+      ? (esConsejo ? [["aprobado", "Aprobar"], ["rechazado", "Rechazar"], ["aplazado", "Aplazar"], ["en_curso", "En discusión"]] : [])
+      : t.tipo === "comunicado" ? [["hecha", "Marcar como leído"]] : [["en_curso", "En curso"], ["hecha", "Marcar como hecha"], ["pendiente", "Volver a pendiente"]];
+    const f = h("form", { onsubmit: (ev) => ev.preventDefault() },
+      botones.length ? h("div", {}, h("label", {}, t.tipo === "consejo" ? "Decisión del Consejo (opcional: escribe la resolución)" : "Respuesta o resultado (opcional)"), h("textarea", { name: "resolucion", maxlength: "3000" }, t.resolucion || ""),
+        h("div", { class: "row", style: "margin-top:10px" }, botones.map(([e, l]) => h("button", { type: "button", class: "btn sm " + (e === "hecha" || e === "aprobado" ? "" : e === "rechazado" ? "danger" : "line"), onclick: () => estado(e) }, l)),
+          (t.enviada || ME.es_admin) && !CERRADO.includes(t.estado) ? h("button", { type: "button", class: "btn sm line", onclick: () => estado("archivada") }, "Archivar") : null)) : null);
+    const fc = h("form", { onsubmit: async (ev) => {
+        ev.preventDefault(); if (!fc.texto.value.trim()) return;
+        const b = ev.submitter; b.disabled = true;
+        const { error: er } = await sb.rpc("comentar_tarea", { p_id: id, p_texto: fc.texto.value });
+        if (er) { b.disabled = false; return $msg.replaceChildren(msg("err", errText(er))); }
+        viewTarea(id);
+      } }, h("textarea", { name: "texto", maxlength: "3000", placeholder: "Escribe un comentario…", style: "min-height:70px" }), h("div", { style: "margin-top:8px" }, h("button", { class: "btn sm", type: "submit" }, "Comentar")));
+    render(crumbs({ t: "Inicio", href: "#/" }, { t: "Bandeja", href: "#/bandeja" }, { t: t.titulo }),
+      h("div", { class: "row", style: "margin-bottom:8px" }, h("span", { class: "badge " + TIPO[t.tipo][1] }, TIPO[t.tipo][0]), h("span", { class: "badge gris" }, ESTADO[t.estado] || t.estado), t.prioridad === "alta" ? h("span", { class: "badge nar" }, "Prioridad alta") : null),
+      h("h1", { style: "text-transform:none" }, t.titulo),
+      h("p", { class: "muted" }, "De " + (t.autor || "—") + " para " + destinoLabel(t.destino) + " · " + fmtFecha(t.creado_en) + (t.fecha_limite ? " · fecha límite: " + fechaCorta(t.fecha_limite) : "")),
+      $msg,
+      h("div", { class: "card" }, t.descripcion ? h("p", { style: "white-space:pre-wrap;margin:0" }, t.descripcion) : h("p", { class: "muted", style: "margin:0" }, "Sin detalle."),
+        t.resolucion ? h("div", { class: "campo" }, h("div", { class: "ct" }, "Respuesta / resolución"), h("p", { style: "white-space:pre-wrap;margin:0" }, t.resolucion)) : null),
+      botones.length ? h("div", { class: "card", style: "margin-top:14px" }, f) : null,
+      h("div", { class: "group" }, h("h2", {}, "Comentarios (" + (coms || []).length + ")")),
+      (coms || []).map(c => h("div", { class: "card", style: "padding:12px 16px;margin-bottom:8px" }, h("div", { class: "small muted" }, (c.autor || "—") + " · " + fmtFecha(c.creado_en)), h("p", { style: "white-space:pre-wrap;margin:4px 0 0" }, c.texto))),
+      h("div", { class: "card" }, fc),
+      (t.enviada || ME.es_admin) ? h("p", { style: "margin-top:18px" }, h("button", { class: "btn sm danger", onclick: async () => { if (!confirm("¿Borrar esta tarea y sus comentarios?")) return; await sb.rpc("borrar_tarea", { p_id: id }); location.hash = "#/bandeja/enviadas"; } }, "Borrar")) : null);
+  }
+
 
   start();
 })();

@@ -1,8 +1,8 @@
-/* SIMI · Edición de textos del sitio para la coordinación.
-   - Para todos los visitantes: aplica los textos editados guardados en Supabase (tabla "textos").
-   - Para el administrador con sesión iniciada en /miembros: muestra el botón «Editar textos».
-   Cada texto editado se guarda con una huella del texto original: si la página cambia y ese
-   texto ya no coincide, el cambio no se aplica (así nunca cae en el lugar equivocado). */
+/* SIMI · Edición del sitio para la coordinación.
+   - Para todos los visitantes: aplica los textos y formatos guardados en Supabase (tabla "textos").
+   - Para quien tiene el permiso «textos» y sesión iniciada en /miembros: botón «Editar textos».
+   Cada cambio se guarda con una huella del texto original: si la página cambia y ese texto ya no
+   coincide, el cambio no se aplica (así nunca cae en el lugar equivocado). */
 (function () {
   "use strict";
   var URL = "https://rxtptnjesbvxnqnulgqo.supabase.co";
@@ -12,10 +12,12 @@
   var PAGE = (location.pathname.replace(/index\.html$/, "") || "/");
   var INLINE = { B: 1, STRONG: 1, I: 1, EM: 1, U: 1, BR: 1, A: 1, SPAN: 1, SMALL: 1, SUP: 1, SUB: 1, MARK: 1 };
   var SKIP = "script,style,noscript,svg,canvas,iframe,video,audio,select,textarea,input,button,form,[data-no-edit],#simi-ed";
+  var COLORES = { v: "#066533", o: "#9a7400", n: "#1d241f", g: "#5a625c", b: "#ffffff", r: "#D9661A" };
+  var ALIN = { l: "left", c: "center", r: "right", j: "justify" };
 
   // ---------- utilidades ----------
   function norm(t) { return String(t || "").replace(/\s+/g, " ").trim(); }
-  function huella(t) { // FNV-1a 32 bits del texto normalizado
+  function huella(t) {
     var s = norm(t), h = 0x811c9dc5;
     for (var i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = (h + ((h << 1) + (h << 4) + (h << 7) + (h << 8) + (h << 24))) >>> 0; }
     return ("0000000" + h.toString(16)).slice(-8);
@@ -55,7 +57,7 @@
     })(document.body);
     return out;
   }
-  function limpiar(html) { // solo formato básico y enlaces seguros
+  function limpiar(html) {
     var t = document.createElement("template"); t.innerHTML = html;
     (function pasar(n) {
       Array.prototype.slice.call(n.childNodes).forEach(function (c) {
@@ -76,27 +78,56 @@
     })(t.content);
     return t.innerHTML;
   }
+  function limpiarEstilo(e) { // solo valores permitidos
+    e = e || {}; var o = {};
+    if (ALIN[e.a]) o.a = e.a;
+    if (typeof e.s === "number" && e.s >= 0.5 && e.s <= 3 && Math.abs(e.s - 1) > 0.001) o.s = Math.round(e.s * 100) / 100;
+    if (COLORES[e.c]) o.c = e.c;
+    if (e.h === true) o.h = true;
+    if (typeof e.mt === "number" && e.mt >= -80 && e.mt <= 240 && e.mt !== 0) o.mt = Math.round(e.mt);
+    if (typeof e.mb === "number" && e.mb >= -80 && e.mb <= 240 && e.mb !== 0) o.mb = Math.round(e.mb);
+    return o;
+  }
+  function aplicarEstilo(el, base, e, editando) {
+    e = limpiarEstilo(e);
+    el.style.textAlign = e.a ? ALIN[e.a] : "";
+    el.style.fontSize = e.s ? (base.fs * e.s).toFixed(1) + "px" : "";
+    el.style.color = e.c ? COLORES[e.c] : "";
+    el.style.marginTop = e.mt ? (base.mt + e.mt) + "px" : "";
+    el.style.marginBottom = e.mb ? (base.mb + e.mb) + "px" : "";
+    el.style.display = e.h && !editando ? "none" : "";
+    el.classList.toggle("simi-oculto", !!(e.h && editando));
+  }
 
-  // ---------- 1. registrar el estado original y aplicar los textos guardados ----------
-  var ORIG = {}; // ruta -> { html, h }
+  // ---------- 1. estado original y aplicación de lo guardado ----------
+  var ORIG = {};   // ruta -> { html, h, base }
+  var ESTILO = {}; // ruta -> estilo guardado
   function registrar() {
     candidatos().forEach(function (el) {
       var r = ruta(el);
-      if (!ORIG[r]) ORIG[r] = { html: el.innerHTML, h: huella(el.textContent) };
+      if (ORIG[r]) return;
+      var cs = getComputedStyle(el);
+      ORIG[r] = { html: el.innerHTML, h: huella(el.textContent), base: { fs: parseFloat(cs.fontSize) || 16, mt: parseFloat(cs.marginTop) || 0, mb: parseFloat(cs.marginBottom) || 0 } };
     });
   }
   registrar();
-  fetch(URL + "/rest/v1/textos?select=clave,html,orig_hash&pagina=eq." + encodeURIComponent(PAGE), { headers: { apikey: KEY } })
-    .then(function (r) { return r.ok ? r.json() : []; })
+  fetch(URL + "/rest/v1/textos?select=clave,html,orig_hash,estilo&pagina=eq." + encodeURIComponent(PAGE), { headers: { apikey: KEY } })
+    .then(function (r) {
+      if (r.ok) return r.json();
+      return fetch(URL + "/rest/v1/textos?select=clave,html,orig_hash&pagina=eq." + encodeURIComponent(PAGE), { headers: { apikey: KEY } })
+        .then(function (r2) { return r2.ok ? r2.json() : []; });
+    })
     .then(function (filas) {
       (filas || []).forEach(function (f) {
         var el = ubicar(f.clave), o = ORIG[f.clave];
-        if (el && o && o.h === f.orig_hash) el.innerHTML = limpiar(f.html);
+        if (!el || !o || o.h !== f.orig_hash) return;
+        el.innerHTML = limpiar(f.html);
+        if (f.estilo) { ESTILO[f.clave] = limpiarEstilo(f.estilo); aplicarEstilo(el, o.base, ESTILO[f.clave], false); }
       });
     })
-    .catch(function () { /* sin conexión: queda el texto original */ });
+    .catch(function () { });
 
-  // ---------- 2. modo edición para el administrador ----------
+  // ---------- 2. modo edición ----------
   var tieneSesion = false;
   try { tieneSesion = !!localStorage.getItem(LS); } catch (e) { }
   if (!tieneSesion) return;
@@ -109,55 +140,99 @@
     var sb = window.supabase.createClient(URL, KEY, { auth: { persistSession: true, autoRefreshToken: true } });
     sb.auth.getSession().then(function (res) {
       if (!res.data.session) return;
-      sb.rpc("es_admin").then(function (r) { if (r.data === true) montar(sb); });
+      sb.rpc("tiene_permiso", { p: "textos" }).then(function (r) {
+        if (r.data === true) return montar(sb);
+        if (r.error) sb.rpc("es_admin").then(function (r2) { if (r2.data === true) montar(sb); });
+      });
     });
   });
 
   function montar(sb) {
     var css = document.createElement("style");
     css.textContent =
-      "#simi-ed{position:fixed;z-index:2147483000;right:18px;bottom:18px;font:600 14px Montserrat,Arial,sans-serif;color:#1d241f}" +
-      "#simi-ed .bt{border:0;border-radius:999px;padding:11px 18px;font:800 12.5px Montserrat,Arial,sans-serif;letter-spacing:.06em;text-transform:uppercase;cursor:pointer;color:#fff;background:#D9661A;box-shadow:0 6px 20px rgba(0,0,0,.18)}" +
+      "#simi-ed{position:fixed;z-index:2147483000;right:18px;bottom:18px;font:600 14px Montserrat,Arial,sans-serif;color:#1d241f;text-transform:none;letter-spacing:0}" +
+      "#simi-ed .bt{border:0;border-radius:999px;padding:10px 16px;font:800 12px Montserrat,Arial,sans-serif;letter-spacing:.05em;text-transform:uppercase;cursor:pointer;color:#fff;background:#D9661A;box-shadow:0 6px 20px rgba(0,0,0,.18)}" +
       "#simi-ed .bt.g{background:#3b864e}#simi-ed .bt.l{background:#fff;color:#1d241f;border:2px solid #dfe8e1;box-shadow:none}" +
-      "#simi-ed .simi-bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;background:#fff;border:2px solid #D9661A;border-radius:18px;padding:10px 12px;box-shadow:0 10px 30px rgba(0,0,0,.18);max-width:min(92vw,720px)}" +
-      "#simi-ed .simi-st{padding:0 6px;font:700 13px/1.35 Montserrat,Arial,sans-serif;color:#1d241f;text-transform:none;letter-spacing:0;flex:1 1 220px}#simi-ed .simi-st span{display:block;font-weight:500;color:#5a625c;font-size:12px;text-transform:none;letter-spacing:0}" +
+      "#simi-ed .ic{border:1.5px solid #dfe8e1;background:#fff;border-radius:10px;min-width:34px;height:34px;padding:0 8px;font:800 13px Montserrat,Arial,sans-serif;cursor:pointer;color:#1d241f;text-transform:none;letter-spacing:0}" +
+      "#simi-ed .ic:hover{border-color:#D9661A}#simi-ed .ic.on{background:#fbe9dc;border-color:#D9661A}" +
+      "#simi-ed .dot{width:24px;height:24px;border-radius:50%;border:2px solid #dfe8e1;cursor:pointer;padding:0}" +
+      "#simi-ed .simi-bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;background:#fff;border:2px solid #D9661A;border-radius:18px;padding:10px 12px;box-shadow:0 10px 30px rgba(0,0,0,.18);max-width:min(94vw,760px)}" +
+      "#simi-ed .simi-st{padding:0 6px;font:700 13px/1.35 Montserrat,Arial,sans-serif;flex:1 1 220px}#simi-ed .simi-st span{display:block;font-weight:500;color:#5a625c;font-size:12px}" +
+      "#simi-ed .simi-fmt{display:flex;gap:6px;align-items:center;flex-wrap:wrap;width:100%;padding-top:8px;border-top:1px solid #eef1ef}" +
+      "#simi-ed .simi-fmt b{font:800 10.5px Montserrat,Arial,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:#5a625c;margin:0 2px 0 6px}" +
       "[data-simi-ed]{outline:1.5px dashed rgba(217,102,26,.55);outline-offset:3px;border-radius:3px;cursor:text}" +
       "[data-simi-ed]:hover{outline-color:#D9661A;background:rgba(242,201,76,.12)}" +
       "[data-simi-ed]:focus{outline:2px solid #D9661A;background:rgba(242,201,76,.18)}" +
-      "[data-simi-ed].simi-cambio{outline:2px solid #3b864e}";
+      "[data-simi-ed].simi-cambio{outline:2px solid #3b864e}" +
+      ".simi-oculto{opacity:.35}";
     document.head.appendChild(css);
     var caja = document.createElement("div"); caja.id = "simi-ed"; document.body.appendChild(caja);
-    var editando = false, cambios = {}, foco = null;
+    var editando = false, cambios = {}, foco = null, previo = {}, estPrevio = {};
 
     function nCambios() { return Object.keys(cambios).length; }
+    function est(r) { return ESTILO[r] || (ESTILO[r] = {}); }
+    function marcar(el) { cambios[el.getAttribute("data-simi-ed")] = el; el.classList.add("simi-cambio"); }
+    function boton(t, cls, fn, dis, title) {
+      var b = document.createElement("button"); b.type = "button"; b.className = cls; b.textContent = t;
+      if (title) b.title = title;
+      if (dis) { b.disabled = true; b.style.opacity = ".5"; }
+      b.addEventListener("mousedown", function (e) { e.preventDefault(); });
+      b.addEventListener("click", fn); return b;
+    }
+    function formato(fn) {
+      return function () {
+        if (!foco) return;
+        var r = foco.getAttribute("data-simi-ed");
+        if (!(r in estPrevio)) estPrevio[r] = JSON.parse(JSON.stringify(est(r)));
+        fn(est(r)); ESTILO[r] = limpiarEstilo(ESTILO[r]);
+        aplicarEstilo(foco, ORIG[r].base, ESTILO[r], true); marcar(foco); dibujar();
+      };
+    }
     function dibujar(aviso) {
       caja.innerHTML = "";
-      if (!editando) {
-        var b = boton("✎ Editar textos", "", entrar); caja.appendChild(b); return;
-      }
+      if (!editando) { caja.appendChild(boton("✎ Editar textos", "bt", entrar)); return; }
       var bar = document.createElement("div"); bar.className = "simi-bar";
       var st = document.createElement("div"); st.className = "simi-st";
       st.textContent = "Modo edición · " + nCambios() + (nCambios() === 1 ? " cambio" : " cambios");
-      var sm = document.createElement("span"); sm.textContent = aviso || "Haz clic en un texto para cambiarlo. Ctrl+B negrita · Ctrl+I cursiva.";
+      var sm = document.createElement("span");
+      sm.textContent = aviso || (foco ? "Escribe sobre el texto o usa los controles de formato." : "Haz clic en un texto para editarlo. Ctrl+B negrita · Ctrl+I cursiva.");
       st.appendChild(sm); bar.appendChild(st);
-      bar.appendChild(boton("Guardar", "g", guardar, !nCambios()));
-      if (foco && ORIG[foco.getAttribute("data-simi-ed")]) bar.appendChild(boton("Restaurar este texto", "l", restaurarUno));
-      bar.appendChild(boton("Descartar", "l", descartar, !nCambios()));
-      bar.appendChild(boton("Salir", "l", salir));
+      bar.appendChild(boton("Guardar", "bt g", guardar, !nCambios()));
+      bar.appendChild(boton("Descartar", "bt l", descartar, !nCambios()));
+      bar.appendChild(boton("Salir", "bt l", salir));
+      if (foco) {
+        var r = foco.getAttribute("data-simi-ed"), e = est(r);
+        var f = document.createElement("div"); f.className = "simi-fmt";
+        var lab = function (t) { var x = document.createElement("b"); x.textContent = t; f.appendChild(x); };
+        lab("Alinear");
+        [["l", "⟸", "Izquierda"], ["c", "≡", "Centrar"], ["r", "⟹", "Derecha"], ["j", "☰", "Justificar"]].forEach(function (a) {
+          f.appendChild(boton(a[1], "ic" + (e.a === a[0] ? " on" : ""), formato(function (s) { s.a = s.a === a[0] ? undefined : a[0]; }), false, a[2]));
+        });
+        lab("Tamaño");
+        f.appendChild(boton("A−", "ic", formato(function (s) { s.s = Math.max(0.5, (s.s || 1) - 0.1); }), false, "Más pequeño"));
+        f.appendChild(boton("A+", "ic", formato(function (s) { s.s = Math.min(3, (s.s || 1) + 0.1); }), false, "Más grande"));
+        lab("Color");
+        Object.keys(COLORES).forEach(function (k) {
+          var d = boton("", "dot", formato(function (s) { s.c = s.c === k ? undefined : k; }), false, "Color");
+          d.style.background = COLORES[k]; if (e.c === k) d.style.borderColor = "#D9661A"; f.appendChild(d);
+        });
+        lab("Mover");
+        f.appendChild(boton("▲", "ic", formato(function (s) { s.mt = (s.mt || 0) - 8; }), false, "Subir (menos espacio arriba)"));
+        f.appendChild(boton("▼", "ic", formato(function (s) { s.mt = (s.mt || 0) + 8; }), false, "Bajar (más espacio arriba)"));
+        f.appendChild(boton("↕+", "ic", formato(function (s) { s.mb = (s.mb || 0) + 8; }), false, "Más espacio debajo"));
+        f.appendChild(boton("↕−", "ic", formato(function (s) { s.mb = (s.mb || 0) - 8; }), false, "Menos espacio debajo"));
+        f.appendChild(boton(e.h ? "Mostrar" : "Ocultar", "ic", formato(function (s) { s.h = !s.h; }), false, "Ocultar este texto para los visitantes"));
+        f.appendChild(boton("Restaurar", "ic", restaurarUno, false, "Volver al texto y formato originales"));
+        bar.appendChild(f);
+      }
       caja.appendChild(bar);
     }
-    function boton(t, cls, fn, dis) {
-      var b = document.createElement("button"); b.type = "button"; b.className = "bt " + cls; b.textContent = t;
-      if (dis) { b.disabled = true; b.style.opacity = ".5"; }
-      b.addEventListener("mousedown", function (e) { e.preventDefault(); }); // no quita el foco del texto
-      b.addEventListener("click", fn); return b;
-    }
     function entrar() {
-      registrar(); // incluye textos que la página creó después de cargar
+      registrar();
       candidatos().forEach(function (el) {
-        el.setAttribute("data-simi-ed", ruta(el));
-        el.setAttribute("contenteditable", "true");
-        el.setAttribute("spellcheck", "true");
+        var r = ruta(el);
+        el.setAttribute("data-simi-ed", r); el.setAttribute("contenteditable", "true"); el.setAttribute("spellcheck", "true");
+        if (ESTILO[r] && ORIG[r]) aplicarEstilo(el, ORIG[r].base, ESTILO[r], true);
       });
       editando = true; dibujar();
     }
@@ -165,11 +240,12 @@
       if (nCambios() && !confirm("Tienes cambios sin guardar. ¿Salir y descartarlos?")) return;
       descartar(true);
       document.querySelectorAll("[data-simi-ed]").forEach(function (el) {
+        var r = el.getAttribute("data-simi-ed");
         el.removeAttribute("contenteditable"); el.removeAttribute("data-simi-ed"); el.removeAttribute("spellcheck"); el.classList.remove("simi-cambio");
+        if (ORIG[r]) aplicarEstilo(el, ORIG[r].base, ESTILO[r], false);
       });
       editando = false; foco = null; dibujar();
     }
-    var previo = {}; // ruta -> html antes de editar en esta sesión
     document.addEventListener("focusin", function (e) {
       var el = e.target.closest && e.target.closest("[data-simi-ed]");
       if (!editando || !el) return;
@@ -180,16 +256,15 @@
     document.addEventListener("input", function (e) {
       var el = e.target.closest && e.target.closest("[data-simi-ed]");
       if (!editando || !el) return;
-      cambios[el.getAttribute("data-simi-ed")] = el; el.classList.add("simi-cambio"); dibujar();
+      marcar(el); dibujar();
     });
-    document.addEventListener("click", function (e) { // no seguir enlaces mientras se edita
+    document.addEventListener("click", function (e) {
       if (editando && e.target.closest && e.target.closest("[data-simi-ed]")) e.preventDefault();
     }, true);
-    document.addEventListener("paste", function (e) { // pegar solo texto
+    document.addEventListener("paste", function (e) {
       if (!editando || !(e.target.closest && e.target.closest("[data-simi-ed]"))) return;
       e.preventDefault();
-      var t = (e.clipboardData || window.clipboardData).getData("text/plain");
-      document.execCommand("insertText", false, t);
+      document.execCommand("insertText", false, (e.clipboardData || window.clipboardData).getData("text/plain"));
     });
     document.addEventListener("keydown", function (e) {
       if (!editando) return;
@@ -202,20 +277,28 @@
     function restaurarUno() {
       if (!foco) return;
       var r = foco.getAttribute("data-simi-ed");
-      foco.innerHTML = ORIG[r].html; cambios[r] = foco; foco.classList.add("simi-cambio"); dibujar("Se guardará con el texto original.");
+      if (!(r in estPrevio)) estPrevio[r] = JSON.parse(JSON.stringify(est(r)));
+      foco.innerHTML = ORIG[r].html; ESTILO[r] = {}; aplicarEstilo(foco, ORIG[r].base, {}, true);
+      marcar(foco); dibujar("Se guardará con el texto y formato originales.");
     }
     function descartar(silencio) {
-      Object.keys(cambios).forEach(function (r) { if (r in previo) cambios[r].innerHTML = previo[r]; cambios[r].classList.remove("simi-cambio"); });
-      cambios = {}; previo = {};
+      Object.keys(cambios).forEach(function (r) {
+        var el = cambios[r];
+        if (r in previo) el.innerHTML = previo[r];
+        if (r in estPrevio) ESTILO[r] = estPrevio[r];
+        if (ORIG[r]) aplicarEstilo(el, ORIG[r].base, ESTILO[r], editando);
+        el.classList.remove("simi-cambio");
+      });
+      cambios = {}; previo = {}; estPrevio = {};
       if (silencio !== true) dibujar("Cambios descartados.");
     }
     function guardar() {
       var upserts = [], borrar = [];
       Object.keys(cambios).forEach(function (r) {
-        var el = cambios[r], html = limpiar(el.innerHTML), o = ORIG[r];
+        var el = cambios[r], html = limpiar(el.innerHTML), o = ORIG[r], e = limpiarEstilo(ESTILO[r]);
         if (!o) return;
-        if (norm(html) === norm(limpiar(o.html))) borrar.push(r);
-        else upserts.push({ pagina: PAGE, clave: r, html: html, orig_hash: o.h });
+        if (norm(html) === norm(limpiar(o.html)) && !Object.keys(e).length) borrar.push(r);
+        else upserts.push({ pagina: PAGE, clave: r, html: html, orig_hash: o.h, estilo: e });
       });
       dibujar("Guardando…");
       var tareas = [];
@@ -223,9 +306,9 @@
       if (borrar.length) tareas.push(sb.from("textos").delete().eq("pagina", PAGE).in("clave", borrar));
       Promise.all(tareas).then(function (rs) {
         var err = rs.filter(function (x) { return x && x.error; })[0];
-        if (err) return dibujar(/schema cache|textos/i.test(err.error.message) ? "No se pudo guardar: falta activar la edición en Supabase (correr el archivo «SIMI - activar edicion de textos.sql»)." : "No se pudo guardar: " + err.error.message);
-        Object.keys(cambios).forEach(function (r) { cambios[r].innerHTML = limpiar(cambios[r].innerHTML); cambios[r].classList.remove("simi-cambio"); });
-        cambios = {}; previo = {};
+        if (err) return dibujar(/schema cache|textos|estilo/i.test(err.error.message) ? "No se pudo guardar: falta activar el panel en Supabase (archivo «SIMI - activar panel y edicion.sql»)." : "No se pudo guardar: " + err.error.message);
+        Object.keys(cambios).forEach(function (r) { cambios[r].classList.remove("simi-cambio"); });
+        cambios = {}; previo = {}; estPrevio = {};
         dibujar("Guardado. Ya lo ven todos los visitantes.");
       });
     }
