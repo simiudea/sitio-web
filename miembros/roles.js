@@ -3,8 +3,8 @@
 (function () {
   "use strict";
   const REQ = "Ser integrante activo durante al menos un semestre y cumplir la asistencia mínima que fije la Oficina de Permanencia (se sugiere 75 %).";
-  const ASIG = "Postulación en este espacio y elección por votación de los integrantes. Periodo de un año; al terminar, quien ocupa la vicecoordinación asume la coordinación si acepta (relevo escalonado).";
-  const ASIG_OF = "Postulación en este espacio y elección por votación de los integrantes. Periodo de un año.";
+  const ASIG = "Cualquier integrante puede postularse aquí. Se elige por votación de los integrantes. Periodo de un año; al terminar, quien ocupa la vicecoordinación asume la coordinación si acepta (relevo escalonado).";
+  const ASIG_OF = "Cualquier integrante puede postularse aquí. No se vota: la Vicecoordinación General designa a quien ocupa la oficina entre los postulados, con el aval del Consejo. Periodo de un año.";
 
   const R = {
     asamblea: {
@@ -14,7 +14,7 @@
       funciones: [
         "Aprobar la estructura organizacional y sus cambios.",
         "Aprobar el plan del semestre y el informe de gestión.",
-        "Elegir la Coordinación y la Vicecoordinación General.",
+        "Elegir por votación la Coordinación y la Vicecoordinación General.",
         "Sortear, en la sesión de inicio de semestre, a los integrantes del Consejo.",
         "Decidir por mayoría simple, con un quórum de la mitad más uno de los integrantes activos."
       ],
@@ -59,7 +59,7 @@
       titulo: "Consejo", nivel: "Dirección",
       depende: "Asamblea General",
       proposito: "Llevar la voz de los integrantes a la dirección y compartir con ella las decisiones que afectan a todo el semillero.",
-      composicion: "Al menos dos integrantes vinculados, elegidos por sorteo entre los integrantes activos que no ocupan cargos de dirección. Puede incluir a un(a) excoordinador(a) del SIMI como miembro con experiencia. Periodo de un semestre.",
+      composicion: "El coordinador(a) general inmediatamente anterior y al menos dos integrantes vinculados, elegidos por sorteo entre los integrantes activos que no ocupan cargos de dirección. Periodo de un semestre.",
       funciones: [
         "Decidir, con la Coordinación y la Vicecoordinación General, los asuntos que afectan a todo el semillero y no requieren Asamblea.",
         "Aprobar los gastos por encima del tope que fije la Tesorería.",
@@ -68,7 +68,7 @@
         "Revisar el informe de gestión y el informe financiero antes de presentarlos a la Asamblea."
       ],
       trabaja: "Coordinación General, Vicecoordinación General, Tesorería, Informes.",
-      asignacion: "No tiene postulación: sus integrantes se eligen por sorteo en la Asamblea de inicio de cada semestre."
+      asignacion: "No tiene postulación: lo integra el coordinador(a) general inmediatamente anterior, y los demás integrantes se eligen por sorteo en la Asamblea de inicio de cada semestre."
     },
     "docente-tutor": {
       titulo: "Docente tutor", nivel: "Asesoría",
@@ -96,7 +96,7 @@
       ],
       entregables: "Actas de cada reunión; calendario del semestre; bandeja del correo al día; registro de quórum y votaciones.",
       trabaja: "Coordinación General, Consejo, Gestión Documental.",
-      requisitos: REQ, asignacion: ASIG_OF
+      requisitos: REQ, asignacion: "Cualquier integrante puede postularse aquí. No se vota: la Coordinación General designa a quien ocupa la oficina entre los postulados, con el aval del Consejo. Periodo de un año."
     },
 
     // ---------- departamentos ----------

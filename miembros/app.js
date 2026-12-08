@@ -300,6 +300,8 @@
     return { cargos: cg.data, posts: ps.data || [] };
   }
 
+  function seVota(c) { return c.se_vota !== false && !/^of-/.test(c.id); }
+
   // Agrupa los cargos de la base según la estructura (roles.js) y les pone su nombre corto
   function agrupar(cargos) {
     const RL = window.SIMI_ROLES;
@@ -338,7 +340,8 @@
       h("div", { class: "row", style: "justify-content:space-between" },
         h("div", {}, h("h2", {}, "Postulaciones"), h("div", { class: "small muted" }, (c.cupos > 1 ? c.cupos + " cupos" : "1 cupo") + " · " + (abiertas ? "postulaciones abiertas" : "postulaciones cerradas"))),
         mia ? h("span", { class: "badge nar" }, "Te postulaste") : null),
-      h("div", { style: "margin-top:12px" }, lista.length ? lista.map(p => h("div", { class: "cand" }, h("b", {}, p.nombre), p.motivacion ? h("p", {}, p.motivacion) : null))
+      !seVota(c) ? h("p", { class: "small muted", style: "margin:8px 0 0" }, "Este cargo no se vota: la coordinación designa a quien lo ocupa entre los postulados.") : null,
+      h("div", { style: "margin-top:12px" }, lista.length ? lista.map(p => h("div", { class: "cand" }, h("b", {}, p.nombre, p.designado ? h("span", { class: "badge", style: "margin-left:8px" }, "Designado(a)") : null), p.motivacion ? h("p", {}, p.motivacion) : null))
         : h("p", { class: "small muted", style: "margin:0" }, "Nadie se ha postulado todavía.")),
       !ME.puede_postularse ? h("p", { class: "small muted" }, "Tu perfil es de invitado: puedes consultar, pero no postularte.") : null,
       h("div", { style: "margin-top:14px" }, acciones), $form);
@@ -356,9 +359,9 @@
     };
     const cuenta = (key, cx, y) => {
       const c = RL[key] && RL[key].cargo; if (!c) return "";
-      const n = cnt[c] || 0;
-      const t = n ? n + (n > 1 ? " postulados" : " postulado") : "Sin postulados", w = t.length * 0.052 + 0.08;
-      return `<rect x="${cx - w / 2}" y="${y - 0.085}" width="${w}" height="0.12" fill="#fff"/><text x="${cx}" y="${y}" text-anchor="middle" font-size="0.085" font-weight="700" fill="${n ? NAR : Y}">${t}</text>`;
+      const n = cnt[c] || 0, des = cnt["des:" + c];
+      const t = des ? "✓ Designado(a)" : n ? n + (n > 1 ? " postulados" : " postulado") : "Sin postulados", w = t.length * 0.052 + 0.08;
+      return `<rect x="${cx - w / 2}" y="${y - 0.085}" width="${w}" height="0.12" fill="#fff"/><text x="${cx}" y="${y}" text-anchor="middle" font-size="0.085" font-weight="700" fill="${des ? G : n ? NAR : Y}">${t}</text>`;
     };
     const box = (key, x, y, w, hh, lines, o) => {
       o = o || {};
@@ -431,7 +434,7 @@
     let d; try { d = await datosCargos(); } catch (e) { return render(msg("err", errText(e))); }
     const { data: cf } = await sb.from("config").select("*").maybeSingle(); if (cf) CONF = cf;
     const abiertas = !!CONF.postulaciones_abiertas;
-    const cnt = {}; d.posts.forEach(p => { cnt[p.cargo_id] = (cnt[p.cargo_id] || 0) + 1; });
+    const cnt = {}; d.posts.forEach(p => { cnt[p.cargo_id] = (cnt[p.cargo_id] || 0) + 1; if (p.designado) cnt["des:" + p.cargo_id] = true; });
     const mias = d.posts.filter(p => p.es_mia).map(p => window.SIMI_ROLES.R[p.cargo_id]).filter(Boolean);
     render(crumbs({ t: "Inicio", href: "#/" }, { t: "Postulaciones" }),
       h("div", { class: "head" }, h("div", {}, h("h1", {}, "Postulaciones"),
@@ -484,9 +487,9 @@
     let d; try { d = await datosCargos(); } catch (e) { return render(msg("err", errText(e))); }
     const estado = CONF.eleccion_estado;
     const head = h("div", { class: "head" }, h("div", {}, h("h1", {}, "Elecciones"),
-      h("p", { class: "muted", style: "margin:6px 0 0;max-width:720px" }, "El voto es secreto: el sistema registra que votaste, pero no guarda por quién. Un voto por cargo; en los cargos de delegados puedes elegir hasta 3 personas. Toca el nombre de un cargo para ver qué hace.")),
+      h("p", { class: "muted", style: "margin:6px 0 0;max-width:720px" }, "Se votan la Coordinación General, la Vicecoordinación General y los cargos de los comités. Las oficinas no se votan: la coordinación las designa entre los postulados. El voto es secreto: el sistema registra que votaste, pero no guarda por quién. En los cargos de delegados puedes elegir hasta 3 personas.")),
       h("span", { class: "badge " + (estado === "abierta" ? "nar" : "gris") }, estado === "abierta" ? "Votación abierta" : estado === "cerrada" ? "Votación cerrada" : "Aún no abre"));
-    const porGrupo = agrupar(d.cargos);
+    const porGrupo = agrupar(d.cargos.filter(seVota));
 
     if (estado === "preparacion") {
       return render(crumbs({ t: "Inicio", href: "#/" }, { t: "Elecciones" }), head,
@@ -559,6 +562,7 @@
     render(crumbs({ t: "Inicio", href: "#/" }, { t: "Panel de coordinación" }), h("h1", {}, "Panel de coordinación"), loading());
     const [{ data: cf }, { data: ms, error }] = await Promise.all([sb.from("config").select("*").maybeSingle(), sb.rpc("admin_miembros")]);
     if (error) return render(msg("err", errText(error)));
+    let dc = { cargos: [], posts: [] }; try { dc = await datosCargos(); } catch (e) { /* sigue sin designaciones */ }
     CONF = cf || CONF;
     const $msg = h("div");
     async function set(p) {
@@ -588,6 +592,25 @@
             CONF.resultados_publicados ? h("button", { class: "btn sm line", onclick: () => set({ p_publicar: false }) }, "Ocultar")
               : h("button", { class: "btn sm", disabled: est !== "cerrada", onclick: () => set({ p_publicar: true }) }, "Publicar resultados"),
             h("a", { class: "btn sm line", href: "#/elecciones" }, "Ver resultados")))),
+      h("div", { class: "group" }, h("h2", {}, "Designar oficinas")),
+      h("p", { class: "small muted", style: "margin-top:-4px" }, "Las oficinas no se votan. Elige entre los postulados de cada una y guarda. La designación se ve en el organigrama y en la página de la oficina."),
+      h("div", { class: "grid" }, agrupar(dc.cargos.filter(c => !seVota(c))).flatMap(([, l]) => l).map(c => {
+        const lista = dc.posts.filter(p => p.cargo_id === c.id);
+        const f = h("form", { onsubmit: async (ev) => {
+            ev.preventDefault();
+            const v = (f.querySelector("input[name=des]:checked") || {}).value || "";
+            const b = ev.submitter; b.disabled = true;
+            const { error: e } = await sb.rpc("admin_designar", { p_cargo: c.id, p_postulacion: v || null });
+            b.disabled = false;
+            if (e) return $msg.replaceChildren(msg("err", /admin_designar|function/i.test(e.message) ? "Falta correr en Supabase el archivo «SIMI - activar edicion de textos.sql»." : errText(e)));
+            $msg.replaceChildren(msg("ok", "Designación de «" + c.nombre + "» guardada.")); window.scrollTo(0, 0);
+          } },
+          lista.length ? lista.map(p => h("label", { class: "opt" }, h("input", { type: "radio", name: "des", value: p.id, checked: !!p.designado }), h("span", {}, h("b", {}, p.nombre), p.motivacion ? h("span", { class: "small muted", style: "display:block;white-space:pre-wrap" }, p.motivacion) : null)))
+            : h("p", { class: "small muted" }, "Sin postulados todavía."),
+          lista.length ? h("label", { class: "opt" }, h("input", { type: "radio", name: "des", value: "", checked: !lista.some(p => p.designado) }), h("span", {}, "Sin designar")) : null,
+          lista.length ? h("div", { style: "margin-top:10px" }, h("button", { class: "btn sm", type: "submit" }, "Guardar designación")) : null);
+        return h("div", { class: "card cargo" }, h("h3", {}, h("a", { href: "#/rol/" + c.id, style: "color:inherit" }, c.nombre)), f);
+      })),
       h("div", { class: "group" }, h("h2", {}, "Miembros · " + activos + " de " + ms.length + " con cuenta activa")),
       h("div", { class: "card", style: "padding:6px 16px;overflow-x:auto" }, h("table", {},
         h("thead", {}, h("tr", {}, h("th", {}, "Nombre"), h("th", {}, "Correo"), h("th", {}, "Tipo"), h("th", {}, "Cuenta"), h("th", {}, "Vota"))),
