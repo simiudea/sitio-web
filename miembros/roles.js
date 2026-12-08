@@ -283,6 +283,118 @@
     };
   });
 
+
+  // ---------- justificación, objetivos y responsabilidades de cada rol ----------
+  const EXTRA = {
+    asamblea: {
+      justificacion: "El semillero es de sus integrantes. Las decisiones de fondo (estructura, plan, quién dirige) deben tener la legitimidad que solo da la participación de todos.",
+      objetivos: ["Garantizar que las decisiones de fondo del semillero sean colectivas.", "Exigir rendición de cuentas a la dirección cada semestre.", "Renovar los cargos de manera ordenada y transparente."],
+      responsabilidades: ["Asistir a las sesiones de inicio y cierre de semestre.", "Leer el plan y los informes antes de votarlos.", "Votar de forma informada y respetar las decisiones de la mayoría.", "Participar en el sorteo del Consejo cuando corresponda."]
+    },
+    "coord-general": {
+      justificacion: "Un semillero que crece necesita una cabeza visible que responda ante la Facultad y los aliados, firme en su nombre y mantenga el rumbo entre semestres.",
+      objetivos: ["Que el SIMI cumpla su plan del semestre.", "Mantener y ampliar el respaldo institucional del semillero.", "Asegurar un relevo ordenado y documentado."],
+      responsabilidades: ["Responder ante la Asamblea por la gestión del semestre.", "Firmar solo documentos revisados y con soporte.", "Asistir a la reunión semanal de dirección y al Comité de Coordinación.", "Consultar al Consejo las decisiones que le corresponden.", "Entregar acta de empalme y archivos al terminar el periodo."]
+    },
+    "vice-general": {
+      justificacion: "Separar la representación (Coordinación) de la operación diaria (Vicecoordinación) evita que todo recaiga en una sola persona y forma a quien asumirá la coordinación.",
+      objetivos: ["Que oficinas y comités cumplan sus compromisos a tiempo.", "Detectar retrasos y resolverlos antes de que afecten al semillero.", "Prepararse para asumir la Coordinación General."],
+      responsabilidades: ["Revisar cada mes el reporte de la Oficina de Informes.", "Hacer seguimiento a los jefes de oficina y, por medio de Asuntos de Comités, a los comités.", "Reemplazar a la Coordinación cuando falte.", "Designar oficinas solo entre los postulados y con el aval del Consejo.", "Entregar acta de empalme al terminar el periodo."]
+    },
+    consejo: {
+      justificacion: "El sorteo da voz a integrantes que no ocupan cargos y equilibra el poder de la dirección; el coordinador(a) anterior aporta la experiencia y la memoria del periodo pasado.",
+      objetivos: ["Que las decisiones importantes no dependan de una o dos personas.", "Representar el punto de vista de los integrantes sin cargo.", "Vigilar el buen uso de los recursos y la veracidad de los informes."],
+      responsabilidades: ["Asistir a las sesiones del Consejo y decidir con independencia.", "Revisar el informe de gestión y el financiero antes de la Asamblea.", "Declarar cualquier conflicto de interés y abstenerse cuando lo haya.", "Guardar reserva sobre los asuntos que lo requieran."]
+    },
+    "docente-tutor": {
+      justificacion: "La Vicerrectoría de Investigación y la Facultad esperan que un semillero tenga acompañamiento docente; además, la experiencia de un profesor mejora la calidad de los proyectos.",
+      objetivos: ["Elevar la calidad académica y metodológica de los proyectos.", "Dar respaldo institucional al semillero."],
+      responsabilidades: ["Revisar los proyectos y productos que se le presenten.", "Avalar ante la Facultad los proyectos e informes que cumplan los estándares."]
+    },
+    "of-asuntos-generales": {
+      justificacion: "Sin actas ni convocatorias claras, los compromisos se olvidan y las reuniones se repiten. Esta oficina le da orden y memoria al día a día de la dirección.",
+      objetivos: ["Que toda reunión tenga convocatoria, orden del día y acta.", "Que ningún mensaje al correo del semillero quede sin respuesta.", "Que los compromisos tengan responsable y fecha."],
+      responsabilidades: ["Enviar las actas en máximo 48 horas.", "Revisar el correo del semillero al menos tres veces por semana.", "Mantener actualizado el calendario del semestre.", "Entregar las actas a Gestión Documental."]
+    },
+    "dep-transparencia": {
+      justificacion: "Para pedir apoyos y recibir patrocinios, el semillero debe demostrar qué hace y cómo usa los recursos. Este departamento reúne las oficinas que generan esa evidencia.",
+      objetivos: ["Medir la actividad del semillero con indicadores claros.", "Manejar los recursos con soporte total.", "Cuidar la relación con aliados y patrocinadores."]
+    },
+    "dep-crecimiento": {
+      justificacion: "Un semillero se debilita cuando sus integrantes se van, cuando pierde sus documentos o cuando sus comités trabajan aislados. Este departamento protege su continuidad.",
+      objetivos: ["Atraer y retener integrantes comprometidos.", "Conservar la memoria institucional del semillero.", "Que los comités trabajen coordinados."]
+    },
+    "of-informes": {
+      justificacion: "Lo que no se mide no se puede mejorar ni demostrar. Esta oficina convierte el trabajo del semillero en evidencia para decidir y para rendir cuentas.",
+      objetivos: ["Contar con un tablero de seguimiento actualizado cada mes.", "Alertar a tiempo sobre retrasos.", "Tener listo el informe semestral antes de la Asamblea de cierre."],
+      responsabilidades: ["Entregar el informe mensual la primera semana de cada mes.", "Verificar los datos con sus fuentes antes de reportarlos.", "Entregar el borrador del informe semestral dos semanas antes de la Asamblea."]
+    },
+    "of-tesoreria": {
+      justificacion: "El manejo de recursos exige separar quien los consigue de quien los controla. Una tesorería independiente da confianza a la Facultad, a los patrocinadores y a los integrantes.",
+      objetivos: ["Que cada peso tenga presupuesto, aprobación y soporte.", "Rendir cuentas claras cada semestre.", "Conseguir los apoyos económicos disponibles para semilleros."],
+      responsabilidades: ["No autorizar ningún gasto sin aprobación de la Coordinación General.", "Registrar cada movimiento el mismo día y guardar su soporte.", "Presentar el balance de cada evento en máximo 15 días.", "Declarar cualquier conflicto de interés con proveedores o patrocinadores."]
+    },
+    "of-relaciones-externas": {
+      justificacion: "Buena parte del crecimiento del SIMI viene de sus aliados. Concentrar esa relación en una oficina evita perder contactos y compromisos con cada cambio de semestre.",
+      objetivos: ["Mantener activa la red de aliados del semillero.", "Conseguir patrocinios, avales e invitados para las actividades.", "Cumplir y agradecer cada compromiso con terceros."],
+      responsabilidades: ["Mantener actualizado el directorio de aliados.", "Enviar la correspondencia externa solo con la firma de la Coordinación General.", "Entregar a Tesorería cada patrocinio conseguido.", "Enviar agradecimientos y certificados después de cada evento."]
+    },
+    "of-permanencia": {
+      justificacion: "Los semilleros pierden integrantes por falta de acompañamiento, no por falta de interés. Esta oficina cuida que quien entra encuentre su lugar y se quede.",
+      objetivos: ["Aumentar la permanencia de los integrantes de un semestre a otro.", "Tener una base de datos de integrantes confiable.", "Que los certificados reflejen la participación real."],
+      responsabilidades: ["Registrar la asistencia de cada actividad.", "Contactar a quien falte a varias actividades seguidas.", "Mantener al día los perfiles del espacio de miembros.", "Tratar los datos personales de los integrantes con reserva."]
+    },
+    "of-gestion-documental": {
+      justificacion: "Cada semestre el semillero rehace documentos que ya existían. Un archivo ordenado ahorra trabajo, sostiene los informes y facilita el empalme.",
+      objetivos: ["Que cualquier documento oficial se encuentre en menos de cinco minutos.", "Usar siempre plantillas con la identidad del SIMI.", "Que cada cargo entregue su expediente de empalme."],
+      responsabilidades: ["Archivar actas, informes y soportes que reciba en la misma semana.", "Mantener el índice del Drive y los permisos correctos.", "Hacer el inventario documental cada semestre."]
+    },
+    "of-asuntos-comites": {
+      justificacion: "Los tres comités comparten integrantes, fechas y recursos. Sin un punto de articulación, se cruzan actividades y se duplican esfuerzos.",
+      objetivos: ["Un calendario único del semestre, sin cruces.", "Que cada comité cumpla su plan de trabajo.", "Que las necesidades de los comités lleguen a la oficina correcta."],
+      responsabilidades: ["Recoger los planes de trabajo al inicio del semestre.", "Hacer seguimiento quincenal a cada comité.", "Escalar a la Vicecoordinación lo que no se pueda resolver entre comités.", "Entregar a Informes el estado de los comités cada mes."]
+    }
+  };
+  const EXTRA_COMITE = {
+    "comite-academico": { justificacion: "La formación es la razón de ser del semillero: aquí los integrantes aprenden medicina interna más allá del currículo.", objetivos: ["Ofrecer una agenda académica continua durante el semestre.", "Dar a los integrantes espacios para enseñar y presentar.", "Garantizar la calidad académica de los eventos del SIMI."] },
+    "comite-investigacion": { justificacion: "Un semillero de investigación debe producir investigación. Este comité convierte el interés de los integrantes en proyectos y productos.", objetivos: ["Desarrollar el proyecto de investigación del semestre.", "Formar a los integrantes en metodología.", "Presentar o publicar productos del semillero."] },
+    "comite-comunicaciones": { justificacion: "Lo que el semillero hace solo suma si se conoce. Este comité cuida la imagen del SIMI y lleva sus actividades a la comunidad.", objetivos: ["Difundir a tiempo cada actividad del semillero.", "Mantener una identidad visual coherente.", "Hacer crecer la audiencia del SIMI en redes y en el sitio web."] }
+  };
+  Object.keys(EXTRA).forEach(k => Object.assign(R[k], EXTRA[k]));
+  Object.keys(EXTRA_COMITE).forEach(k => Object.assign(R[k], EXTRA_COMITE[k]));
+  ["academico", "investigacion", "redes"].forEach(p => {
+    Object.assign(R[p + "-coord"], {
+      justificacion: "Cada comité necesita una persona que planee, reparta el trabajo y responda por los resultados ante el resto del semillero.",
+      objetivos: ["Que el comité cumpla su plan del semestre.", "Que cada delegado tenga una línea clara y apoyo para cumplirla."],
+      responsabilidades: ["Entregar el plan de trabajo al inicio del semestre.", "Reportar el avance cada quince días.", "Asistir al Comité de Coordinación.", "Entregar acta de empalme al terminar el periodo."]
+    });
+    Object.assign(R[p + "-vice"], {
+      justificacion: "La suplencia evita que el comité se detenga cuando falta la coordinación y forma a quien la asumirá el siguiente periodo.",
+      objetivos: ["Dar continuidad al comité en ausencia de la coordinación.", "Prepararse para asumir la coordinación."],
+      responsabilidades: ["Reemplazar a la coordinación cuando falte.", "Llevar el registro de compromisos del comité.", "Mantener el archivo del comité al día."]
+    });
+    Object.assign(R[p + "-delegados"], {
+      justificacion: "Repartir el trabajo en líneas con un responsable cada una evita la sobrecarga y permite que más integrantes participen y crezcan.",
+      objetivos: ["Sacar adelante la línea de trabajo asignada.", "Ganar experiencia para asumir cargos de coordinación."],
+      responsabilidades: ["Cumplir las entregas de su línea en las fechas del plan.", "Avisar con anticipación si no podrá cumplir.", "Asistir a las reuniones del comité."]
+    });
+  });
+
+  Object.assign(R["dep-transparencia"], {
+    funciones: ["Reunir en un solo frente la medición (Informes), los recursos (Tesorería) y los aliados (Relaciones Externas).", "Preparar la evidencia que el semillero necesita para rendir cuentas y pedir apoyos.", "Cruzar la información de sus tres oficinas antes de cada informe a la Asamblea."],
+    responsabilidades: ["Que sus oficinas compartan la información entre sí sin demoras.", "Que todo dato financiero o de gestión tenga soporte verificable."],
+    composicion: "Agrupa tres oficinas, cada una con su jefe. No tiene un cargo propio: responde a la Vicecoordinación General."
+  });
+  Object.assign(R["dep-crecimiento"], {
+    funciones: ["Reunir en un solo frente a los integrantes (Permanencia), la memoria (Gestión Documental) y la articulación de comités (Asuntos de Comités).", "Cuidar que el semillero crezca sin perder lo que ya construyó.", "Detectar a tiempo la sobrecarga o el abandono de integrantes."],
+    responsabilidades: ["Que sus oficinas compartan la información entre sí sin demoras.", "Que cada integrante nuevo reciba inducción y tenga un lugar en un comité."],
+    composicion: "Agrupa tres oficinas, cada una con su jefe. No tiene un cargo propio: responde a la Vicecoordinación General."
+  });
+  ["comite-academico", "comite-investigacion", "comite-comunicaciones"].forEach(k => Object.assign(R[k], {
+    funciones: ["Elaborar su plan de trabajo del semestre y entregarlo a la Oficina de Asuntos de Comités.", "Repartir sus líneas de trabajo entre los delegados.", "Ejecutar las actividades de su plan y reportar su avance cada quince días.", "Coordinarse con los otros comités en las actividades compartidas."],
+    responsabilidades: ["Cumplir las fechas de su plan de trabajo.", "Avisar con anticipación cualquier cambio o retraso.", "Entregar sus productos y registros a Gestión Documental."]
+  }));
+
   // Grupo de cada cargo para listas y elecciones (en orden)
   const GRUPOS = [
     ["Dirección", ["coord-general", "vice-general"]],

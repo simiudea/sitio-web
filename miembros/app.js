@@ -438,7 +438,7 @@
     const mias = d.posts.filter(p => p.es_mia).map(p => window.SIMI_ROLES.R[p.cargo_id]).filter(Boolean);
     render(crumbs({ t: "Inicio", href: "#/" }, { t: "Postulaciones" }),
       h("div", { class: "head" }, h("div", {}, h("h1", {}, "Postulaciones"),
-        h("p", { class: "muted", style: "margin:6px 0 0;max-width:760px" }, "Esta es la estructura organizacional propuesta para el SIMI. Toca cualquier caja para ver qué hace ese rol y, si es un cargo, postularte.")),
+        h("p", { class: "muted", style: "margin:6px 0 0;max-width:760px" }, "Esta es la estructura organizacional propuesta para el SIMI. Toca cualquier caja para ver su justificación, objetivos, funciones y responsabilidades y, si es un cargo, postularte.")),
         h("span", { class: "badge " + (abiertas ? "" : "gris") }, abiertas ? "Postulaciones abiertas" : "Postulaciones cerradas")),
       mias.length ? msg("ok", "Te postulaste a: " + mias.map(r => r.titulo).join(" · ")) : null,
       h("div", { class: "card org-wrap", html: orgSVG(cnt) }),
@@ -458,6 +458,7 @@
     if (r.padre) tramo.push({ t: RL[r.padre].titulo, href: "#/rol/" + r.padre });
     tramo.push({ t: r.titulo });
     const campo = (t, v) => v ? h("div", { class: "campo" }, h("div", { class: "ct" }, t), h("div", {}, v)) : null;
+    const lista = (t, v) => v && v.length ? h("div", { class: "campo" }, h("div", { class: "ct" }, t), h("ul", { class: "fun" }, v.map(f => h("li", {}, f)))) : null;
     const cargo = r.cargo ? d.cargos.find(c => c.id === r.cargo) : null;
     render(crumbs(...tramo),
       h("div", { class: "head" }, h("div", {},
@@ -467,8 +468,11 @@
       h("div", { class: "rolgrid" },
         h("div", { class: "card" },
           h("p", { style: "margin:0 0 4px;font-size:17px;font-weight:600" }, r.proposito),
+          campo("Justificación", r.justificacion),
+          lista("Objetivos", r.objetivos),
           campo("Depende de", r.depende), campo("Composición y periodo", r.composicion),
-          r.funciones ? h("div", { class: "campo" }, h("div", { class: "ct" }, "Funciones"), h("ul", { class: "fun" }, r.funciones.map(f => h("li", {}, f)))) : null,
+          lista("Funciones", r.funciones),
+          lista("Responsabilidades y obligaciones", r.responsabilidades),
           campo("Entregables", r.entregables),
           r.lineas && r.lineas.length ? campo("Líneas de trabajo", r.lineas.join(" · ")) : null,
           r.lineasTxt ? campo("Líneas de trabajo del comité", r.lineasTxt) : null,
