@@ -8,6 +8,10 @@
  *    invita a cada destinatario (invitación oficial de Google: Sí / No / Quizás) y
  *    envía recordatorios por correo 1 día y 1 hora antes
  *
+ * Horario: revisa cada minuto, pero solo envía entre 6:30 a. m. y 7:30 p. m. (hora de
+ * Colombia). Lo que llegue fuera de esa franja espera a las 6:30 a. m. A esta cuenta
+ * solo le llega un correo al día (6 a. m.) confirmando que el servicio sigue activo.
+ *
  * Configuración (una sola vez):
  *  1. Ajustes del proyecto > Propiedades del script > agregar SUPABASE_SECRET con la
  *     clave secreta de Supabase (Project Settings > API Keys > Secret keys).
@@ -19,6 +23,7 @@ var SUPABASE_URL = 'https://rxtptnjesbvxnqnulgqo.supabase.co';
 var PORTAL = 'https://simiudea.com/miembros/';
 var REMITENTE = 'SEMILLERO DE INVESTIGACIÓN EN MEDICINA INTERNA - UNIVERSIDAD DE ANTIOQUIA';
 var ZONA = 'America/Bogota';
+var FRANJA = ['06:30', '19:30']; // horario de envío
 
 var DESTINOS = {
   'todos': 'Todos los integrantes', 'rol:coord-general': 'Coordinación General', 'rol:vice-general': 'Vicecoordinación General',
@@ -121,8 +126,14 @@ function armar_(x) {
   return { asunto: asunto, html: html, texto: texto };
 }
 
+function enFranja_() {
+  var hm = Utilities.formatDate(new Date(), ZONA, 'HH:mm');
+  return hm >= FRANJA[0] && hm <= FRANJA[1];
+}
+
 /** Revisa la bandeja y envía lo pendiente. La ejecuta el activador cada minuto. */
 function enviarPendientes() {
+  if (!enFranja_()) return; // fuera del horario de envío: nada sale hasta las 6:30 a. m.
   var lock = LockService.getScriptLock();
   if (!lock.tryLock(30000)) return;
   try {
@@ -149,24 +160,54 @@ function enviarPendientes() {
   }
 }
 
-/** Ejecutar una vez: crea el activador cada minuto y envía un correo de prueba a esta cuenta. */
+/**
+ * Ejecutar una vez: crea los activadores (revisión cada minuto y resumen diario a las 6 a. m.).
+ * No envía correos: el resultado queda en el «Registro de ejecución» de abajo.
+ */
 function instalar() {
   ScriptApp.getProjectTriggers().forEach(function (t) {
-    if (t.getHandlerFunction() === 'enviarPendientes') ScriptApp.deleteTrigger(t);
+    var f = t.getHandlerFunction();
+    if (f === 'enviarPendientes' || f === 'resumenDiario') ScriptApp.deleteTrigger(t);
   });
   ScriptApp.newTrigger('enviarPendientes').timeBased().everyMinutes(1).create();
-  var n = (rpc_('correo_pendientes') || []).length;
-  var cal = typeof Calendar !== 'undefined';
-  if (cal) Calendar.CalendarList.get('primary'); // pide el permiso de Calendar al autorizar
-  var reu;
-  try { reu = (rpc_('reunion_pendientes') || []).length + ' reunión(es) por programar.'; }
-  catch (e) { reu = 'falta correr «SIMI - reuniones.sql» en Supabase.'; }
-  GmailApp.sendEmail(Session.getEffectiveUser().getEmail(), '[SIMI] Avisos por correo activados',
-    'Los avisos de la bandeja del espacio de miembros ya se envían desde esta cuenta cada minuto.\n' +
-    'Pendientes en este momento: ' + n + '.\nCupo de correos que quedan hoy: ' + MailApp.getRemainingDailyQuota() + '.\n\n' +
-    'Reuniones con Google Meet: ' + (cal ? 'activas; ' + reu : 'FALTA agregar el servicio Google Calendar API (Servicios + en el editor) y volver a ejecutar «instalar».'),
-    { name: REMITENTE });
-  console.log('Listo. Pendientes: ' + n + '. Calendar: ' + (cal ? 'sí' : 'NO') + '. ' + reu);
+  ScriptApp.newTrigger('resumenDiario').timeBased().everyDays(1).atHour(6).nearMinute(0).inTimezone(ZONA).create();
+  var e = estado_();
+  console.log('Listo. Activadores: cada minuto + resumen diario 6 a. m.');
+  e.lineas.forEach(function (l) { console.log(l); });
+}
+
+/** Revisa que todo esté conectado (Supabase, Calendar, cupo de correos). */
+function estado_() {
+  var lineas = [], ok = true;
+  try { lineas.push('Bandeja: conectada (' + (rpc_('correo_pendientes') || []).length + ' avisos pendientes).'); }
+  catch (e) { ok = false; lineas.push('Bandeja: ERROR al conectar con Supabase: ' + e.message); }
+  if (typeof Calendar === 'undefined') { ok = false; lineas.push('Reuniones: FALTA agregar el servicio Google Calendar API (Servicios +) y volver a ejecutar «instalar».'); }
+  else {
+    try { Calendar.CalendarList.get('primary'); lineas.push('Reuniones: Google Calendar conectado.'); }
+    catch (e) { ok = false; lineas.push('Reuniones: Google Calendar sin permiso: ' + e.message); }
+  }
+  try { rpc_('reunion_pendientes'); } catch (e) { ok = false; lineas.push('Reuniones: falta correr «SIMI - reuniones.sql» en Supabase.'); }
+  try { rpc_('servicio_resumen'); } catch (e) { ok = false; lineas.push('Horario: falta correr «SIMI - horario de envio.sql» en Supabase.'); }
+  lineas.push('Cupo de correos que quedan hoy: ' + MailApp.getRemainingDailyQuota() + '.');
+  return { ok: ok, lineas: lineas };
+}
+
+/** Un solo correo al día (6 a. m.) a esta cuenta: el servicio sigue activo las próximas 24 horas. */
+function resumenDiario() {
+  var e = estado_(), r = null;
+  try { r = rpc_('servicio_resumen'); } catch (x) { }
+  var hoy = [];
+  if (r) {
+    if (r.tareas_hoy) hoy.push(r.tareas_hoy + ' tarea(s) o comunicado(s) programados para hoy.');
+    if (r.invitaciones_hoy) hoy.push(r.invitaciones_hoy + ' invitación(es) a reuniones programadas para hoy.');
+    (r.reuniones_hoy || []).forEach(function (x) { hoy.push('Reunión: ' + x.titulo + ' · ' + hora_(new Date(x.inicio))); });
+    if (r.errores) hoy.push('Atención: ' + r.errores + ' reunión(es) con error al crearse en Calendar (revísalas en el portal).');
+  }
+  var asunto = '[SIMI] Servicio de avisos activo · ' + fechaHora_(new Date().toISOString()).split(',')[0] + (e.ok ? '' : ' · REVISAR');
+  var texto = 'El servicio de avisos del espacio de miembros está activo y funcionará las próximas 24 horas.\n' +
+    'Revisa cada minuto y envía entre 6:30 a. m. y 7:30 p. m.\n\n' + e.lineas.join('\n') +
+    (hoy.length ? '\n\nHoy:\n- ' + hoy.join('\n- ') : '\n\nHoy no hay envíos programados ni reuniones.') + '\n\n' + PORTAL;
+  GmailApp.sendEmail(Session.getEffectiveUser().getEmail(), asunto, texto, { name: REMITENTE });
 }
 
 // ---------------------------------------------------------------------
@@ -257,8 +298,13 @@ function procesarReuniones_() {
 }
 
 function armarRecordatorio_(r) {
-  var dia = r.clase === 'dia';
-  var asunto = '[SIMI] Recordatorio: ' + r.titulo + (dia ? ' · mañana, ' + hora_(new Date(r.inicio)) : ' · empieza en 1 hora');
+  var ini = new Date(r.inicio), ahora = new Date();
+  var mismoDia = Utilities.formatDate(ini, ZONA, 'yyyy-MM-dd') === Utilities.formatDate(ahora, ZONA, 'yyyy-MM-dd');
+  var faltan = Math.round((ini.getTime() - ahora.getTime()) / 60000);
+  var cuando = faltan <= 75 ? 'empieza en ' + (faltan >= 55 ? '1 hora' : faltan + ' minutos')
+             : (mismoDia ? 'hoy, ' : (r.clase === 'dia' ? 'mañana, ' : '')) + hora_(ini);
+  var dia = !mismoDia;
+  var asunto = '[SIMI] Recordatorio: ' + r.titulo + ' · ' + cuando;
   var boton = r.meet_url
     ? '<p style="margin:20px 0 8px"><a href="' + r.meet_url + '" style="background:#066533;color:#fff;text-decoration:none;padding:12px 20px;border-radius:999px;font-weight:bold">Unirse con Google Meet</a></p>' +
       '<p style="font-size:13px;color:#5a625c;margin:6px 0">' + esc_(r.meet_url) + '</p>'
@@ -267,7 +313,7 @@ function armarRecordatorio_(r) {
     '<div style="font-family:Arial,Helvetica,sans-serif;color:#1d241f;max-width:560px">' +
     '<div style="background:#066533;color:#fff;padding:14px 18px;border-radius:10px 10px 0 0;font-weight:bold;letter-spacing:.04em">SIMI · RECORDATORIO DE REUNIÓN</div>' +
     '<div style="border:1px solid #dfe8e1;border-top:0;padding:18px;border-radius:0 0 10px 10px">' +
-    '<p style="margin-top:0">' + (dia ? 'Mañana tienes esta reunión:' : 'Tu reunión empieza en una hora:') + '</p>' +
+    '<p style="margin-top:0">' + (faltan <= 75 ? 'Tu reunión ' + cuando + ':' : dia ? 'Mañana tienes esta reunión:' : 'Hoy tienes esta reunión:') + '</p>' +
     '<h2 style="font-size:18px;color:#066533;margin:10px 0">' + esc_(r.titulo) + '</h2>' +
     '<p style="margin:4px 0"><b>' + esc_(fechaHora_(r.inicio)) + '</b> (hora de Colombia) · ' + duracion_(r.duracion_min) + '</p>' +
     (r.autor ? '<p style="margin:4px 0;color:#5a625c">Programada por ' + esc_(r.autor) + '</p>' : '') +

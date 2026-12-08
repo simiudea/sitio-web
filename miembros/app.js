@@ -1004,13 +1004,43 @@
       $nueva].flat(Infinity).filter(Boolean));
   }
 
+  // ---------- horario de envío (6:30 a. m. – 7:30 p. m., Colombia) ----------
+  const FRANJA = ["06:30", "19:30"];
+  function bogota(d) { const x = new Date((d ? new Date(d) : new Date()).getTime() - 5 * 3600000).toISOString(); return [x.slice(0, 10), x.slice(11, 16)]; }
+  function enFranja(d) { const hm = bogota(d)[1]; return hm >= FRANJA[0] && hm <= FRANJA[1]; }
+  function proximaFranja() { const [f, hm] = bogota(); if (hm < FRANJA[0]) return [f, FRANJA[0]]; const m = new Date(new Date(f + "T12:00:00Z").getTime() + 86400000).toISOString().slice(0, 10); return [m, FRANJA[0]]; }
+  function fechaEnvio(iso) { try { return new Date(iso).toLocaleString("es-CO", { timeZone: "America/Bogota", weekday: "long", day: "numeric", month: "long", hour: "numeric", minute: "2-digit" }); } catch (e) { return iso; } }
+  function programado(iso) { return iso && new Date(iso) > new Date(); }
+  // Bloque «¿cuándo sale?»: fuera de la franja obliga a elegir la hora; dentro, es opcional.
+  function bloqueEnvio(que) {
+    const fuera = !enFranja();
+    const [f0, h0] = fuera ? proximaFranja() : (() => { const t = new Date(Date.now() + 3600000); return enFranja(t) ? bogota(t) : proximaFranja(); })();
+    const inF = h("input", { type: "date", value: f0, min: bogota()[0] }), inH = h("input", { type: "time", value: h0, min: FRANJA[0], max: FRANJA[1], step: "300" });
+    const campos = h("div", { class: "cols2", style: "margin-top:8px" }, h("div", {}, h("label", {}, "Día de envío"), inF), h("div", {}, h("label", {}, "Hora de envío (6:30 a. m. – 7:30 p. m.)"), inH));
+    const chk = h("input", { type: "checkbox", onchange: () => { campos.hidden = !chk.checked; } });
+    campos.hidden = !fuera;
+    const nodo = h("div", { class: "card", style: "margin-top:14px;background:#fbf8ec;border-color:#f1e3b0" },
+      fuera ? h("p", { style: "margin:0", class: "small" }, h("b", {}, "Fuera del horario de envío. "), "Los correos del semillero solo salen entre 6:30 a. m. y 7:30 p. m. Elige la hora exacta a la que deben salir " + que + ".")
+        : h("label", { class: "opt", style: "margin:0" }, chk, h("span", {}, h("b", {}, "Programar el envío"), h("span", { class: "small muted", style: "display:block" }, "Si no lo marcas, " + que + " salen de inmediato."))),
+      campos);
+    return { nodo, fuera,
+      valor() {
+        if (!fuera && !chk.checked) return { iso: null };
+        if (!inF.value || !inH.value) return { error: "Elige el día y la hora de envío." };
+        if (inH.value < FRANJA[0] || inH.value > FRANJA[1]) return { error: "La hora de envío debe estar entre 6:30 a. m. y 7:30 p. m." };
+        const d = new Date(inF.value + "T" + inH.value + ":00-05:00");
+        if (d < new Date(Date.now() - 60000)) return { error: "La hora de envío ya pasó." };
+        return { iso: d.toISOString() };
+      } };
+  }
+
   // ---------- bandeja ----------
   function itemTarea(t) {
     const hoy = new Date().toISOString().slice(0, 10);
     const venc = t.fecha_limite && t.fecha_limite < hoy && !CERRADO.includes(t.estado);
     return h("a", { class: "card tarea" + (CERRADO.includes(t.estado) ? " cerrada" : ""), href: "#/tarea/" + t.id },
       h("div", { class: "row", style: "justify-content:space-between" },
-        h("div", { class: "row" }, h("span", { class: "badge " + TIPO[t.tipo][1] }, TIPO[t.tipo][0]), t.prioridad === "alta" ? h("span", { class: "badge nar" }, "Prioridad alta") : null, h("span", { class: "badge gris" }, ESTADO[t.estado] || t.estado)),
+        h("div", { class: "row" }, h("span", { class: "badge " + TIPO[t.tipo][1] }, TIPO[t.tipo][0]), t.prioridad === "alta" ? h("span", { class: "badge nar" }, "Prioridad alta") : null, h("span", { class: "badge gris" }, ESTADO[t.estado] || t.estado), programado(t.enviar_en) ? h("span", { class: "badge oro" }, "Programada · " + fechaReu(t.enviar_en, true)) : null),
         t.fecha_limite ? h("span", { class: "small", style: "font-weight:700;color:" + (venc ? "var(--err)" : "var(--gris)") }, (venc ? "Venció " : "Para el ") + fechaCorta(t.fecha_limite)) : null),
       h("h3", { style: "margin-top:8px" }, t.titulo),
       h("div", { class: "small muted" }, (t.enviada ? "Para: " + destinoLabel(t.destino) : "De: " + (t.autor || "—") + " · para " + destinoLabel(t.destino)) + (t.comentarios ? " · " + t.comentarios + " comentario(s)" : "")));
@@ -1075,13 +1105,17 @@
     $firmaBox.append(h("div", { class: "cols2" }, h("div", {}, h("label", {}, "Firma"), selFirma),
       h("div", { style: "display:flex;align-items:flex-end" }, h("a", { href: "#/perfil", class: "small" }, "Administrar mis firmas"))), $firmaEd, h("div", { style: "margin-top:8px" }, $firmaPrev));
     cargarFirmas();
+    const envio = bloqueEnvio("el aviso y el correo");
     const f = h("form", { class: "card", onsubmit: async (ev) => {
         ev.preventDefault(); if (ev.target !== f) return;
-        const b = ev.submitter; b.disabled = true;
+        const b = ev.submitter;
+        const en = envio.valor(); if (en.error) return $msg.replaceChildren(msg("err", en.error));
+        b.disabled = true;
         const fi = FIRMAS.find(x => x.id === f.firma.value);
         const args = { p_tipo: f.tipo.value, p_titulo: f.titulo.value, p_descripcion: f.desc.value, p_destino: f.destino.value, p_prioridad: f.prioridad.value, p_fecha: f.fecha.value || null };
-        let { data: id, error } = await sb.rpc("crear_tarea", fi ? Object.assign({ p_firma: limpiarFirma(fi.texto) }, args) : args);
-        if (error && fi && /function|schema cache/i.test(error.message)) ({ data: id, error } = await sb.rpc("crear_tarea", args));
+        if (fi) args.p_firma = limpiarFirma(fi.texto);
+        if (en.iso) args.p_enviar_en = en.iso;
+        let { data: id, error } = await sb.rpc("crear_tarea", args);
         if (error) { b.disabled = false; return $msg.replaceChildren(faltaPanel(error) ? msg("info", FALTA_PANEL) : msg("err", errText(error))); }
         location.hash = "#/tarea/" + id;
       } },
@@ -1092,8 +1126,9 @@
       h("div", { class: "cols2" },
         h("div", {}, h("label", {}, "Prioridad"), h("select", { name: "prioridad" }, [["normal", "Normal"], ["alta", "Alta"], ["baja", "Baja"]].map(([v, l]) => h("option", { value: v }, l)))),
         h("div", {}, h("label", {}, "Fecha límite (opcional)"), h("input", { name: "fecha", type: "date" }))),
-      h("div", { class: "hint" }, "Lo verán al iniciar sesión las personas que tengan ese cargo en el directorio."),
-      h("div", { style: "margin-top:16px" }, h("button", { class: "btn nar", type: "submit" }, "Enviar")));
+      envio.nodo,
+      h("div", { class: "hint" }, "Lo verán al iniciar sesión (desde la hora de envío) las personas que tengan ese cargo en el directorio, y les llega por correo."),
+      h("div", { style: "margin-top:16px" }, h("button", { class: "btn nar", type: "submit" }, envio.fuera ? "Programar envío" : "Enviar")));
     render(crumbs({ t: "Inicio", href: "#/" }, { t: "Bandeja", href: "#/bandeja" }, { t: "Nueva" }), h("h1", {}, "Nueva tarea o comunicado"), $msg, f);
   }
 
@@ -1126,11 +1161,13 @@
         const { error: er } = await sb.rpc("comentar_tarea", { p_id: id, p_texto: fc.texto.value });
         if (er) { b.disabled = false; return $msg.replaceChildren(msg("err", errText(er))); }
         viewTarea(id);
-      } }, h("textarea", { name: "texto", maxlength: "3000", placeholder: "Escribe un comentario…", style: "min-height:70px" }), h("div", { style: "margin-top:8px" }, h("button", { class: "btn sm", type: "submit" }, "Comentar")));
+      } }, h("textarea", { name: "texto", maxlength: "3000", placeholder: "Escribe un comentario…", style: "min-height:70px" }), h("div", { style: "margin-top:8px" }, h("button", { class: "btn sm", type: "submit" }, "Comentar")),
+        !enFranja() ? h("p", { class: "small muted", style: "margin:8px 0 0" }, "Fuera del horario de envío: el aviso por correo saldrá a las 6:30 a. m.") : null);
     render(crumbs({ t: "Inicio", href: "#/" }, { t: "Bandeja", href: "#/bandeja" }, { t: t.titulo }),
       h("div", { class: "row", style: "margin-bottom:8px" }, h("span", { class: "badge " + TIPO[t.tipo][1] }, TIPO[t.tipo][0]), h("span", { class: "badge gris" }, ESTADO[t.estado] || t.estado), t.prioridad === "alta" ? h("span", { class: "badge nar" }, "Prioridad alta") : null),
       h("h1", { style: "text-transform:none" }, t.titulo),
       h("p", { class: "muted" }, "De " + (t.autor || "—") + " para " + destinoLabel(t.destino) + " · " + fmtFecha(t.creado_en) + (t.fecha_limite ? " · fecha límite: " + fechaCorta(t.fecha_limite) : "")),
+      programado(t.enviar_en) ? h("div", { style: "margin-bottom:14px" }, msg("info", "Envío programado para el " + fechaEnvio(t.enviar_en) + " (hasta entonces solo la ves tú).")) : null,
       $msg,
       (() => {
         const autor = (DIR_CACHE || []).find(p => p.id === t.creado_por);
@@ -1179,7 +1216,7 @@
     const e = EST_REU[r.estado] || [r.estado, "gris"], pasada = finReu(r) < new Date();
     return h("div", { class: "card tarea" + (pasada || r.estado === "cancelada" ? " cerrada" : ""), style: "cursor:pointer", onclick: () => { location.hash = "#/reunion/" + r.id; } },
       h("div", { class: "row", style: "justify-content:space-between" },
-        h("div", { class: "row" }, h("span", { class: "badge nar" }, fechaReu(r.inicio, true)), h("span", { class: "badge gris" }, durTxt(r.duracion_min)), r.estado !== "lista" ? h("span", { class: "badge " + e[1] }, e[0]) : null),
+        h("div", { class: "row" }, h("span", { class: "badge nar" }, fechaReu(r.inicio, true)), h("span", { class: "badge gris" }, durTxt(r.duracion_min)), programado(r.enviar_en) && r.estado === "programando" ? h("span", { class: "badge oro" }, "Invitaciones: " + fechaReu(r.enviar_en, true)) : r.estado !== "lista" ? h("span", { class: "badge " + e[1] }, e[0]) : null),
         botonMeet(r)),
       h("h3", { style: "margin-top:8px" }, r.titulo),
       h("div", { class: "small muted" }, (r.mia ? "Programada por ti" : "De " + (r.autor || "—")) + " · para " +
@@ -1241,11 +1278,15 @@
     const [f0, h0] = r0 ? partesBogota(r0.inicio) : ["", ""];
     const durs = [[15, "15 min"], [30, "30 min"], [45, "45 min"], [60, "1 hora"], [90, "1 h 30 min"], [120, "2 horas"], [180, "3 horas"], [240, "4 horas"]];
     if (r0 && !durs.some(d => d[0] === r0.duracion_min)) durs.push([r0.duracion_min, durTxt(r0.duracion_min)]);
+    const envio = r0 ? null : bloqueEnvio("las invitaciones");
     const f = h("form", { class: "card", onsubmit: async (ev) => {
         ev.preventDefault();
-        const b = ev.submitter; b.disabled = true;
+        const b = ev.submitter;
+        const en = envio ? envio.valor() : { iso: null }; if (en.error) return $msg.replaceChildren(msg("err", en.error));
+        b.disabled = true;
         const inicio = new Date(f.fecha.value + "T" + f.hora.value + ":00-05:00").toISOString();
         const args = { p_titulo: f.titulo.value, p_descripcion: f.desc.value, p_inicio: inicio, p_duracion: Number(f.dur.value), p_destinos: destinos, p_externos: externos() };
+        if (en.iso) args.p_enviar_en = en.iso;
         const { data, error } = r0 ? await sb.rpc("editar_reunion", Object.assign({ p_id: r0.id }, args)) : await sb.rpc("crear_reunion", args);
         if (error) { b.disabled = false; return $msg.replaceChildren(errReu(error)); }
         location.hash = "#/reunion/" + (r0 ? r0.id : data);
@@ -1260,7 +1301,9 @@
       h("div", { class: "hint", style: "margin-top:2px" }, "Correos de personas que no están en el directorio, por ejemplo un docente invitado. Sepáralos con coma."),
       $resumen,
       h("label", {}, "Orden del día o detalle (opcional)"), h("textarea", { name: "desc", maxlength: "5000", style: "min-height:110px" }, r0 ? (r0.descripcion || "") : ""),
-      h("div", { class: "hint" }, r0 ? "Al guardar, Google avisa el cambio a todos los invitados." : "En menos de un minuto la cuenta del semillero crea el evento con enlace de Meet y Google envía las invitaciones."),
+      envio ? envio.nodo : null,
+      h("div", { class: "hint" }, r0 ? (enFranja() ? "Al guardar, Google avisa el cambio a todos los invitados." : "Fuera del horario de envío: Google avisará el cambio a los invitados a las 6:30 a. m.")
+        : "A la hora de envío la cuenta del semillero crea el evento con enlace de Meet y Google manda las invitaciones (tarda menos de un minuto)."),
       h("div", { class: "row", style: "margin-top:16px" }, h("button", { class: "btn nar", type: "submit" }, r0 ? "Guardar cambios" : "Programar reunión"),
         h("a", { class: "btn line", href: r0 ? "#/reunion/" + r0.id : "#/reuniones" }, "Cancelar")));
     pintarChips();
@@ -1277,8 +1320,9 @@
     if (!r) return render(migas, msg("err", "No encontramos esa reunión o no estás invitado(a)."));
     const e = EST_REU[r.estado] || [r.estado, "gris"], puede = r.mia || ME.es_admin, $msg = h("div");
     const inv = invitadosReu(r.destinos, r.externos, dir), autor = dir.find(p => p.id === r.creado_por);
-    const espera = { programando: "La cuenta del semillero está creando el evento. En menos de un minuto aparece aquí el enlace de Meet y llegan las invitaciones.",
-      actualizando: "Se están enviando los cambios a los invitados.", cancelando: "Se está cancelando el evento y avisando a los invitados." }[r.estado];
+    const fueraTxt = !enFranja() ? " Como estamos fuera del horario de envío, sale a las 6:30 a. m." : "";
+    const espera = programado(r.enviar_en) && r.estado === "programando" ? null : { programando: "La cuenta del semillero está creando el evento. En menos de un minuto aparece aquí el enlace de Meet y llegan las invitaciones." + fueraTxt,
+      actualizando: "Se están enviando los cambios a los invitados." + fueraTxt, cancelando: "Se está cancelando el evento y avisando a los invitados." + fueraTxt }[r.estado];
     const copiar = r.meet_url ? h("button", { class: "btn sm line", type: "button", onclick: async (ev) => { try { await navigator.clipboard.writeText(r.meet_url); ev.target.textContent = "Copiado ✓"; } catch (x) { prompt("Copia el enlace:", r.meet_url); } } }, "Copiar enlace") : null;
     render(migas,
       h("div", { class: "row", style: "margin-bottom:8px" }, h("span", { class: "badge nar" }, "Reunión"), h("span", { class: "badge " + e[1] }, e[0])),
@@ -1287,6 +1331,7 @@
       h("p", { class: "small muted", style: "margin:0 0 14px" }, "Hora de Colombia. Termina a las " + new Date(finReu(r)).toLocaleTimeString("es-CO", { timeZone: ZONA, hour: "numeric", minute: "2-digit" })),
       $msg,
       espera ? h("div", { style: "margin-bottom:14px" }, msg("info", espera)) : null,
+      programado(r.enviar_en) && r.estado === "programando" ? h("div", { style: "margin-bottom:14px" }, msg("info", "Invitaciones programadas para el " + fechaEnvio(r.enviar_en) + " (hasta entonces solo la ves tú).")) : null,
       r.estado === "error" ? h("div", { style: "margin-bottom:14px" }, msg("err", "No se pudo crear en Google Calendar" + (r.error ? ": " + r.error : ".") + (puede ? " Puedes intentarlo de nuevo con «Editar» → «Guardar cambios»." : ""))) : null,
       r.meet_url && r.estado !== "cancelada" ? h("div", { class: "card", style: "margin-bottom:14px" },
         h("div", { class: "ct" }, "Videollamada"),
@@ -1304,12 +1349,12 @@
       puede && r.estado !== "cancelada" && r.estado !== "cancelando" && finReu(r) > new Date() ? h("div", { class: "row", style: "margin-top:18px" },
         h("a", { class: "btn sm", href: "#/reunion/" + r.id + "/editar" }, "Editar"),
         h("button", { class: "btn sm danger", onclick: async () => {
-          if (!confirm("¿Cancelar esta reunión? Google avisará a todos los invitados.")) return;
+          if (!confirm("¿Cancelar esta reunión? Google avisará a todos los invitados" + (enFranja() ? "." : " a las 6:30 a. m. (fuera del horario de envío)."))) return;
           const { error: er } = await sb.rpc("cancelar_reunion", { p_id: r.id });
           if (er) return $msg.replaceChildren(errReu(er));
           viewReunion(r.id);
         } }, "Cancelar reunión")) : null);
-    if (espera) { const h0 = location.hash; setTimeout(() => { if (location.hash === h0) viewReunion(id); }, 8000); }
+    if (espera && enFranja()) { const h0 = location.hash; setTimeout(() => { if (location.hash === h0) viewReunion(id); }, 8000); }
   }
 
 
