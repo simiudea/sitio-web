@@ -13,7 +13,7 @@
 
 var SUPABASE_URL = 'https://rxtptnjesbvxnqnulgqo.supabase.co';
 var PORTAL = 'https://simiudea.com/miembros/';
-var REMITENTE = 'SIMI UdeA';
+var REMITENTE = 'UDEA: SEMILLERO DE INVESTIGACIÓN EN MEDICINA INTERNA';
 
 var DESTINOS = {
   'todos': 'Todos los integrantes', 'rol:coord-general': 'Coordinación General', 'rol:vice-general': 'Vicecoordinación General',
