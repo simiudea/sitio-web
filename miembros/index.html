@@ -96,6 +96,23 @@ th{font-size:11.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--gri
 .spin{display:inline-block;width:18px;height:18px;border:3px solid var(--line);border-top-color:var(--g);border-radius:50%;animation:s 0.8s linear infinite;vertical-align:middle}
 @keyframes s{to{transform:rotate(360deg)}}
 .foot{text-align:center;font-size:12.5px;color:var(--gris);margin-top:40px}
+.org-wrap{padding:14px}
+.org-wrap svg{width:100%;height:auto;display:block}
+.org-wrap .ol{cursor:pointer}
+.org-wrap .ol .b{transition:stroke .15s,filter .15s}
+.org-wrap .ol:hover .b,.org-wrap .ol:focus .b{stroke:var(--nar);stroke-width:.035;filter:brightness(.97)}
+.org-wrap .ol:hover .e{stroke-width:.025}
+.org-list{display:none}
+.orow{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:11px 4px;border-top:1px solid var(--line);text-decoration:none;color:var(--ink);font-weight:700;font-size:14.5px}
+.orow:first-of-type{border-top:0}
+.orow > span:last-child{white-space:nowrap;flex:none}
+.orow.sub{padding-left:16px;font-weight:600;color:var(--gris)}
+.rolgrid{display:grid;gap:18px;grid-template-columns:minmax(0,1fr)}
+.campo{margin-top:16px}
+.ct{font-size:11.5px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--v);margin-bottom:4px}
+.fun{margin:6px 0 0;padding-left:20px}
+.fun li{margin:4px 0}
+@media(max-width:820px){.org-wrap{display:none}.org-list{display:block}}
 @media(max-width:640px){.who{display:none}main{padding-top:20px}}
 </style>
 </head>
@@ -109,6 +126,7 @@ th{font-size:11.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--gri
 <main id="app"><p class="muted"><span class="spin"></span> Cargando…</p></main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="config.js"></script>
+<script src="roles.js"></script>
 <script src="app.js"></script>
 </body>
 </html>
