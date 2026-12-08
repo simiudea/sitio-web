@@ -65,6 +65,21 @@ function fecha_(f) {
   return Number(p[2]) + ' de ' + meses[Number(p[1]) - 1] + ' de ' + p[0];
 }
 
+function firmaHtml_(t) {
+  if (!t) return '';
+  var lineas = String(t).replace(/\[([^\]]+)\]\([^)]*\)/g, '$1').split(/\r?\n/).filter(function (l) { return l.trim(); });
+  if (!lineas.length) return '';
+  var re = /(https?:\/\/[^\s<]+|www\.[^\s<]+|[\w.+-]+@[\w-]+(?:\.[\w-]+)+)/g;
+  var html = lineas.map(function (l, i) {
+    var e = esc_(l.trim()).replace(re, function (m) {
+      var href = m.indexOf('@') > 0 && m.indexOf('http') !== 0 ? 'mailto:' + m : (m.indexOf('http') === 0 ? m : 'https://' + m);
+      return '<a href="' + href + '" style="color:#066533">' + m + '</a>';
+    });
+    return i === 0 ? '<div style="font-weight:bold;color:#1d241f;font-size:14px">' + e + '</div>' : '<div>' + e + '</div>';
+  }).join('');
+  return '<div style="margin-top:18px;padding-top:10px;border-top:2px solid #F2C94C;font-size:13px;line-height:1.45;color:#5a625c">' + html + '</div>';
+}
+
 function armar_(x) {
   var tipo = TIPOS[x.tipo] || 'Tarea', enlace = PORTAL + '#/tarea/' + x.tarea_id, asunto, intro, cuerpo = '';
   if (x.clase === 'nueva') {
@@ -76,6 +91,7 @@ function armar_(x) {
     if (x.prioridad === 'alta') meta.push('<b style="color:#D9661A">Prioridad alta</b>');
     if (x.fecha_limite) meta.push('Fecha límite: <b>' + fecha_(x.fecha_limite) + '</b>');
     if (meta.length) cuerpo += '<p>' + meta.join(' · ') + '</p>';
+    cuerpo += firmaHtml_(x.firma);
   } else if (x.clase === 'comentario') {
     asunto = '[SIMI] Nuevo comentario: ' + x.titulo;
     intro = esc_(x.autor || 'Alguien') + ' comentó en «' + esc_(x.titulo) + '»:';
@@ -95,7 +111,8 @@ function armar_(x) {
     '<p style="margin:22px 0 6px"><a href="' + enlace + '" style="background:#D9661A;color:#fff;text-decoration:none;padding:11px 18px;border-radius:999px;font-weight:bold">Abrir en el espacio de miembros</a></p>' +
     '<p style="font-size:12px;color:#5a625c;margin-top:18px">Recibes este correo por tu cargo en el Semillero de Investigación en Medicina Interna (SIMI) de la Universidad de Antioquia. Responde desde el espacio de miembros para que quede registro.</p>' +
     '</div></div>';
-  var texto = asunto + '\n\n' + intro.replace(/<[^>]+>/g, '') + '\n\n' + (x.descripcion || x.texto || x.resolucion || '') + '\n\nAbrir: ' + enlace;
+  var texto = asunto + '\n\n' + intro.replace(/<[^>]+>/g, '') + '\n\n' + (x.descripcion || x.texto || x.resolucion || '') +
+              (x.firma ? '\n\n--\n' + String(x.firma).replace(/\[([^\]]+)\]\([^)]*\)/g, '$1') : '') + '\n\nAbrir: ' + enlace;
   return { asunto: asunto, html: html, texto: texto };
 }
 
