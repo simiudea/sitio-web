@@ -174,7 +174,7 @@
     ME = m.data; CONF = c.data || {};
     const rr = await sb.rpc("mis_roles"); window.__misRoles = rr.error ? [] : (rr.data || []);
     const titulos = window.__misRoles.map(k => (window.SIMI_ROLES.R[k] || {}).titulo).filter(Boolean);
-    $who.replaceChildren(h("b", {}, ME.nombre), titulos.length ? titulos.join(" · ") : (ME.cargo_actual || ""));
+    $who.replaceChildren(h("a", { href: "#/perfil", style: "color:inherit;text-decoration:none" }, h("b", {}, ME.nombre), titulos.length ? titulos.join(" · ") : (ME.cargo_actual || "")));
     $salir.hidden = false;
     route();
   }
@@ -197,6 +197,7 @@
     if (a === "panel" && can("estadisticas")) return b === "cuentas" ? viewPanelCuentas() : b === "certificados" ? viewPanelCertificados() : viewPanel();
     if (a === "miembros" && can("miembros")) return viewMiembros();
     if (a === "directorio") return viewDirectorio();
+    if (a === "perfil") return viewPerfil();
     if (a === "bandeja") return b === "nueva" ? viewNuevaTarea() : viewBandeja(b);
     if (a === "tarea" && b) return viewTarea(decodeURIComponent(b));
     viewInicio();
@@ -486,6 +487,8 @@
     const campo = (t, v) => v ? h("div", { class: "campo" }, h("div", { class: "ct" }, t), h("div", {}, v)) : null;
     const lista = (t, v) => v && v.length ? h("div", { class: "campo" }, h("div", { class: "ct" }, t), h("ul", { class: "fun" }, v.map(f => h("li", {}, f)))) : null;
     const cargo = r.cargo ? d.cargos.find(c => c.id === r.cargo) : null;
+    let ocupan = [];
+    try { const dir = await directorio(); ocupan = r.hijos ? [] : key === "asamblea" ? [] : dir.filter(p => (p.roles || []).includes(key)); } catch (e) { }
     render(crumbs(...tramo),
       h("div", { class: "head" }, h("div", {},
         h("div", { class: "k small muted", style: "font-weight:800;letter-spacing:.14em;text-transform:uppercase" }, r.nivel),
@@ -503,6 +506,8 @@
           r.lineas && r.lineas.length ? campo("Líneas de trabajo", r.lineas.join(" · ")) : null,
           r.lineasTxt ? campo("Líneas de trabajo del comité", r.lineasTxt) : null,
           campo("Trabaja con", r.trabaja), campo("Requisitos", r.requisitos), campo("Cómo se asigna", r.asignacion)),
+        !r.hijos && key !== "asamblea" ? h("div", { class: "card" }, h("div", { class: "ct" }, "Quién ocupa este cargo"),
+          ocupan.length ? ocupan.map(p => personaCard(p)) : h("p", { class: "small muted", style: "margin:0" }, "Sin asignar todavía.")) : null,
         r.hijos ? h("div", {}, h("div", { class: "group", style: "margin-top:0" }, h("h2", {}, r.nivel === "Comité" ? "Cargos del comité" : "Oficinas del departamento")),
           h("div", { class: "grid" }, r.hijos.map(k => h("a", { class: "tile oro", href: "#/rol/" + k }, h("div", { class: "k" }, RL[k].nivel), h("h2", { style: "font-size:17px" }, RL[k].titulo.replace(/ del Comité.*$/, "")), h("p", {}, RL[k].proposito))))) : null),
       $msg,
@@ -696,6 +701,35 @@
   const ESTADO = { pendiente: "Pendiente", en_curso: "En curso", hecha: "Hecha", aprobado: "Aprobado", rechazado: "Rechazado", aplazado: "Aplazado", archivada: "Archivada" };
   const CERRADO = ["hecha", "aprobado", "rechazado", "archivada"];
   function fechaCorta(s) { if (!s) return ""; try { return new Date(s + (s.length === 10 ? "T12:00:00" : "")).toLocaleDateString("es-CO", { day: "numeric", month: "short", year: "numeric" }); } catch (e) { return s; } }
+  function destinatarios(d, dir) {
+    dir = dir || DIR_CACHE || [];
+    const tiene = (p, f) => (p.roles || []).some(f);
+    if (!d) return [];
+    if (d === "todos") return dir.filter(p => p.tipo !== "invitado");
+    if (d.startsWith("miembro:")) return dir.filter(p => p.id === d.slice(8));
+    if (d.startsWith("rol:")) return dir.filter(p => tiene(p, r => r === d.slice(4)));
+    if (d === "grupo:oficinas") return dir.filter(p => tiene(p, r => r.startsWith("of-")));
+    if (d === "grupo:comites") return dir.filter(p => tiene(p, r => /^(academico|investigacion|redes)-/.test(r)));
+    if (d === "grupo:dep-transparencia") return dir.filter(p => tiene(p, r => ["of-informes", "of-tesoreria", "of-relaciones-externas"].includes(r)));
+    if (d === "grupo:dep-crecimiento") return dir.filter(p => tiene(p, r => ["of-permanencia", "of-gestion-documental", "of-asuntos-comites"].includes(r)));
+    if (d.startsWith("comite:")) return dir.filter(p => tiene(p, r => r.startsWith(d.slice(7) + "-")));
+    return [];
+  }
+  function telLinks(t) {
+    if (!t) return null;
+    const dig = t.replace(/\D/g, ""), wa = dig.length === 10 && dig[0] === "3" ? "57" + dig : dig;
+    return h("span", { class: "small" }, h("a", { href: "tel:" + dig }, t), " · ", h("a", { href: "https://wa.me/" + wa, target: "_blank", rel: "noopener" }, "WhatsApp"));
+  }
+  function personaCard(p, extra) {
+    return h("div", { class: "pcard" },
+      h("div", { class: "pav" }, (p.nombre || "?").replace(/^Dra?\.\s*/, "").split(" ").slice(0, 2).map(x => x[0]).join("")),
+      h("div", {},
+        h("b", {}, p.nombre), extra ? h("span", { class: "badge gris", style: "margin-left:6px" }, extra) : null,
+        h("div", { class: "small muted" }, (p.roles || []).map(rolTitulo).join(" · ") || p.cargo_actual || "Integrante"),
+        h("div", { class: "small" }, p.correo ? h("a", { href: "mailto:" + p.correo }, p.correo) : h("span", { class: "muted" }, "sin correo"),
+          p.telefono ? [" · ", telLinks(p.telefono)] : null)));
+  }
+
   async function directorio() { if (DIR_CACHE) return DIR_CACHE; const { data, error } = await sb.rpc("listar_directorio"); if (error) throw error; DIR_CACHE = data || []; return DIR_CACHE; }
 
   // ---------- estadísticas ----------
@@ -808,9 +842,10 @@
       const nuevo = !m.id;
       const f = h("form", { style: "margin-top:12px", onsubmit: async (ev) => {
           ev.preventDefault(); const b = ev.submitter; b.disabled = true;
-          const { data: id, error: e } = await sb.rpc("admin_guardar_miembro", {
-            p_id: m.id || null, p_nombre: f.nombre.value, p_correo: f.correo.value, p_tipo: f.tipo.value, p_cargo_actual: f.cargo.value,
-            p_puede_votar: f.vota.checked, p_puede_postularse: f.postula.checked, p_cedula: f.cedula ? f.cedula.value : null });
+          const args = { p_id: m.id || null, p_nombre: f.nombre.value, p_correo: f.correo.value, p_tipo: f.tipo.value, p_cargo_actual: f.cargo.value,
+            p_puede_votar: f.vota.checked, p_puede_postularse: f.postula.checked, p_cedula: f.cedula ? f.cedula.value : null };
+          let { data: id, error: e } = await sb.rpc("admin_guardar_miembro", Object.assign({ p_telefono: f.telefono.value }, args));
+          if (e && /function|schema cache/i.test(e.message)) ({ data: id, error: e } = await sb.rpc("admin_guardar_miembro", args));
           if (e) { b.disabled = false; return $msg.replaceChildren(msg("err", errText(e))); }
           const roles = Array.from(f.querySelectorAll("input[name=rol]:checked")).map(i => i.value);
           const r2 = await sb.rpc("admin_roles", { p_id: id, p_roles: roles });
@@ -826,6 +861,7 @@
         h("div", { class: "cols2" },
           h("div", {}, h("label", {}, "Nombre completo"), h("input", { name: "nombre", type: "text", value: m.nombre || "", required: true })),
           h("div", {}, h("label", {}, "Correo (con el que entra)"), h("input", { name: "correo", type: "email", value: m.correo || "" }))),
+        h("div", { class: "cols2" }, h("div", {}, h("label", {}, "Teléfono / WhatsApp"), h("input", { name: "telefono", type: "tel", value: m.telefono || "", placeholder: "p. ej. 300 123 4567" })), h("div", {})),
         h("div", { class: "cols2" },
           h("div", {}, h("label", {}, "Tipo"), h("select", { name: "tipo" }, [["integrante", "Integrante"], ["coordinacion", "Coordinación"], ["invitado", "Invitado (no vota ni se postula)"]].map(([v, l]) => h("option", { value: v, selected: (m.tipo || "integrante") === v }, l)))),
           h("div", {}, h("label", {}, "Descripción visible (opcional)"), h("input", { name: "cargo", type: "text", value: m.cargo_actual || "", placeholder: "p. ej. Integrante desde 2026-2" }))),
@@ -856,7 +892,7 @@
   async function viewDirectorio() {
     render(crumbs({ t: "Inicio", href: "#/" }, { t: "Directorio" }), h("h1", {}, "Directorio interno"), loading());
     let lista; try { DIR_CACHE = null; lista = await directorio(); } catch (e) { return render(crumbs({ t: "Inicio", href: "#/" }, { t: "Directorio" }), h("h1", {}, "Directorio interno"), errPanel(e)); }
-    const persona = p => h("div", { class: "dirp" }, h("b", {}, p.nombre), p.correo ? h("a", { href: "mailto:" + p.correo, class: "small" }, p.correo) : h("span", { class: "small muted" }, "sin correo"), p.activado ? null : h("span", { class: "small muted" }, " · sin cuenta"));
+    const persona = p => h("div", { class: "dirp" }, h("b", {}, p.nombre), p.correo ? h("a", { href: "mailto:" + p.correo, class: "small" }, p.correo) : h("span", { class: "small muted" }, "sin correo"), p.telefono ? telLinks(p.telefono) : null, p.activado ? null : h("span", { class: "small muted" }, " · sin cuenta"));
     const bloques = ROL_GRUPOS.map(([g, ks]) => h("div", { class: "card", style: "margin-bottom:14px" }, h("h2", { style: "font-size:16px;margin-bottom:6px" }, g),
       ks.map(k => { const ps = lista.filter(p => (p.roles || []).includes(k)); return h("div", { class: "dirrow" }, h("a", { href: "#/rol/" + k, class: "dirk" }, rolTitulo(k)), h("div", {}, ps.length ? ps.map(persona) : h("span", { class: "small muted" }, "Sin asignar"))); })));
     const sin = lista.filter(p => !(p.roles || []).length);
@@ -865,6 +901,28 @@
         can("miembros") ? h("a", { class: "btn line", href: "#/miembros" }, "Asignar cargos") : null),
       bloques,
       h("div", { class: "card" }, h("h2", { style: "font-size:16px;margin-bottom:6px" }, "Integrantes sin cargo (" + sin.length + ")"), h("div", { class: "dirgrid" }, sin.map(persona))));
+  }
+
+  // ---------- mi perfil ----------
+  async function viewPerfil() {
+    render(loading());
+    let yo = null; try { DIR_CACHE = null; yo = (await directorio()).find(p => p.id === ME.id); } catch (e) { }
+    const $msg = h("div");
+    const f = h("form", { class: "card", onsubmit: async (ev) => {
+        ev.preventDefault(); const b = ev.submitter; b.disabled = true;
+        const { error } = await sb.rpc("mi_telefono", { p_telefono: f.tel.value });
+        b.disabled = false;
+        $msg.replaceChildren(error ? (faltaPanel(error) ? msg("info", "Falta correr en Supabase el archivo «SIMI - ajustes telefono y correo.sql».") : msg("err", errText(error))) : msg("ok", "Teléfono guardado."));
+        DIR_CACHE = null;
+      } },
+      h("label", {}, "Teléfono / WhatsApp (lo ven los demás miembros en el directorio)"),
+      h("input", { name: "tel", type: "tel", value: (yo && yo.telefono) || "", placeholder: "p. ej. 300 123 4567" }),
+      h("div", { style: "margin-top:12px" }, h("button", { class: "btn nar", type: "submit" }, "Guardar")));
+    render(crumbs({ t: "Inicio", href: "#/" }, { t: "Mi perfil" }), h("h1", {}, "Mi perfil"),
+      h("div", { class: "card", style: "margin-bottom:14px" }, personaCard(yo || Object.assign({ roles: window.__misRoles || [] }, ME), ME.es_admin ? "Administrador" : null),
+        (ME.permisos || []).length && !ME.es_admin ? h("p", { class: "small muted" }, "Permisos: " + ME.permisos.map(p => (PERMISOS.find(x => x[0] === p) || [p, p])[1]).join(" · ")) : null),
+      $msg, f,
+      h("p", { class: "small muted" }, "Para cambiar tu nombre o correo, escríbele a la coordinación."));
   }
 
   // ---------- bandeja ----------
@@ -968,6 +1026,15 @@
       h("h1", { style: "text-transform:none" }, t.titulo),
       h("p", { class: "muted" }, "De " + (t.autor || "—") + " para " + destinoLabel(t.destino) + " · " + fmtFecha(t.creado_en) + (t.fecha_limite ? " · fecha límite: " + fechaCorta(t.fecha_limite) : "")),
       $msg,
+      (() => {
+        const autor = (DIR_CACHE || []).find(p => p.id === t.creado_por);
+        const para = destinatarios(t.destino);
+        return h("div", { class: "cols2", style: "margin-bottom:14px" },
+          h("div", { class: "card" }, h("div", { class: "ct" }, "De"), autor ? personaCard(autor) : h("p", { class: "muted" }, t.autor || "—")),
+          h("div", { class: "card" }, h("div", { class: "ct" }, "Para · " + destinoLabel(t.destino) + " (" + para.length + ")"),
+            para.length ? (para.length > 6 ? [para.slice(0, 6).map(p => personaCard(p)), h("p", { class: "small muted" }, "y " + (para.length - 6) + " más")] : para.map(p => personaCard(p)))
+              : h("p", { class: "small muted" }, "Nadie tiene este cargo asignado todavía en el directorio, así que no le llega a nadie.")));
+      })(),
       h("div", { class: "card" }, t.descripcion ? h("p", { style: "white-space:pre-wrap;margin:0" }, t.descripcion) : h("p", { class: "muted", style: "margin:0" }, "Sin detalle."),
         t.resolucion ? h("div", { class: "campo" }, h("div", { class: "ct" }, "Respuesta / resolución"), h("p", { style: "white-space:pre-wrap;margin:0" }, t.resolucion)) : null),
       botones.length ? h("div", { class: "card", style: "margin-top:14px" }, f) : null,
