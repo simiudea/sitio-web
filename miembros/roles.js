@@ -4,7 +4,7 @@
   "use strict";
   const REQ = "Ser integrante activo durante al menos un semestre y cumplir la asistencia mínima que fije la Oficina de Permanencia (se sugiere 75 %).";
   const ASIG = "Cualquier integrante puede postularse aquí. Se elige por votación de los integrantes. Periodo de un año; al terminar, quien ocupa la vicecoordinación asume la coordinación si acepta (relevo escalonado).";
-  const ASIG_OF = "Cualquier integrante puede postularse aquí. No se vota: la Vicecoordinación General designa a quien ocupa la oficina entre los postulados, con el aval del Consejo. Periodo de un año.";
+  const ASIG_OF = "Cualquier integrante puede postularse aquí. No se vota: la Vicecoordinación General designa a quien ocupa la oficina entre los postulados, con el aval del Concejo Superior. Periodo de un año.";
 
   const R = {
     asamblea: {
@@ -15,7 +15,7 @@
         "Aprobar la estructura organizacional y sus cambios.",
         "Aprobar el plan del semestre y el informe de gestión.",
         "Elegir por votación la Coordinación y la Vicecoordinación General.",
-        "Sortear, en la sesión de inicio de semestre, a los integrantes del Consejo.",
+        "Conducir, en la sesión de inicio de semestre, el sorteo o la elección de los integrantes del Concejo Superior.",
         "Decidir por mayoría simple, con un quórum de la mitad más uno de los integrantes activos."
       ],
       asignacion: "No es un cargo: la conforman todos los integrantes activos."
@@ -37,12 +37,12 @@
         "Definir el plan del semestre con la Vicecoordinación y presentarlo a la Asamblea.",
         "Firmar los documentos oficiales del semillero.",
         "Presidir la Asamblea y el Comité de Coordinación.",
-        "Aprobar los gastos junto con la Tesorería, y con el Consejo cuando superan el tope acordado.",
+        "Aprobar los gastos junto con la Tesorería, y con el Concejo Superior cuando superan el tope acordado.",
         "Designar al jefe de la Oficina de Asuntos Generales, que depende directamente de esta coordinación.",
         "Presentar el informe de gestión del semestre a la Asamblea."
       ],
       entregables: "Plan del semestre; informe de gestión semestral; documentos oficiales firmados.",
-      trabaja: "Vicecoordinación General, Consejo, Oficina de Asuntos Generales, docente tutor.",
+      trabaja: "Vicecoordinación General, Concejo Superior, Oficina de Asuntos Generales, docente tutor.",
       requisitos: REQ, asignacion: ASIG
     },
     "vice-general": {
@@ -54,19 +54,19 @@
         "Dirigir las seis oficinas de los dos departamentos del eje operativo.",
         "Coordinar los tres comités por medio de la Oficina de Asuntos de Comités.",
         "Definir con la Oficina de Informes los indicadores del semestre y revisar el reporte mensual.",
-        "Designar a los jefes de oficina, con el aval del Consejo.",
+        "Designar a los jefes de oficina, con el aval del Concejo Superior.",
         "Presentar el estado de la operación en la reunión semanal de dirección.",
         "Reemplazar a la Coordinación General en sus ausencias; es su sucesora natural."
       ],
       entregables: "Seguimiento mensual del plan; reporte de la operación a la dirección.",
-      trabaja: "Coordinación General, jefes de oficina, coordinadores de comité, Consejo.",
+      trabaja: "Coordinación General, jefes de oficina, coordinadores de comité, Concejo Superior.",
       requisitos: REQ, asignacion: ASIG
     },
     consejo: {
-      titulo: "Consejo", nivel: "Dirección",
+      titulo: "Concejo Superior", nivel: "Dirección",
       depende: "Asamblea General",
       proposito: "Llevar la voz de los integrantes a la dirección y compartir con ella las decisiones que afectan a todo el semillero.",
-      composicion: "El coordinador(a) general inmediatamente anterior y al menos dos integrantes vinculados, elegidos por sorteo entre los integrantes activos que no ocupan cargos de dirección. Periodo de un semestre.",
+      composicion: "El coordinador(a) general inmediatamente anterior y al menos dos personas vinculadas, por sorteo o elección, que naturalmente representan a los integrantes de la Asamblea. Periodo de un semestre.",
       funciones: [
         "Decidir, con la Coordinación y la Vicecoordinación General, los asuntos que afectan a todo el semillero y no requieren Asamblea.",
         "Aprobar los gastos por encima del tope que fije la Tesorería.",
@@ -75,7 +75,7 @@
         "Revisar el informe de gestión y el informe financiero antes de presentarlos a la Asamblea."
       ],
       trabaja: "Coordinación General, Vicecoordinación General, Tesorería, Informes.",
-      asignacion: "No tiene postulación: lo integra el coordinador(a) general inmediatamente anterior, y los demás integrantes se eligen por sorteo en la Asamblea de inicio de cada semestre."
+      asignacion: "No tiene postulación: lo integra el coordinador(a) general inmediatamente anterior, y los demás integrantes se eligen por sorteo o elección en la Asamblea de inicio de cada semestre."
     },
     "docente-tutor": {
       titulo: "Docente tutor", nivel: "Asesoría",
@@ -93,7 +93,7 @@
       depende: "Coordinación General",
       proposito: "Llevar la secretaría del semillero para que cada reunión y cada compromiso quede convocado, registrado y con seguimiento.",
       funciones: [
-        "Convocar las reuniones de dirección, del Comité de Coordinación, del Consejo y de la Asamblea, con su orden del día.",
+        "Convocar las reuniones de dirección, del Comité de Coordinación, del Concejo Superior y de la Asamblea, con su orden del día.",
         "Redactar las actas y enviarlas a los asistentes en máximo 48 horas, con compromisos, responsables y fechas.",
         "Reservar espacios y resolver la logística básica de las reuniones (aula, enlace virtual, equipos).",
         "Manejar el correo grupo.simi@udea.edu.co: responder o redirigir cada mensaje en máximo 48 horas.",
@@ -102,8 +102,8 @@
         "Entregar las actas firmadas a Gestión Documental para su archivo."
       ],
       entregables: "Actas de cada reunión; calendario del semestre; bandeja del correo al día; registro de quórum y votaciones.",
-      trabaja: "Coordinación General, Consejo, Gestión Documental.",
-      requisitos: REQ, asignacion: "Cualquier integrante puede postularse aquí. No se vota: la Coordinación General designa a quien ocupa la oficina entre los postulados, con el aval del Consejo. Periodo de un año."
+      trabaja: "Coordinación General, Concejo Superior, Gestión Documental.",
+      requisitos: REQ, asignacion: "Cualquier integrante puede postularse aquí. No se vota: la Coordinación General designa a quien ocupa la oficina entre los postulados, con el aval del Concejo Superior. Periodo de un año."
     },
 
     // ---------- departamentos ----------
@@ -131,7 +131,7 @@
         "Preparar la información que pidan la Facultad, la Vicerrectoría de Investigación o la Red de Semilleros."
       ],
       entregables: "Tablero de seguimiento; informe mensual a la Vicecoordinación (primera semana de cada mes); borrador del informe semestral (dos semanas antes de la Asamblea de cierre).",
-      trabaja: "Todas las oficinas, Asuntos de Comités, Tesorería, Consejo.",
+      trabaja: "Todas las oficinas, Asuntos de Comités, Tesorería, Concejo Superior.",
       requisitos: REQ, asignacion: ASIG_OF
     },
     "of-tesoreria": {
@@ -148,7 +148,7 @@
         "Entregar los soportes a Gestión Documental. Ningún gasto se hace sin la aprobación de la Coordinación General."
       ],
       entregables: "Presupuesto aprobado; libro de ingresos y gastos; balance de cada evento (máximo 15 días después); informe financiero semestral.",
-      trabaja: "Coordinación General, Relaciones Externas, Informes, Consejo.",
+      trabaja: "Coordinación General, Relaciones Externas, Informes, Concejo Superior.",
       requisitos: REQ + " No se puede acumular con la Coordinación ni con la Vicecoordinación General.", asignacion: ASIG_OF
     },
     "of-relaciones-externas": {
@@ -296,22 +296,22 @@
     asamblea: {
       justificacion: "El semillero es de sus integrantes. Las decisiones de fondo (estructura, plan, quién dirige) deben tener la legitimidad que solo da la participación de todos.",
       objetivos: ["Garantizar que las decisiones de fondo del semillero sean colectivas.", "Exigir rendición de cuentas a la dirección cada semestre.", "Renovar los cargos de manera ordenada y transparente."],
-      responsabilidades: ["Asistir a las sesiones de inicio y cierre de semestre.", "Leer el plan y los informes antes de votarlos.", "Votar de forma informada y respetar las decisiones de la mayoría.", "Participar en el sorteo del Consejo cuando corresponda."]
+      responsabilidades: ["Asistir a las sesiones de inicio y cierre de semestre.", "Leer el plan y los informes antes de votarlos.", "Votar de forma informada y respetar las decisiones de la mayoría.", "Participar en el sorteo del Concejo Superior cuando corresponda."]
     },
     "coord-general": {
       justificacion: "Un semillero que crece necesita una cabeza visible que responda ante la Facultad y los aliados, firme en su nombre y mantenga el rumbo entre semestres.",
       objetivos: ["Que el SIMI cumpla su plan del semestre.", "Mantener y ampliar el respaldo institucional del semillero.", "Asegurar un relevo ordenado y documentado."],
-      responsabilidades: ["Responder ante la Asamblea por la gestión del semestre.", "Firmar solo documentos revisados y con soporte.", "Asistir a la reunión semanal de dirección y al Comité de Coordinación.", "Consultar al Consejo las decisiones que le corresponden.", "Entregar acta de empalme y archivos al terminar el periodo."]
+      responsabilidades: ["Responder ante la Asamblea por la gestión del semestre.", "Firmar solo documentos revisados y con soporte.", "Asistir a la reunión semanal de dirección y al Comité de Coordinación.", "Consultar al Concejo Superior las decisiones que le corresponden.", "Entregar acta de empalme y archivos al terminar el periodo."]
     },
     "vice-general": {
       justificacion: "Separar la representación (Coordinación) de la operación diaria (Vicecoordinación) evita que todo recaiga en una sola persona y forma a quien asumirá la coordinación.",
       objetivos: ["Que oficinas y comités cumplan sus compromisos a tiempo.", "Detectar retrasos y resolverlos antes de que afecten al semillero.", "Prepararse para asumir la Coordinación General."],
-      responsabilidades: ["Revisar cada mes el reporte de la Oficina de Informes.", "Hacer seguimiento a los jefes de oficina y, por medio de Asuntos de Comités, a los comités.", "Reemplazar a la Coordinación cuando falte.", "Designar oficinas solo entre los postulados y con el aval del Consejo.", "Entregar acta de empalme al terminar el periodo."]
+      responsabilidades: ["Revisar cada mes el reporte de la Oficina de Informes.", "Hacer seguimiento a los jefes de oficina y, por medio de Asuntos de Comités, a los comités.", "Reemplazar a la Coordinación cuando falte.", "Designar oficinas solo entre los postulados y con el aval del Concejo Superior.", "Entregar acta de empalme al terminar el periodo."]
     },
     consejo: {
-      justificacion: "El sorteo da voz a integrantes que no ocupan cargos y equilibra el poder de la dirección; el coordinador(a) anterior aporta la experiencia y la memoria del periodo pasado.",
+      justificacion: "El sorteo o la elección dan voz a integrantes que no ocupan cargos y equilibran el poder de la dirección; el coordinador(a) anterior aporta la experiencia y la memoria del periodo pasado.",
       objetivos: ["Que las decisiones importantes no dependan de una o dos personas.", "Representar el punto de vista de los integrantes sin cargo.", "Vigilar el buen uso de los recursos y la veracidad de los informes."],
-      responsabilidades: ["Asistir a las sesiones del Consejo y decidir con independencia.", "Revisar el informe de gestión y el financiero antes de la Asamblea.", "Declarar cualquier conflicto de interés y abstenerse cuando lo haya.", "Guardar reserva sobre los asuntos que lo requieran."]
+      responsabilidades: ["Asistir a las sesiones del Concejo Superior y decidir con independencia.", "Revisar el informe de gestión y el financiero antes de la Asamblea.", "Declarar cualquier conflicto de interés y abstenerse cuando lo haya.", "Guardar reserva sobre los asuntos que lo requieran."]
     },
     "docente-tutor": {
       justificacion: "La Vicerrectoría de Investigación y la Facultad esperan que un semillero tenga acompañamiento docente; además, la experiencia de un profesor mejora la calidad de los proyectos.",
