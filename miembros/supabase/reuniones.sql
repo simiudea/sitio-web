@@ -1,6 +1,9 @@
 -- =====================================================================
 -- SIMI · Reuniones con Google Meet desde la cuenta del semillero.
--- Cualquier miembro programa una reunión en el espacio de miembros; el
+-- Programan reuniones quienes tienen un cargo en la estructura (coordinación,
+-- vicecoordinación, oficinas, comités, Consejo, representante ante la Asamblea…)
+-- o el permiso «reuniones» dado por el administrador. Los miembros generales
+-- no programan, pero sí ven y reciben las reuniones a las que los invitan. El
 -- script de grupo.simi@udea.edu.co crea el evento en su Google Calendar
 -- con enlace de Meet, invita a cada destinatario (invitación oficial de
 -- Google) y envía recordatorios por correo 1 día y 1 hora antes.
@@ -36,6 +39,26 @@ create or replace function public.mi_correo() returns text
 language sql stable security definer set search_path = public as $$
   select lower(correo::text) from public.miembros where id = public.mi_miembro_id()
 $$;
+
+-- ¿Puedo programar reuniones?
+create or replace function public.puede_programar_reunion() returns boolean
+language sql stable security definer set search_path = public as $$
+  select public.tiene_permiso('reuniones')
+      or exists (select 1 from public.asignaciones where miembro_id = public.mi_miembro_id())
+$$;
+
+-- El administrador puede dar el permiso «reuniones» a quien no tenga cargo
+create or replace function public.admin_permisos(p_id uuid, p_permisos text[])
+returns void language plpgsql security definer set search_path = public as $$
+begin
+  if not public.es_admin() then
+    raise exception 'Solo el administrador asigna permisos.';
+  end if;
+  update public.miembros
+     set permisos = array(select distinct x from unnest(coalesce(p_permisos, '{}')) x
+                           where x in ('textos', 'tareas', 'estadisticas', 'miembros', 'elecciones', 'reuniones'))
+   where id = p_id;
+end $$;
 
 create or replace function public.puede_ver_reunion(r public.reuniones) returns boolean
 language sql stable security definer set search_path = public as $$
@@ -80,6 +103,9 @@ returns uuid language plpgsql security definer set search_path = public as $$
 declare v_id uuid; v_ext text[] := public.simi_limpiar_correos(p_externos);
 begin
   if public.mi_miembro_id() is null then raise exception 'Sin perfil en el semillero.'; end if;
+  if not public.puede_programar_reunion() then
+    raise exception 'Programar reuniones es para quienes tienen un cargo en el semillero. Pídeselo a la Coordinación.';
+  end if;
   perform public.simi_validar_reunion(p_titulo, p_inicio, p_duracion, p_destinos, v_ext);
   insert into public.reuniones (titulo, descripcion, inicio, duracion_min, destinos, externos, creado_por)
   values (trim(p_titulo), nullif(trim(p_descripcion), ''), p_inicio, p_duracion,
@@ -195,7 +221,7 @@ returns void language sql security definer set search_path = public as $$
 $$;
 
 -- ---------- permisos ----------
-revoke execute on function public.mi_correo(), public.puede_ver_reunion(public.reuniones),
+revoke execute on function public.mi_correo(), public.puede_ver_reunion(public.reuniones), public.puede_programar_reunion(),
   public.simi_validar_reunion(text, timestamptz, int, text[], text[]),
   public.crear_reunion(text, text, timestamptz, int, text[], text[]),
   public.editar_reunion(uuid, text, text, timestamptz, int, text[], text[]),
@@ -203,7 +229,7 @@ revoke execute on function public.mi_correo(), public.puede_ver_reunion(public.r
   public.reunion_correos(public.reuniones), public.reunion_pendientes(),
   public.reunion_marcar(uuid, text, text, text, text, text),
   public.reunion_recordatorios(), public.reunion_recordatorio_marcar(uuid, text) from public, anon;
-grant execute on function public.crear_reunion(text, text, timestamptz, int, text[], text[]),
+grant execute on function public.puede_programar_reunion(), public.crear_reunion(text, text, timestamptz, int, text[], text[]),
   public.editar_reunion(uuid, text, text, timestamptz, int, text[], text[]),
   public.cancelar_reunion(uuid), public.mis_reuniones() to authenticated;
 revoke execute on function public.reunion_correos(public.reuniones), public.reunion_pendientes(),

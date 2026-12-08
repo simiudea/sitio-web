@@ -228,7 +228,7 @@
       h("div", { class: "group" }, h("h2", {}, "Semillero")),
       h("div", { class: "grid" },
         h("a", { class: "tile nar", href: "#/bandeja" }, h("div", { class: "k" }, "Comunicación"), h("h2", {}, "Mi bandeja"), h("p", {}, "Tareas, comunicados y puntos para el Consejo dirigidos a ti o a tus cargos. "), $nb),
-        h("a", { class: "tile oro", href: "#/reuniones" }, h("div", { class: "k" }, "Google Meet"), h("h2", {}, "Reuniones"), h("p", {}, "Programa videollamadas desde la cuenta del semillero. "), $nr),
+        h("a", { class: "tile oro", href: "#/reuniones" }, h("div", { class: "k" }, "Google Meet"), h("h2", {}, "Reuniones"), h("p", {}, puedeReunir() ? "Programa videollamadas desde la cuenta del semillero. " : "Las videollamadas a las que te invitan. "), $nr),
         h("a", { class: "tile", href: "#/directorio" }, h("div", { class: "k" }, "Personas"), h("h2", {}, "Directorio interno"), h("p", {}, "Quién ocupa cada cargo y cómo contactarlo.")),
         h("a", { class: "tile", href: "#/informes-2026-2" }, h("div", { class: "k" }, "Carpetas"), h("h2", {}, "Informes de gestión 2026-2"), h("p", {}, SECCIONES["informes-2026-2"].desc)),
         h("a", { class: "tile", href: "#/propuestas-2027-1" }, h("div", { class: "k" }, "Carpetas"), h("h2", {}, "Propuestas 2027-1"), h("p", {}, SECCIONES["propuestas-2027-1"].desc)),
@@ -674,15 +674,17 @@
     ["tareas", "Enviar tareas y comunicados", "Puede asignar tareas y enviar comunicados o puntos al Consejo."],
     ["estadisticas", "Ver el panel de estadísticas", "Ve inscritos, cuentas, certificados, postulaciones y bandeja."],
     ["miembros", "Gestionar miembros y cargos", "Agrega o edita miembros y les asigna cargos en el directorio."],
-    ["elecciones", "Manejar postulaciones y votaciones", "Abre o cierra postulaciones y votación, publica resultados y designa oficinas."]
+    ["elecciones", "Manejar postulaciones y votaciones", "Abre o cierra postulaciones y votación, publica resultados y designa oficinas."],
+    ["reuniones", "Programar reuniones", "Para quien no tiene cargo. Quien tiene cualquier cargo en el directorio ya puede programar reuniones."]
   ];
+  function puedeReunir() { return can("reuniones") || (window.__misRoles || []).length > 0; }
   function rolTitulo(k) {
     const R = window.SIMI_ROLES.R;
     if (k === "docente-tutor" && R[k]) return "Docente tutor";
     return R[k] ? R[k].titulo.replace(/^Oficina de /, "Of. ").replace(/ del Comité de Comunicaciones$/, " · Comunicaciones").replace(/ del Comité de Investigación$/, " · Investigación").replace(/ del Comité Académico$/, " · Académico") : k;
   }
   const ROL_GRUPOS = [
-    ["Dirección y asesoría", ["coord-general", "vice-general", "consejo", "docente-tutor"]],
+    ["Dirección y asesoría", ["coord-general", "vice-general", "consejo", "rep-asamblea", "docente-tutor"]],
     ["Oficinas", ["of-asuntos-generales", "of-informes", "of-tesoreria", "of-relaciones-externas", "of-permanencia", "of-gestion-documental", "of-asuntos-comites"]],
     ["Comité Académico", ["academico-coord", "academico-vice", "academico-delegados"]],
     ["Comité de Investigación", ["investigacion-coord", "investigacion-vice", "investigacion-delegados"]],
@@ -1189,7 +1191,7 @@
     const { data, error } = await sb.rpc("mis_reuniones");
     const cab = h("div", { class: "head" }, h("div", {}, h("h1", {}, "Reuniones"),
         h("p", { class: "muted", style: "margin:6px 0 0" }, "Videollamadas de Google Meet desde la cuenta del semillero. Las invitaciones llegan de grupo.simi@udea.edu.co.")),
-      h("a", { class: "btn nar", href: "#/reuniones/nueva" }, "+ Programar reunión"));
+      puedeReunir() ? h("a", { class: "btn nar", href: "#/reuniones/nueva" }, "+ Programar reunión") : null);
     if (error) return render(crumbs({ t: "Inicio", href: "#/" }, { t: "Reuniones" }), cab, errReu(error));
     try { await directorio(); } catch (e) { }
     const ahora = new Date(), todas = data || [];
@@ -1197,11 +1199,13 @@
     const pas = todas.filter(r => r.estado === "cancelada" || finReu(r) < ahora).reverse();
     render(crumbs({ t: "Inicio", href: "#/" }, { t: "Reuniones" }), cab,
       prox.length ? h("div", { class: "lista-t" }, prox.map(itemReunion)) : h("div", { class: "empty" }, "No tienes reuniones próximas."),
+      !puedeReunir() ? h("p", { class: "small muted", style: "margin-top:10px" }, "Aquí verás las reuniones a las que te inviten. Programarlas es para quienes tienen un cargo en el semillero.") : null,
       h("div", { class: "hint", style: "margin-top:14px" }, "Cada persona invitada recibe la invitación oficial de Google Calendar (Sí / No / Quizás) y un recordatorio por correo un día antes y una hora antes. Quien entra con el correo invitado pasa directo, sin que nadie tenga que aceptarlo."),
       pas.length ? [h("div", { class: "group" }, h("h2", {}, "Pasadas y canceladas (" + pas.length + ")")), h("div", { class: "lista-t" }, pas.map(itemReunion))] : null);
   }
 
   async function viewFormReunion(id) {
+    if (!id && !puedeReunir()) return viewReuniones();
     render(loading());
     let dir = []; try { dir = await directorio(); } catch (e) { return render(errPanel(e)); }
     let r0 = null;
