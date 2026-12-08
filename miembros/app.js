@@ -730,6 +730,53 @@
           p.telefono ? [" · ", telLinks(p.telefono)] : null)));
   }
 
+  // ---------- firmas ----------
+  function limpiarFirma(t) { return String(t || "").replace(/\[([^\]]+)\]\((?:mailto:|https?:\/\/)?[^)]*\)/g, "$1").replace(/\r/g, "").trim(); }
+  function linkear(linea) {
+    const out = [], re = /(https?:\/\/[^\s]+|www\.[^\s]+|[\w.+-]+@[\w-]+(?:\.[\w-]+)+)/g;
+    let i = 0, m;
+    while ((m = re.exec(linea))) {
+      if (m.index > i) out.push(linea.slice(i, m.index));
+      const t = m[0], href = t.includes("@") && !/^https?:/.test(t) ? "mailto:" + t : (/^https?:/.test(t) ? t : "https://" + t);
+      out.push(h("a", { href, target: "_blank", rel: "noopener" }, t)); i = m.index + t.length;
+    }
+    if (i < linea.length) out.push(linea.slice(i));
+    return out;
+  }
+  function firmaNodo(t) {
+    const lineas = limpiarFirma(t).split("\n").filter(l => l.trim());
+    if (!lineas.length) return null;
+    return h("div", { class: "firma" }, lineas.map((l, i) => h("div", { class: i === 0 ? "f1" : "" }, linkear(l.trim()))));
+  }
+  function plantillaFirma(yo) {
+    const R = window.SIMI_ROLES.R, rol = (window.__misRoles || [])[0];
+    return [ME.nombre, rol && R[rol] ? R[rol].titulo : (ME.cargo_actual || "Integrante"), "Semillero de Investigación en Medicina Interna (SIMI)",
+      "Facultad de Medicina, Universidad de Antioquia", yo && yo.telefono ? "Tel. " + yo.telefono : null, "grupo.simi@udea.edu.co", "www.simiudea.com"].filter(Boolean).join("\n");
+  }
+  function editorFirma(f0, alGuardar, alCancelar) {
+    f0 = f0 || {};
+    const $m = h("div");
+    const $prev = h("div", { class: "fprev" });
+    const fm = h("form", { class: "card", style: "background:#fbfdfb", onsubmit: async (ev) => {
+        ev.preventDefault(); ev.stopPropagation(); const b = ev.submitter; b.disabled = true;
+        const { data: id, error } = await sb.rpc("guardar_firma", { p_id: f0.id || null, p_nombre: fm.nombre.value, p_texto: limpiarFirma(fm.texto.value), p_predeterminada: fm.pred.checked });
+        b.disabled = false;
+        if (error) return $m.replaceChildren(faltaPanel(error) ? msg("info", "Falta correr en Supabase el archivo «SIMI - firmas.sql».") : msg("err", errText(error)));
+        alGuardar && alGuardar(id);
+      } },
+      h("div", { class: "cols2" },
+        h("div", {}, h("label", {}, "Nombre de la firma (solo para ti)"), h("input", { name: "nombre", type: "text", maxlength: "60", value: f0.nombre || "Firma SIMI", required: true })),
+        h("div", { style: "display:flex;align-items:flex-end" }, h("button", { type: "button", class: "btn sm line", onclick: () => { fm.texto.value = plantillaFirma((DIR_CACHE || []).find(p => p.id === ME.id)); pv(); } }, "Usar plantilla del SIMI"))),
+      h("label", {}, "Texto de la firma (una línea por renglón; la primera sale en negrita)"),
+      h("textarea", { name: "texto", maxlength: "1000", required: true, style: "min-height:150px;font-family:inherit", oninput: () => pv() }, f0.texto || ""),
+      h("label", { class: "chk", style: "margin-top:10px" }, h("input", { type: "checkbox", name: "pred", checked: !!f0.predeterminada }), "Usarla por defecto en mis envíos"),
+      h("div", { class: "ct", style: "margin-top:12px" }, "Vista previa"), $prev, $m,
+      h("div", { class: "row", style: "margin-top:12px" }, h("button", { class: "btn sm nar", type: "submit" }, "Guardar firma"), alCancelar ? h("button", { class: "btn sm line", type: "button", onclick: alCancelar }, "Cancelar") : null));
+    function pv() { $prev.replaceChildren(firmaNodo(fm.texto.value) || h("span", { class: "small muted" }, "Escribe tu firma…")); }
+    pv();
+    return fm;
+  }
+
   async function directorio() { if (DIR_CACHE) return DIR_CACHE; const { data, error } = await sb.rpc("listar_directorio"); if (error) throw error; DIR_CACHE = data || []; return DIR_CACHE; }
 
   // ---------- estadísticas ----------
@@ -922,7 +969,29 @@
       h("div", { class: "card", style: "margin-bottom:14px" }, personaCard(yo || Object.assign({ roles: window.__misRoles || [] }, ME), ME.es_admin ? "Administrador" : null),
         (ME.permisos || []).length && !ME.es_admin ? h("p", { class: "small muted" }, "Permisos: " + ME.permisos.map(p => (PERMISOS.find(x => x[0] === p) || [p, p])[1]).join(" · ")) : null),
       $msg, f,
-      h("p", { class: "small muted" }, "Para cambiar tu nombre o correo, escríbele a la coordinación."));
+      h("p", { class: "small muted" }, "Para cambiar tu nombre o correo, escríbele a la coordinación."),
+      $firmas);
+    pintarFirmas();
+  }
+  const $firmas = h("div");
+  async function pintarFirmas() {
+    const { data, error } = await sb.rpc("mis_firmas");
+    const $nueva = h("div");
+    if (error) return $firmas.replaceChildren(h("div", { class: "group" }, h("h2", {}, "Mis firmas")), msg("info", faltaPanel(error) ? "Falta correr en Supabase el archivo «SIMI - firmas.sql»." : errText(error)));
+    $firmas.replaceChildren(...[
+      h("div", { class: "group" }, h("h2", {}, "Mis firmas para los correos")),
+      h("p", { class: "small muted", style: "margin-top:-4px" }, "Elige una firma al enviar una tarea o comunicado; sale al final del correo y de la tarea."),
+      (data || []).map(fi => {
+        const $ed = h("div");
+        return h("div", { class: "card", style: "margin-bottom:10px" },
+          h("div", { class: "row", style: "justify-content:space-between" }, h("div", {}, h("b", {}, fi.nombre), fi.predeterminada ? h("span", { class: "badge", style: "margin-left:8px" }, "Por defecto") : null),
+            h("div", { class: "row" }, h("button", { class: "btn sm line", onclick: () => $ed.replaceChildren(editorFirma(fi, () => pintarFirmas(), () => $ed.replaceChildren())) }, "Editar"),
+              h("button", { class: "btn sm danger", onclick: async () => { if (!confirm("¿Borrar la firma «" + fi.nombre + "»?")) return; await sb.rpc("borrar_firma", { p_id: fi.id }); pintarFirmas(); } }, "Borrar"))),
+          h("div", { style: "margin-top:10px" }, firmaNodo(fi.texto)), $ed);
+      }),
+      (data || []).length ? null : h("div", { class: "empty", style: "margin-bottom:10px" }, "Aún no tienes firmas."),
+      h("button", { class: "btn nar", onclick: () => $nueva.replaceChildren(editorFirma({ texto: plantillaFirma((DIR_CACHE || []).find(p => p.id === ME.id)), predeterminada: !(data || []).length }, () => pintarFirmas(), () => $nueva.replaceChildren())) }, "+ Agregar firma"),
+      $nueva].flat(Infinity).filter(Boolean));
   }
 
   // ---------- bandeja ----------
@@ -974,15 +1043,42 @@
       h("optgroup", { label: "Persona específica" }, dir.filter(p => p.activado).map(p => h("option", { value: "miembro:" + p.id }, p.nombre + ((p.roles || []).length ? " — " + p.roles.map(rolTitulo).join(", ") : "")))));
     const selTipo = h("select", { name: "tipo", onchange: () => { if (selTipo.value === "consejo") selDestino.value = "rol:consejo"; } },
       [["tarea", "Tarea (alguien debe hacer algo)"], ["comunicado", "Comunicado (informativo)"], ["consejo", "Punto para el Consejo (para su próxima sesión)"]].map(([v, l]) => h("option", { value: v }, l)));
+    // firma
+    let FIRMAS = [];
+    const $firmaBox = h("div"), $firmaPrev = h("div"), $firmaEd = h("div");
+    const selFirma = h("select", { name: "firma", onchange: () => {
+      if (selFirma.value === "__nueva") {
+        $firmaEd.replaceChildren(editorFirma({ texto: plantillaFirma((DIR_CACHE || []).find(p => p.id === ME.id)), predeterminada: !FIRMAS.length },
+          async (id) => { $firmaEd.replaceChildren(); await cargarFirmas(id); }, () => { $firmaEd.replaceChildren(); selFirma.value = ""; prevFirma(); }));
+      } else { $firmaEd.replaceChildren(); }
+      prevFirma();
+    } });
+    function prevFirma() { const fi = FIRMAS.find(x => x.id === selFirma.value); $firmaPrev.replaceChildren(...(fi ? [firmaNodo(fi.texto)] : [])); }
+    async function cargarFirmas(sel) {
+      const { data, error } = await sb.rpc("mis_firmas");
+      FIRMAS = error ? [] : (data || []);
+      selFirma.replaceChildren(h("option", { value: "" }, "Sin firma"), ...FIRMAS.map(fi => h("option", { value: fi.id }, fi.nombre + (fi.predeterminada ? " (por defecto)" : ""))),
+        ...(error ? [] : [h("option", { value: "__nueva" }, "+ Agregar nueva firma…")]));
+      const def = sel || (FIRMAS.find(x => x.predeterminada) || {}).id || "";
+      selFirma.value = def; prevFirma();
+    }
+    $firmaBox.append(h("div", { class: "cols2" }, h("div", {}, h("label", {}, "Firma"), selFirma),
+      h("div", { style: "display:flex;align-items:flex-end" }, h("a", { href: "#/perfil", class: "small" }, "Administrar mis firmas"))), $firmaEd, h("div", { style: "margin-top:8px" }, $firmaPrev));
+    cargarFirmas();
     const f = h("form", { class: "card", onsubmit: async (ev) => {
-        ev.preventDefault(); const b = ev.submitter; b.disabled = true;
-        const { data: id, error } = await sb.rpc("crear_tarea", { p_tipo: f.tipo.value, p_titulo: f.titulo.value, p_descripcion: f.desc.value, p_destino: f.destino.value, p_prioridad: f.prioridad.value, p_fecha: f.fecha.value || null });
+        ev.preventDefault(); if (ev.target !== f) return;
+        const b = ev.submitter; b.disabled = true;
+        const fi = FIRMAS.find(x => x.id === f.firma.value);
+        const args = { p_tipo: f.tipo.value, p_titulo: f.titulo.value, p_descripcion: f.desc.value, p_destino: f.destino.value, p_prioridad: f.prioridad.value, p_fecha: f.fecha.value || null };
+        let { data: id, error } = await sb.rpc("crear_tarea", fi ? Object.assign({ p_firma: limpiarFirma(fi.texto) }, args) : args);
+        if (error && fi && /function|schema cache/i.test(error.message)) ({ data: id, error } = await sb.rpc("crear_tarea", args));
         if (error) { b.disabled = false; return $msg.replaceChildren(faltaPanel(error) ? msg("info", FALTA_PANEL) : msg("err", errText(error))); }
         location.hash = "#/tarea/" + id;
       } },
       h("div", { class: "cols2" }, h("div", {}, h("label", {}, "Tipo"), selTipo), h("div", {}, h("label", {}, "Para"), selDestino)),
       h("label", {}, "Asunto"), h("input", { name: "titulo", type: "text", maxlength: "200", required: true }),
       h("label", {}, "Detalle"), h("textarea", { name: "desc", maxlength: "5000", style: "min-height:140px" }),
+      $firmaBox,
       h("div", { class: "cols2" },
         h("div", {}, h("label", {}, "Prioridad"), h("select", { name: "prioridad" }, [["normal", "Normal"], ["alta", "Alta"], ["baja", "Baja"]].map(([v, l]) => h("option", { value: v }, l)))),
         h("div", {}, h("label", {}, "Fecha límite (opcional)"), h("input", { name: "fecha", type: "date" }))),
@@ -1036,6 +1132,7 @@
               : h("p", { class: "small muted" }, "Nadie tiene este cargo asignado todavía en el directorio, así que no le llega a nadie.")));
       })(),
       h("div", { class: "card" }, t.descripcion ? h("p", { style: "white-space:pre-wrap;margin:0" }, t.descripcion) : h("p", { class: "muted", style: "margin:0" }, "Sin detalle."),
+        t.firma ? h("div", { style: "margin-top:16px" }, firmaNodo(t.firma)) : null,
         t.resolucion ? h("div", { class: "campo" }, h("div", { class: "ct" }, "Respuesta / resolución"), h("p", { style: "white-space:pre-wrap;margin:0" }, t.resolucion)) : null),
       botones.length ? h("div", { class: "card", style: "margin-top:14px" }, f) : null,
       h("div", { class: "group" }, h("h2", {}, "Comentarios (" + (coms || []).length + ")")),
