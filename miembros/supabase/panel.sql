@@ -149,7 +149,7 @@ begin
 end $$;
 
 -- ---------------------------------------------------------------------
--- 4. Bandeja: tareas, comunicados y puntos para el Consejo
+-- 4. Bandeja: tareas, comunicados y puntos para el Consejo Superior
 --    destino: 'todos' | 'rol:<rol>' | 'grupo:oficinas' | 'grupo:comites'
 --             | 'grupo:dep-transparencia' | 'grupo:dep-crecimiento'
 --             | 'comite:academico|investigacion|redes' | 'miembro:<uuid>'
@@ -240,7 +240,7 @@ begin
   end if;
   if t.tipo = 'consejo' and p_estado in ('aprobado', 'rechazado', 'aplazado')
      and not (public.es_admin() or exists (select 1 from public.asignaciones where miembro_id = public.mi_miembro_id() and rol = 'consejo')) then
-    raise exception 'Solo el Consejo decide sobre este punto.';
+    raise exception 'Solo el Consejo Superior decide sobre este punto.';
   end if;
   update public.tareas
      set estado = coalesce(p_estado, estado), resolucion = coalesce(nullif(trim(p_resolucion), ''), resolucion), actualizado_en = now()
