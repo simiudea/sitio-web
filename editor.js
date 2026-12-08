@@ -223,7 +223,7 @@
       if (borrar.length) tareas.push(sb.from("textos").delete().eq("pagina", PAGE).in("clave", borrar));
       Promise.all(tareas).then(function (rs) {
         var err = rs.filter(function (x) { return x && x.error; })[0];
-        if (err) return dibujar("No se pudo guardar: " + err.error.message);
+        if (err) return dibujar(/schema cache|textos/i.test(err.error.message) ? "No se pudo guardar: falta activar la edición en Supabase (correr el archivo «SIMI - activar edicion de textos.sql»)." : "No se pudo guardar: " + err.error.message);
         Object.keys(cambios).forEach(function (r) { cambios[r].innerHTML = limpiar(cambios[r].innerHTML); cambios[r].classList.remove("simi-cambio"); });
         cambios = {}; previo = {};
         dibujar("Guardado. Ya lo ven todos los visitantes.");
