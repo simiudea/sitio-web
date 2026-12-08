@@ -13,7 +13,6 @@
     "informes-2026-2": { titulo: "Informes de gestión 2026-2", desc: "El informe de gestión del semestre de cada coordinación." },
     "propuestas-2027-1": { titulo: "Propuestas 2027-1", desc: "Las propuestas de cada coordinación para el próximo semestre." }
   };
-  const GRUPOS = ["Dirección", "Oficinas", "Comité Académico", "Comité de Investigación", "Comité de Redes"];
 
   // ---------- utilidades de interfaz ----------
   function h(tag, attrs, ...kids) {
@@ -189,6 +188,7 @@
     const [, a, b] = (location.hash || "#/").split("/");
     if (a && SECCIONES[a]) return b ? viewCarpeta(a, decodeURIComponent(b)) : viewSeccion(a);
     if (a === "postulaciones") return viewPostulaciones();
+    if (a === "rol" && b) return viewRol(decodeURIComponent(b));
     if (a === "elecciones") return viewElecciones();
     if (a === "admin" && ME.es_admin) return viewAdmin();
     viewInicio();
@@ -300,55 +300,181 @@
     return { cargos: cg.data, posts: ps.data || [] };
   }
 
+  // Agrupa los cargos de la base según la estructura (roles.js) y les pone su nombre corto
+  function agrupar(cargos) {
+    const RL = window.SIMI_ROLES;
+    const byId = Object.fromEntries(cargos.map(c => [c.id, c]));
+    return RL.GRUPOS.map(([g, ids]) => [g, ids.filter(id => byId[id]).map(id => Object.assign({}, byId[id], { grupo: g, nombre: RL.CORTO[id] || byId[id].nombre }))])
+      .filter(([, l]) => l.length);
+  }
+
+  // Tarjeta de postulación de un cargo (lista de postulados + postularse / retirarse)
+  function bloquePostulacion(c, posts, abiertas, recargar, $msg) {
+    const lista = posts.filter(p => p.cargo_id === c.id);
+    const mia = lista.find(p => p.es_mia);
+    const $form = h("div");
+    const acciones = !abiertas || !ME.puede_postularse ? null
+      : mia ? h("button", { class: "btn sm danger", onclick: async (ev) => {
+          if (!confirm("¿Retirar tu postulación a " + c.titulo + "?")) return;
+          ev.target.disabled = true;
+          const { error } = await sb.rpc("retirar_postulacion", { p_cargo: c.id });
+          if (error) { ev.target.disabled = false; return $msg.replaceChildren(msg("err", errText(error))); }
+          recargar();
+        } }, "Retirar mi postulación")
+      : h("button", { class: "btn nar", onclick: () => {
+          const f = h("form", { onsubmit: async (ev) => {
+              ev.preventDefault(); const b = ev.submitter; b.disabled = true;
+              const { error } = await sb.rpc("postularme", { p_cargo: c.id, p_motivacion: f.mot.value });
+              if (error) { b.disabled = false; return $msg.replaceChildren(msg("err", errText(error))); }
+              recargar();
+            } },
+            h("label", {}, "¿Por qué te postulas? (opcional, máximo 1500 caracteres)"),
+            h("textarea", { name: "mot", maxlength: "1500" }),
+            h("div", { class: "row", style: "margin-top:10px" }, h("button", { class: "btn sm nar", type: "submit" }, "Confirmar postulación"),
+              h("button", { class: "btn sm line", type: "button", onclick: () => $form.replaceChildren() }, "Cancelar")));
+          $form.replaceChildren(f); f.mot.focus();
+        } }, "Postularme a este cargo");
+    return h("div", { class: "card cargo", id: "postulacion" },
+      h("div", { class: "row", style: "justify-content:space-between" },
+        h("div", {}, h("h2", {}, "Postulaciones"), h("div", { class: "small muted" }, (c.cupos > 1 ? c.cupos + " cupos" : "1 cupo") + " · " + (abiertas ? "postulaciones abiertas" : "postulaciones cerradas"))),
+        mia ? h("span", { class: "badge nar" }, "Te postulaste") : null),
+      h("div", { style: "margin-top:12px" }, lista.length ? lista.map(p => h("div", { class: "cand" }, h("b", {}, p.nombre), p.motivacion ? h("p", {}, p.motivacion) : null))
+        : h("p", { class: "small muted", style: "margin:0" }, "Nadie se ha postulado todavía.")),
+      !ME.puede_postularse ? h("p", { class: "small muted" }, "Tu perfil es de invitado: puedes consultar, pero no postularte.") : null,
+      h("div", { style: "margin-top:14px" }, acciones), $form);
+  }
+
+  // Organigrama interactivo (SVG; cada caja es un enlace a la página del rol)
+  function orgSVG(cnt) {
+    const RL = window.SIMI_ROLES.R;
+    const G = "#066533", L = "#E8F1EB", O = "#F2C94C", I = "#1d241f", Y = "#5a625c", N = "#1F2A44", NAR = "#D9661A";
+    const esc = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;");
+    const txt = (cx, cy, lines, size, color, weight) => {
+      const lh = size * 1.22, y0 = cy - (lines.length - 1) * lh / 2;
+      return `<text x="${cx}" y="${y0}" text-anchor="middle" dominant-baseline="middle" font-size="${size}" font-weight="${weight || 800}" fill="${color}">` +
+        lines.map((l, i) => `<tspan x="${cx}" dy="${i ? lh : 0}">${esc(l)}</tspan>`).join("") + `</text>`;
+    };
+    const cuenta = (key, cx, y) => {
+      const c = RL[key] && RL[key].cargo; if (!c) return "";
+      const n = cnt[c] || 0;
+      const t = n ? n + (n > 1 ? " postulados" : " postulado") : "Sin postulados", w = t.length * 0.052 + 0.08;
+      return `<rect x="${cx - w / 2}" y="${y - 0.085}" width="${w}" height="0.12" fill="#fff"/><text x="${cx}" y="${y}" text-anchor="middle" font-size="0.085" font-weight="700" fill="${n ? NAR : Y}">${t}</text>`;
+    };
+    const box = (key, x, y, w, hh, lines, o) => {
+      o = o || {};
+      return `<a href="#/rol/${key}" class="ol"><title>${esc(RL[key].titulo)}</title>` +
+        `<rect class="b" x="${x}" y="${y}" width="${w}" height="${hh}" rx="${o.rx == null ? 0.08 : o.rx}" fill="${o.fill || "#fff"}" stroke="${o.stroke || G}" stroke-width="${o.sw || 0.02}" ${o.dash ? 'stroke-dasharray="0.06 0.05"' : ""}/>` +
+        txt(x + w / 2, y + hh / 2, lines, o.size || 0.12, o.color || I, o.weight) + `</a>`;
+    };
+    const ln = (x1, y1, x2, y2, c, w, dash) => `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${c || I}" stroke-width="${w || 0.018}" ${dash ? 'stroke-dasharray="0.06 0.05"' : ""}/>`;
+    const AY = 3.875, xs = [5.5, 6.35, 7.2], cys = [1.25, 3.17, 5.09];
+    let s = "";
+    // departamentos
+    s += `<a href="#/rol/dep-transparencia" class="ol"><title>${esc(RL["dep-transparencia"].titulo)}</title><ellipse class="b e" cx="6.35" cy="2.3" rx="1.63" ry="1.12" fill="#fff" stroke="${N}" stroke-width="0.016"/>` + txt(6.35, 1.56, ["DEPARTAMENTO DE", "TRANSPARENCIA Y TRAZABILIDAD"], 0.088, N) + `</a>`;
+    s += `<a href="#/rol/dep-crecimiento" class="ol"><title>${esc(RL["dep-crecimiento"].titulo)}</title><ellipse class="b e" cx="6.35" cy="5.45" rx="1.63" ry="1.12" fill="#fff" stroke="${N}" stroke-width="0.016"/>` + txt(6.35, 6.2, ["DEPARTAMENTO DE", "CRECIMIENTO SEMILLERISTA"], 0.088, N) + `</a>`;
+    // líneas
+    s += ln(1.5, 1.82, 1.5, 3.5) + ln(1.5, 4.25, 1.5, 5.62) + ln(2.4, AY, 2.95, AY) + ln(2.675, AY, 2.675, 4.62);
+    s += ln(2.55, 1.45, 2.95, 1.45, Y, 0.015, 1) + ln(2.55, 1.45, 2.55, 3.5, Y, 0.015, 1) + ln(2.4, 3.5, 2.55, 3.5, Y, 0.015, 1);
+    s += ln(4.65, AY, 8.05, AY, G, 0.035);
+    xs.forEach(x => { s += ln(x, 2.64, x, AY) + ln(x, AY, x, 5.04); });
+    s += ln(8.05, cys[0] + 0.62, 8.05, cys[2] + 0.62, G, 0.026);
+    cys.forEach(t => { s += ln(8.05, t + 0.62, 8.3, t + 0.62, G, 0.026); });
+    // dirección
+    s += box("asamblea", 0.6, 1.25, 1.8, 0.57, ["ASAMBLEA GENERAL", "DE INTEGRANTES"], { color: G, size: 0.115 });
+    s += box("docente-tutor", 2.95, 1.2, 1.7, 0.5, ["Docente tutor", "(asesoría)"], { stroke: Y, dash: 1, color: Y, weight: 600, size: 0.11 });
+    s += box("coord-general", 0.6, 3.5, 1.8, 0.75, ["COORDINACIÓN", "GENERAL"], { fill: G, color: "#fff", size: 0.14 }) + cuenta("coord-general", 1.5, 4.42);
+    s += box("vice-general", 2.95, 3.5, 1.7, 0.75, ["VICECOORDINACIÓN", "GENERAL"], { fill: G, color: "#fff", size: 0.125 }) + cuenta("vice-general", 3.8, 4.42);
+    s += box("consejo", 2.05, 4.62, 1.25, 0.48, ["CONSEJO"], { stroke: N, rx: 0.02, color: N, size: 0.115 });
+    s += `<text x="2.675" y="5.25" text-anchor="middle" font-size="0.075" font-style="italic" fill="${Y}">Al menos dos personas vinculadas, por sorteo</text>`;
+    s += box("of-asuntos-generales", 0.6, 5.62, 1.8, 0.55, ["Oficina de", "Asuntos Generales"], { fill: L, size: 0.115 }) + cuenta("of-asuntos-generales", 1.5, 6.33);
+    // oficinas
+    const top = [["of-informes", ["Oficina de", "Informes a la", "Vicecoordinación"]], ["of-tesoreria", ["Oficina de", "Tesorería"]], ["of-relaciones-externas", ["Oficina de", "Relaciones", "Externas"]]];
+    const bot = [["of-permanencia", ["Oficina de", "Permanencia"]], ["of-gestion-documental", ["Oficina de", "Gestión", "Documental"]], ["of-asuntos-comites", ["Oficina de", "Asuntos de", "Comités"]]];
+    top.forEach(([k, l], i) => { s += box(k, xs[i] - 0.4, 1.98, 0.8, 0.66, l, { fill: L, size: l[2] && l[2].length > 12 ? 0.078 : 0.092 }) + cuenta(k, xs[i], 2.8); });
+    bot.forEach(([k, l], i) => { s += cuenta(k, xs[i], 4.96) + box(k, xs[i] - 0.4, 5.04, 0.8, 0.66, l, { fill: L, size: 0.092 }); });
+    // comités
+    [["comite-academico", "academico", "COMITÉ ACADÉMICO"], ["comite-investigacion", "investigacion", "COMITÉ DE INVESTIGACIÓN"], ["comite-comunicaciones", "redes", "COMITÉ DE COMUNICACIONES"]].forEach(([k, p, t], i) => {
+      const y = cys[i];
+      s += `<rect x="8.3" y="${y}" width="2.1" height="1.72" rx="0.1" fill="#fff" stroke="${G}" stroke-width="0.02"/>`;
+      s += box(k, 8.3, y, 2.1, 0.34, [t], { fill: O, rx: 0.1, size: 0.1 });
+      [["-coord", "Coordinador(a)"], ["-vice", "Vicecoordinador(a)"], ["-delegados", "Delegados (×3)"]].forEach(([suf, lab], j) => {
+        const yy = y + 0.46 + j * 0.4, key = p + suf, n = cnt[key] || 0;
+        s += `<a href="#/rol/${key}" class="ol"><title>${esc(RL[key].titulo)}</title><rect class="b" x="8.42" y="${yy}" width="1.86" height="0.32" rx="0.16" fill="${L}" stroke="${G}" stroke-width="0.012"/>` +
+          `<text x="8.56" y="${yy + 0.165}" dominant-baseline="middle" font-size="0.1" font-weight="700" fill="${I}">${lab}</text>` +
+          `<text x="10.16" y="${yy + 0.165}" text-anchor="end" dominant-baseline="middle" font-size="0.082" font-weight="700" fill="${n ? NAR : Y}">${n ? n + " ✓" : "—"}</text></a>`;
+      });
+    });
+    // leyenda
+    s += ln(0.65, 6.82, 1.05, 6.82) + `<text x="1.12" y="6.84" font-size="0.085" fill="${Y}" dominant-baseline="middle">Autoridad y reporte</text>`;
+    s += ln(2.75, 6.82, 3.15, 6.82, Y, 0.015, 1) + `<text x="3.22" y="6.84" font-size="0.085" fill="${Y}" dominant-baseline="middle">Asesoría (sin línea de mando)</text>`;
+    s += ln(5.55, 6.82, 5.95, 6.82, G, 0.035) + `<text x="6.02" y="6.84" font-size="0.085" fill="${Y}" dominant-baseline="middle">Eje operativo de la Vicecoordinación</text>`;
+    return `<svg viewBox="0.5 1.1 10.0 5.95" role="img" aria-label="Organigrama del SIMI" font-family="Montserrat, Arial, sans-serif" xmlns="http://www.w3.org/2000/svg">${s}</svg>`;
+  }
+
+  // Lista del organigrama para pantallas pequeñas
+  function orgLista(cnt) {
+    const RL = window.SIMI_ROLES.R;
+    const item = (k, sub) => {
+      const c = RL[k].cargo, n = c ? (cnt[c] || 0) : null;
+      return h("a", { class: "orow" + (sub ? " sub" : ""), href: "#/rol/" + k }, h("span", {}, RL[k].titulo.replace(/ del Comité.*$/, "")),
+        n == null ? h("span", { class: "muted small" }, "›") : h("span", { class: "small", style: "color:" + (n ? "var(--nar)" : "var(--gris)") + ";font-weight:700" }, n ? n + " postulado" + (n > 1 ? "s" : "") : "Sin postulados"));
+    };
+    const grupo = (t, nodos) => h("div", { class: "card", style: "padding:8px 14px;margin-bottom:12px" }, h("div", { class: "k small muted", style: "font-weight:800;letter-spacing:.1em;text-transform:uppercase;margin:6px 0" }, t), nodos);
+    return h("div", { class: "org-list" },
+      grupo("Dirección", ["asamblea", "coord-general", "vice-general", "consejo", "docente-tutor", "of-asuntos-generales"].map(k => item(k))),
+      ["dep-transparencia", "dep-crecimiento"].map(d => grupo("Departamento", [item(d), RL[d].hijos.map(k => item(k, true))])),
+      ["comite-academico", "comite-investigacion", "comite-comunicaciones"].map(c => grupo("Comité", [item(c), RL[c].hijos.map(k => item(k, true))])));
+  }
+
   async function viewPostulaciones() {
     render(crumbs({ t: "Inicio", href: "#/" }, { t: "Postulaciones" }), h("h1", {}, "Postulaciones"), loading());
     let d; try { d = await datosCargos(); } catch (e) { return render(msg("err", errText(e))); }
     const { data: cf } = await sb.from("config").select("*").maybeSingle(); if (cf) CONF = cf;
     const abiertas = !!CONF.postulaciones_abiertas;
-    const $msg = h("div");
-    const porGrupo = GRUPOS.map(g => [g, d.cargos.filter(c => c.grupo === g)]).filter(([, l]) => l.length);
-
-    function tarjeta(c) {
-      const lista = d.posts.filter(p => p.cargo_id === c.id);
-      const mia = lista.find(p => p.es_mia);
-      const $form = h("div");
-      const acciones = !abiertas || !ME.puede_postularse ? null
-        : mia ? h("button", { class: "btn sm danger", onclick: async (ev) => {
-            if (!confirm("¿Retirar tu postulación a " + c.nombre + "?")) return;
-            ev.target.disabled = true;
-            const { error } = await sb.rpc("retirar_postulacion", { p_cargo: c.id });
-            if (error) { ev.target.disabled = false; return $msg.replaceChildren(msg("err", errText(error))); }
-            viewPostulaciones();
-          } }, "Retirar mi postulación")
-        : h("button", { class: "btn sm nar", onclick: () => {
-            const f = h("form", { onsubmit: async (ev) => {
-                ev.preventDefault(); const b = ev.submitter; b.disabled = true;
-                const { error } = await sb.rpc("postularme", { p_cargo: c.id, p_motivacion: f.mot.value });
-                if (error) { b.disabled = false; return $msg.replaceChildren(msg("err", errText(error))); }
-                viewPostulaciones();
-              } },
-              h("label", {}, "¿Por qué te postulas? (opcional, máximo 1500 caracteres)"),
-              h("textarea", { name: "mot", maxlength: "1500" }),
-              h("div", { class: "row", style: "margin-top:10px" }, h("button", { class: "btn sm nar", type: "submit" }, "Confirmar postulación"),
-                h("button", { class: "btn sm line", type: "button", onclick: () => $form.replaceChildren() }, "Cancelar")));
-            $form.replaceChildren(f); f.mot.focus();
-          } }, "Postularme");
-      return h("div", { class: "card cargo" },
-        h("div", { class: "row", style: "justify-content:space-between" },
-          h("div", {}, h("h3", {}, c.nombre), h("div", { class: "small muted" }, c.cupos > 1 ? c.cupos + " cupos" : "1 cupo")),
-          mia ? h("span", { class: "badge nar" }, "Te postulaste") : null),
-        h("div", { style: "margin-top:10px" }, lista.length ? lista.map(p => h("div", { class: "cand" }, h("b", {}, p.nombre), p.motivacion ? h("p", {}, p.motivacion) : null))
-          : h("p", { class: "small muted", style: "margin:0" }, "Nadie se ha postulado todavía.")),
-        h("div", { style: "margin-top:12px" }, acciones), $form);
-    }
-
+    const cnt = {}; d.posts.forEach(p => { cnt[p.cargo_id] = (cnt[p.cargo_id] || 0) + 1; });
+    const mias = d.posts.filter(p => p.es_mia).map(p => window.SIMI_ROLES.R[p.cargo_id]).filter(Boolean);
     render(crumbs({ t: "Inicio", href: "#/" }, { t: "Postulaciones" }),
       h("div", { class: "head" }, h("div", {}, h("h1", {}, "Postulaciones"),
-        h("p", { class: "muted", style: "margin:6px 0 0;max-width:720px" }, "Cargos de la propuesta de estructura organizacional del SIMI. Puedes postularte a uno o varios cargos y retirarte mientras las postulaciones estén abiertas.")),
+        h("p", { class: "muted", style: "margin:6px 0 0;max-width:760px" }, "Esta es la estructura organizacional propuesta para el SIMI. Toca cualquier caja para ver qué hace ese rol y, si es un cargo, postularte.")),
         h("span", { class: "badge " + (abiertas ? "" : "gris") }, abiertas ? "Postulaciones abiertas" : "Postulaciones cerradas")),
-      !ME.puede_postularse ? msg("info", "Tu perfil es de invitado: puedes consultar las postulaciones, pero no postularte.") : null,
+      mias.length ? msg("ok", "Te postulaste a: " + mias.map(r => r.titulo).join(" · ")) : null,
+      h("div", { class: "card org-wrap", html: orgSVG(cnt) }),
+      orgLista(cnt));
+  }
+
+  async function viewRol(key) {
+    const RL = window.SIMI_ROLES.R;
+    const r = RL[key];
+    if (!r) { location.hash = "#/postulaciones"; return; }
+    render(loading());
+    let d = { cargos: [], posts: [] };
+    if (r.cargo) { try { d = await datosCargos(); } catch (e) { return render(msg("err", errText(e))); } }
+    const { data: cf } = await sb.from("config").select("*").maybeSingle(); if (cf) CONF = cf;
+    const $msg = h("div");
+    const tramo = [{ t: "Inicio", href: "#/" }, { t: "Postulaciones", href: "#/postulaciones" }];
+    if (r.padre) tramo.push({ t: RL[r.padre].titulo, href: "#/rol/" + r.padre });
+    tramo.push({ t: r.titulo });
+    const campo = (t, v) => v ? h("div", { class: "campo" }, h("div", { class: "ct" }, t), h("div", {}, v)) : null;
+    const cargo = r.cargo ? d.cargos.find(c => c.id === r.cargo) : null;
+    render(crumbs(...tramo),
+      h("div", { class: "head" }, h("div", {},
+        h("div", { class: "k small muted", style: "font-weight:800;letter-spacing:.14em;text-transform:uppercase" }, r.nivel),
+        h("h1", { style: "margin-top:6px" }, r.titulo)),
+        r.cargo ? h("a", { class: "btn nar", href: "#postulacion", onclick: (ev) => { ev.preventDefault(); const el = document.getElementById("postulacion"); if (el) el.scrollIntoView({ behavior: "smooth" }); } }, "Ver postulaciones") : null),
+      h("div", { class: "rolgrid" },
+        h("div", { class: "card" },
+          h("p", { style: "margin:0 0 4px;font-size:17px;font-weight:600" }, r.proposito),
+          campo("Depende de", r.depende), campo("Composición y periodo", r.composicion),
+          r.funciones ? h("div", { class: "campo" }, h("div", { class: "ct" }, "Funciones"), h("ul", { class: "fun" }, r.funciones.map(f => h("li", {}, f)))) : null,
+          campo("Entregables", r.entregables),
+          r.lineas && r.lineas.length ? campo("Líneas de trabajo", r.lineas.join(" · ")) : null,
+          r.lineasTxt ? campo("Líneas de trabajo del comité", r.lineasTxt) : null,
+          campo("Trabaja con", r.trabaja), campo("Requisitos", r.requisitos), campo("Cómo se asigna", r.asignacion)),
+        r.hijos ? h("div", {}, h("div", { class: "group", style: "margin-top:0" }, h("h2", {}, r.nivel === "Comité" ? "Cargos del comité" : "Oficinas del departamento")),
+          h("div", { class: "grid" }, r.hijos.map(k => h("a", { class: "tile oro", href: "#/rol/" + k }, h("div", { class: "k" }, RL[k].nivel), h("h2", { style: "font-size:17px" }, RL[k].titulo.replace(/ del Comité.*$/, "")), h("p", {}, RL[k].proposito))))) : null),
       $msg,
-      porGrupo.map(([g, l]) => [h("div", { class: "group" }, h("h2", {}, g)), h("div", { class: "grid" }, l.map(tarjeta))]));
+      cargo ? bloquePostulacion(Object.assign({}, cargo, { titulo: r.titulo }), d.posts, !!CONF.postulaciones_abiertas, () => viewRol(key), $msg) : null,
+      h("p", { style: "margin-top:22px" }, h("a", { class: "btn line sm", href: r.padre ? "#/rol/" + r.padre : "#/postulaciones" }, "← Volver")));
   }
 
   // ---------- elecciones ----------
@@ -358,9 +484,9 @@
     let d; try { d = await datosCargos(); } catch (e) { return render(msg("err", errText(e))); }
     const estado = CONF.eleccion_estado;
     const head = h("div", { class: "head" }, h("div", {}, h("h1", {}, "Elecciones"),
-      h("p", { class: "muted", style: "margin:6px 0 0;max-width:720px" }, "El voto es secreto: el sistema registra que votaste, pero no guarda por quién. Un voto por cargo; en los cargos de delegados puedes elegir hasta 3 personas.")),
+      h("p", { class: "muted", style: "margin:6px 0 0;max-width:720px" }, "El voto es secreto: el sistema registra que votaste, pero no guarda por quién. Un voto por cargo; en los cargos de delegados puedes elegir hasta 3 personas. Toca el nombre de un cargo para ver qué hace.")),
       h("span", { class: "badge " + (estado === "abierta" ? "nar" : "gris") }, estado === "abierta" ? "Votación abierta" : estado === "cerrada" ? "Votación cerrada" : "Aún no abre"));
-    const porGrupo = GRUPOS.map(g => [g, d.cargos.filter(c => c.grupo === g)]).filter(([, l]) => l.length);
+    const porGrupo = agrupar(d.cargos);
 
     if (estado === "preparacion") {
       return render(crumbs({ t: "Inicio", href: "#/" }, { t: "Elecciones" }), head,
@@ -411,7 +537,7 @@
           : h("p", { class: "small muted" }, "No hubo postulados para este cargo."),
         h("label", { class: "opt" }, h("input", { type: multi ? "checkbox" : "radio", name: "op", value: "blanco" }), h("span", {}, "Voto en blanco")),
         h("div", { style: "margin-top:12px" }, h("button", { class: "btn sm nar", type: "submit" }, "Votar")));
-      return h("div", { class: "card cargo" }, h("h3", {}, c.nombre), h("div", { class: "small muted" }, multi ? "Elige hasta " + c.cupos : "Elige una opción"), f, pie);
+      return h("div", { class: "card cargo" }, h("h3", {}, h("a", { href: "#/rol/" + c.id, style: "color:inherit" }, c.nombre)), h("div", { class: "small muted" }, multi ? "Elige hasta " + c.cupos : "Elige una opción"), f, pie);
     }
     render(crumbs({ t: "Inicio", href: "#/" }, { t: "Elecciones" }), head,
       !ME.puede_votar ? msg("info", "Tu perfil es de invitado: puedes ver la votación, pero no votar.") : null,
