@@ -17,7 +17,7 @@
 
 var SUPABASE_URL = 'https://rxtptnjesbvxnqnulgqo.supabase.co';
 var PORTAL = 'https://simiudea.com/miembros/';
-var REMITENTE = 'UDEA: SEMILLERO DE INVESTIGACIÓN EN MEDICINA INTERNA';
+var REMITENTE = 'SEMILLERO DE INVESTIGACIÓN EN MEDICINA INTERNA - UNIVERSIDAD DE ANTIOQUIA';
 var ZONA = 'America/Bogota';
 
 var DESTINOS = {
