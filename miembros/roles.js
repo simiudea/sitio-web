@@ -20,6 +20,13 @@
       ],
       asignacion: "No es un cargo: la conforman todos los integrantes activos."
     },
+    "rep-asamblea": {
+      titulo: "Representante estudiantil ante la Asamblea", nivel: "Dirección",
+      proposito: "Llevar la voz de los integrantes generales ante la Asamblea y la dirección del semillero.",
+      composicion: "Una persona.",
+      funciones: ["Recoger las inquietudes y propuestas de los integrantes generales.", "Presentarlas ante la Asamblea y la dirección.", "Convocar reuniones con los integrantes cuando haga falta."],
+      asignacion: "Cargo del directorio interno."
+    },
     "coord-general": {
       titulo: "Coordinación General", nivel: "Dirección", cargo: "coord-general",
       depende: "Asamblea General",
