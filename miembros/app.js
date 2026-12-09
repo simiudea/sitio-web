@@ -197,6 +197,7 @@
     if (a === "panel" && can("estadisticas")) return b === "cuentas" ? viewPanelCuentas() : b === "certificados" ? viewPanelCertificados() : viewPanel();
     if (a === "miembros" && can("miembros")) return viewMiembros();
     if (a === "directorio") return viewDirectorio();
+    if (a === "buzones" && ME.es_admin) return viewBuzones();
     if (a === "perfil") return viewPerfil();
     if (a === "bandeja") return b === "nueva" ? viewNuevaTarea() : viewBandeja(b);
     if (a === "tarea" && b) return viewTarea(decodeURIComponent(b));
@@ -863,6 +864,104 @@
         h("tbody", {}, lista.slice().sort((a, b) => (a.activado - b.activado) || a.nombre.localeCompare(b.nombre)).map(fila)))));
   }
 
+  // ---------- buzones @simiudea.com por dependencia (solo Coordinación) ----------
+  const EST_ACC = { por_invitar: ["Falta enviar invitación de Gmail", "nar"], invitado: ["Invitación enviada", "gris"], activo: ["Con acceso", ""] };
+  async function viewBuzones() {
+    render(loading());
+    const [{ data, error }, dir] = await Promise.all([sb.rpc("admin_buzones"), directorio().catch(() => [])]);
+    if (error) return render(crumbs({ t: "Inicio", href: "#/" }, { t: "Buzones" }), h("h1", {}, "Buzones de las dependencias"),
+      msg("info", faltaPanel(error) ? "Falta correr en Supabase el archivo «SIMI - buzones.sql»." : errText(error)));
+    const lista = data || [];
+    const $msg = h("div");
+    const tarjeta = b => {
+      const $ed = h("div"), $acc = h("div");
+      const sugeridos = dir.filter(p => (p.roles || []).some(r => (b.roles || []).includes(r)));
+      const otros = dir.filter(p => !sugeridos.includes(p));
+      const darAcceso = () => {
+        const sel = h("select", {}, h("option", { value: "" }, "Elige a la persona…"),
+          sugeridos.length ? h("optgroup", { label: "Encargados de " + b.dependencia }, sugeridos.map(p => h("option", { value: p.id }, p.nombre))) : null,
+          h("optgroup", { label: "Otros miembros" }, otros.map(p => h("option", { value: p.id }, p.nombre))));
+        const gm = h("input", { type: "email", placeholder: "Gmail con el que abrirá el buzón" });
+        sel.onchange = () => { const p = dir.find(x => x.id === sel.value); if (p && /@gmail\.com$/i.test(p.correo || "") && !gm.value) gm.value = p.correo; };
+        const $m = h("div");
+        $acc.replaceChildren(h("div", { class: "card", style: "margin-top:10px;background:#fafafa" },
+          h("label", { style: "margin-top:0" }, "Persona"), sel,
+          h("label", {}, "Gmail de la persona"), gm,
+          h("p", { class: "small muted", style: "margin:6px 0 0" }, "Debe ser una cuenta de Gmail. Le llega un comunicado a su bandeja con las instrucciones."),
+          $m,
+          h("div", { class: "row", style: "margin-top:10px" },
+            h("button", { class: "btn nar sm", onclick: async (ev) => {
+              if (!sel.value) return $m.replaceChildren(msg("err", "Elige a la persona."));
+              ev.target.disabled = true;
+              const { error } = await sb.rpc("admin_buzon_dar_acceso", { p_clave: b.clave, p_miembro: sel.value, p_correo_gmail: gm.value });
+              ev.target.disabled = false;
+              if (error) return $m.replaceChildren(msg("err", errText(error)));
+              viewBuzones();
+            } }, "Dar acceso y avisar"),
+            h("button", { class: "btn sm line", onclick: () => $acc.replaceChildren() }, "Cancelar"))));
+      };
+      const editar = () => {
+        const base = h("input", { type: "email", value: b.correo_base });
+        const est = h("select", {}, h("option", { value: "por_crear" }, "Gmail por crear"), h("option", { value: "activo" }, "Gmail creado y funcionando"));
+        est.value = b.estado;
+        const enSel = h("input", { type: "checkbox" }); enSel.checked = !!b.en_selector;
+        const $m = h("div");
+        $ed.replaceChildren(h("div", { class: "card", style: "margin-top:10px;background:#fafafa" },
+          h("label", { style: "margin-top:0" }, "Correo base (Gmail del buzón)"), base,
+          h("label", {}, "Estado"), est,
+          h("label", { class: "chk", style: "display:flex;gap:8px;align-items:center;margin-top:10px" }, enSel, "Ofrecer " + b.correo_publico + " en «Enviar desde» (Cartas y avisos)"),
+          $m,
+          h("div", { class: "row", style: "margin-top:10px" },
+            h("button", { class: "btn nar sm", onclick: async (ev) => {
+              ev.target.disabled = true;
+              const { error } = await sb.rpc("admin_buzon_editar", { p_clave: b.clave, p_correo_base: base.value, p_estado: est.value, p_en_selector: enSel.checked });
+              ev.target.disabled = false;
+              if (error) return $m.replaceChildren(msg("err", errText(error)));
+              viewBuzones();
+            } }, "Guardar"),
+            h("button", { class: "btn sm line", onclick: () => $ed.replaceChildren() }, "Cancelar"))));
+      };
+      const fila = a => h("div", { class: "row", style: "justify-content:space-between;border-top:1px solid #eee;padding:8px 0;gap:8px;flex-wrap:wrap" },
+        h("div", {}, h("b", {}, a.nombre), h("div", { class: "small muted" }, a.correo_gmail)),
+        h("div", { class: "row", style: "gap:6px;flex-wrap:wrap" },
+          h("span", { class: "badge " + (EST_ACC[a.estado] || ["", ""])[1] }, (EST_ACC[a.estado] || [a.estado])[0]),
+          a.estado !== "activo" ? h("button", { class: "btn sm line", onclick: async () => {
+            await sb.rpc("admin_buzon_acceso_estado", { p_clave: b.clave, p_miembro: a.miembro_id, p_estado: a.estado === "por_invitar" ? "invitado" : "activo" }); viewBuzones();
+          } }, a.estado === "por_invitar" ? "Marcar invitación enviada" : "Marcar con acceso") : null,
+          h("button", { class: "btn sm danger", onclick: async () => {
+            if (!confirm("¿Quitar a " + a.nombre + " del buzón " + b.correo_publico + "? Recuerda quitarlo también en Gmail (Cuentas e importación → Conceder acceso)."))  return;
+            await sb.rpc("admin_buzon_quitar_acceso", { p_clave: b.clave, p_miembro: a.miembro_id }); viewBuzones();
+          } }, "Quitar")));
+      return h("div", { class: "card", style: "margin-bottom:12px" },
+        h("div", { class: "row", style: "justify-content:space-between;gap:8px;flex-wrap:wrap" },
+          h("div", {}, h("h2", { style: "margin:0;font-size:1.05rem" }, b.dependencia),
+            h("div", { class: "small", style: "margin-top:4px" }, "Correo público: ", h("b", {}, b.correo_publico)),
+            h("div", { class: "small muted" }, "Correo base: " + b.correo_base)),
+          h("div", { class: "row", style: "gap:6px;flex-wrap:wrap" },
+            h("span", { class: "badge " + (b.estado === "activo" ? "" : "gris") }, b.estado === "activo" ? "Funcionando" : "Gmail por crear"),
+            b.en_selector ? h("span", { class: "badge oro" }, "En «Enviar desde»") : null)),
+        (b.accesos || []).length ? h("div", { style: "margin-top:10px" }, (b.accesos || []).map(fila)) : h("p", { class: "small muted", style: "margin:10px 0 0" }, "Nadie tiene acceso todavía."),
+        h("div", { class: "row", style: "margin-top:10px;gap:8px" },
+          h("button", { class: "btn sm nar", onclick: darAcceso }, "+ Dar acceso"),
+          h("button", { class: "btn sm line", onclick: editar }, "Editar")),
+        $acc, $ed);
+    };
+    render(crumbs({ t: "Inicio", href: "#/" }, { t: "Mi perfil", href: "#/perfil" }, { t: "Buzones" }),
+      h("h1", {}, "Buzones de las dependencias"),
+      h("p", { class: "muted" }, "Cada dependencia tiene su correo público @simiudea.com. Lo que llega se reenvía a su correo base (Gmail del buzón) y queda archivado en grupo.simi@udea.edu.co. El equipo entra por delegación de Gmail, sin contraseña; las contraseñas van en el gestor de contraseñas, nunca aquí."),
+      $msg, lista.map(tarjeta));
+  }
+  async function pintarMisBuzones($n) {
+    const { data, error } = await sb.rpc("mis_buzones");
+    if (error || !(data || []).length) return;
+    $n.replaceChildren(h("div", { class: "group" }, h("h2", {}, "Mis buzones")),
+      ...data.map(b => h("div", { class: "card", style: "margin-bottom:10px" },
+        h("b", {}, b.dependencia), h("div", { class: "small", style: "margin-top:4px" }, "Correo: ", h("b", {}, b.correo_publico)),
+        h("p", { class: "small muted", style: "margin:6px 0 0" }, b.estado === "activo"
+          ? "Entra a Gmail con " + b.correo_gmail + ", toca tu foto de perfil y elige " + b.correo_base + "."
+          : "Acepta la invitación de Google que llega a " + b.correo_gmail + "; luego entra a Gmail, toca tu foto de perfil y elige " + b.correo_base + "."))));
+  }
+
   async function viewPanelCertificados() {
     render(loading());
     const { data, error } = await sb.rpc("admin_estadisticas");
@@ -974,6 +1073,7 @@
   // ---------- mi perfil ----------
   async function viewPerfil() {
     render(loading());
+    const $misBuzones = h("div");
     let yo = null; try { DIR_CACHE = null; yo = (await directorio()).find(p => p.id === ME.id); } catch (e) { }
     const $msg = h("div");
     const f = h("form", { class: "card", onsubmit: async (ev) => {
@@ -991,7 +1091,9 @@
         (ME.permisos || []).length && !ME.es_admin ? h("p", { class: "small muted" }, "Permisos: " + ME.permisos.map(p => (PERMISOS.find(x => x[0] === p) || [p, p])[1]).join(" · ")) : null),
       $msg, f,
       h("p", { class: "small muted" }, "Para cambiar tu nombre o correo, escríbele a la coordinación."),
-      $firmaCarta, $firmas);
+      ME.es_admin ? h("a", { class: "tile nar", href: "#/buzones", style: "display:block;margin:14px 0" }, h("div", { class: "k" }, "Correo @simiudea.com"), h("h2", {}, "Buzones de las dependencias"), h("p", {}, "Correo público, correo base y quién tiene acceso. Da acceso a cada encargado y le llega el aviso a su bandeja.")) : null,
+      $misBuzones, $firmaCarta, $firmas);
+    pintarMisBuzones($misBuzones);
     pintarFirmaCarta();
     pintarFirmas();
   }
