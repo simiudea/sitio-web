@@ -7,6 +7,12 @@
  *  - reuniones: crea el evento en el Google Calendar de esta cuenta con enlace de Meet,
  *    invita a cada destinatario (invitación oficial de Google: Sí / No / Quizás) y
  *    envía recordatorios por correo 1 día y 1 hora antes
+ *  - cartas: avisa a cada firmante que tiene una carta por aprobar, avisa a quien la redactó
+ *    cuando todas las firmas están aprobadas o alguien pide cambios, y envía la carta (correo
+ *    HTML con la identidad del SIMI y el PDF adjunto), un correo por destinatario.
+ *    Remitente: si en esta cuenta de Gmail está configurado el alias cartas@simiudea.com
+ *    («Enviar como»), las cartas salen desde ese alias; si no, desde esta cuenta. Las
+ *    respuestas siempre llegan a grupo.simi@udea.edu.co.
  *
  * Horario: revisa cada minuto, pero solo envía entre 6:30 a. m. y 7:30 p. m. (hora de
  * Colombia). Lo que llegue fuera de esa franja espera a las 6:30 a. m. A esta cuenta
@@ -24,6 +30,9 @@ var PORTAL = 'https://simiudea.com/miembros/';
 var REMITENTE = 'SEMILLERO DE INVESTIGACIÓN EN MEDICINA INTERNA - UNIVERSIDAD DE ANTIOQUIA';
 var ZONA = 'America/Bogota';
 var FRANJA = ['06:30', '19:30']; // horario de envío
+var SITIO = 'https://simiudea.com/';
+var CORREO_SIMI = 'grupo.simi@udea.edu.co';
+var ALIAS_CARTAS = 'cartas@simiudea.com'; // se usa solo si existe como «Enviar como» en esta cuenta
 
 var DESTINOS = {
   'todos': 'Todos los integrantes', 'rol:coord-general': 'Coordinación General', 'rol:vice-general': 'Vicecoordinación General',
@@ -155,6 +164,7 @@ function enviarPendientes() {
     if (pendientes.length) console.log('Avisos procesados: ' + pendientes.length);
     try { procesarReuniones_(); } catch (e) { console.error('Reuniones: ' + e.message); }
     try { enviarRecordatorios_(); } catch (e) { console.error('Recordatorios: ' + e.message); }
+    try { procesarCartas_(); } catch (e) { console.error('Cartas: ' + e.message); }
   } finally {
     lock.releaseLock();
   }
@@ -188,6 +198,8 @@ function estado_() {
   }
   try { rpc_('reunion_pendientes'); } catch (e) { ok = false; lineas.push('Reuniones: falta correr «SIMI - reuniones.sql» en Supabase.'); }
   try { rpc_('servicio_resumen'); } catch (e) { ok = false; lineas.push('Horario: falta correr «SIMI - horario de envio.sql» en Supabase.'); }
+  try { rpc_('carta_avisos'); lineas.push('Cartas: conectadas. Remitente: ' + (aliasCartas_() || Session.getEffectiveUser().getEmail()) + ' (respuestas a ' + CORREO_SIMI + ').'); }
+  catch (e) { ok = false; lineas.push('Cartas: falta correr «SIMI - cartas.sql» en Supabase.'); }
   lineas.push('Cupo de correos que quedan hoy: ' + MailApp.getRemainingDailyQuota() + '.');
   return { ok: ok, lineas: lineas };
 }
@@ -201,6 +213,8 @@ function resumenDiario() {
     if (r.tareas_hoy) hoy.push(r.tareas_hoy + ' tarea(s) o comunicado(s) programados para hoy.');
     if (r.invitaciones_hoy) hoy.push(r.invitaciones_hoy + ' invitación(es) a reuniones programadas para hoy.');
     (r.reuniones_hoy || []).forEach(function (x) { hoy.push('Reunión: ' + x.titulo + ' · ' + hora_(new Date(x.inicio))); });
+    if (r.cartas_hoy) hoy.push(r.cartas_hoy + ' carta(s) por enviar hoy.');
+    if (r.cartas_por_firmar) hoy.push(r.cartas_por_firmar + ' firma(s) de cartas pendientes de aprobación.');
     if (r.errores) hoy.push('Atención: ' + r.errores + ' reunión(es) con error al crearse en Calendar (revísalas en el portal).');
   }
   var asunto = '[SIMI] Servicio de avisos activo · ' + fechaHora_(new Date().toISOString()).split(',')[0] + (e.ok ? '' : ' · REVISAR');
@@ -342,6 +356,120 @@ function enviarRecordatorios_() {
       cupo -= correos.length;
     }
     rpc_('reunion_recordatorio_marcar', { p_id: r.id, p_clase: r.clase });
+  });
+}
+
+// ---------------------------------------------------------------------
+// Cartas con membrete
+// ---------------------------------------------------------------------
+var LOGO_MEMBRETE = SITIO + 'assets/cartas/membrete-correo.png';
+var LOGO_FRANJA = SITIO + 'assets/cartas/franja-logos-correo.png';
+
+/** El alias cartas@simiudea.com solo se usa si Gmail lo tiene verificado en «Enviar como». */
+function aliasCartas_() {
+  try {
+    var a = GmailApp.getAliases().map(function (x) { return String(x).toLowerCase(); });
+    return a.indexOf(ALIAS_CARTAS) >= 0 ? ALIAS_CARTAS : null;
+  } catch (e) { return null; }
+}
+
+function cajaSimi_(titulo, cuerpo) {
+  return '<div style="font-family:Arial,Helvetica,sans-serif;color:#1d241f;max-width:560px">' +
+    '<div style="background:#066533;color:#fff;padding:14px 18px;border-radius:10px 10px 0 0;font-weight:bold;letter-spacing:.04em">' + titulo + '</div>' +
+    '<div style="border:1px solid #dfe8e1;border-top:0;padding:18px;border-radius:0 0 10px 10px">' + cuerpo +
+    '<p style="font-size:12px;color:#5a625c;margin-top:18px">Semillero de Investigación en Medicina Interna (SIMI) · Universidad de Antioquia.</p></div></div>';
+}
+
+function armarAvisoCarta_(x) {
+  var enlace = PORTAL + '#/carta/' + x.carta_id, asunto, intro, extra = '';
+  if (x.clase === 'firma') {
+    asunto = '[SIMI] Carta por aprobar: ' + x.asunto;
+    intro = esc_(x.autor || 'La Coordinación General') + ' te pide aprobar tu firma en esta carta' + (x.version > 1 ? ' (versión ' + x.version + ', se actualizó)' : '') + ':';
+    extra = '<p style="font-size:13px;color:#5a625c">Tu firma solo aparece en la carta cuando la apruebas desde el espacio de miembros. Si algo debe cambiar, usa «Pedir cambios».</p>';
+  } else if (x.clase === 'lista') {
+    asunto = '[SIMI] Firmas completas: ' + x.asunto;
+    intro = 'Todas las firmas de esta carta están aprobadas. Ya la puedes enviar:';
+  } else {
+    asunto = '[SIMI] Piden cambios en la carta: ' + x.asunto;
+    intro = esc_(x.nombre || 'Un firmante') + ' pidió cambios antes de firmar:';
+    extra = '<blockquote style="margin:0;padding:10px 14px;border-left:4px solid #F2C94C;background:#fbf8ec">' + esc_(x.comentario) + '</blockquote>';
+  }
+  var html = cajaSimi_('SIMI · CARTAS',
+    '<p style="margin-top:0">' + intro + '</p>' +
+    '<h2 style="font-size:18px;color:#066533;margin:12px 0">' + esc_(x.asunto) + '</h2>' +
+    '<p style="margin:0 0 12px;color:#5a625c;font-size:13px">' + esc_(x.consecutivo || '') + '</p>' + extra +
+    '<p style="margin:22px 0 6px"><a href="' + enlace + '" style="background:#D9661A;color:#fff;text-decoration:none;padding:11px 18px;border-radius:999px;font-weight:bold">Abrir la carta</a></p>');
+  var texto = asunto + '\n\n' + intro.replace(/<[^>]+>/g, '') + '\n' + x.asunto + (x.comentario ? '\n\n«' + x.comentario + '»' : '') + '\n\nAbrir: ' + enlace;
+  return { asunto: asunto, html: html, texto: texto };
+}
+
+function armarCarta_(d) {
+  var mensaje = d.mensaje_correo ? esc_(d.mensaje_correo)
+    : 'Reciba un cordial saludo. En nombre del Semillero de Investigación en Medicina Interna (SIMI) de la Facultad de Medicina de la Universidad de Antioquia, adjuntamos la carta <b>«' + esc_(d.asunto) + '»</b>.';
+  var html =
+    '<div style="background:#f3f8f4;padding:18px 8px">' +
+    '<div style="font-family:Georgia,\'Times New Roman\',serif;color:#1d241f;max-width:600px;margin:0 auto;background:#fff;border:1px solid #dfe8e1">' +
+    '<div style="text-align:center;padding:22px 16px 10px"><img src="' + LOGO_MEMBRETE + '" width="250" alt="Semillero de Investigación en Medicina Interna · Facultad de Medicina, Universidad de Antioquia" style="max-width:70%;height:auto"></div>' +
+    '<div style="height:4px;background:#3b864e"></div>' +
+    '<div style="padding:24px 28px 8px;font-size:16px;line-height:1.55">' +
+    '<p style="margin-top:0">' + mensaje + '</p>' +
+    '<table role="presentation" style="border-collapse:collapse;width:100%;margin:18px 0;background:#f6fbf7;border:1px solid #cfe5d5;border-radius:8px"><tr>' +
+    '<td style="padding:14px 16px;font-family:Arial,Helvetica,sans-serif">' +
+    '<div style="font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:#3b864e;font-weight:bold">Carta adjunta en PDF</div>' +
+    '<div style="font-size:16px;font-weight:bold;color:#066533;margin-top:4px">' + esc_(d.asunto) + '</div>' +
+    '<div style="font-size:12.5px;color:#5a625c;margin-top:4px">' + esc_(d.pdf_nombre || d.consecutivo || '') + '</div></td></tr></table>' +
+    (d.interno ? '<p style="font-size:14px;color:#5a625c">También la encuentras en el <a href="' + PORTAL + '#/carta/' + d.carta_id + '" style="color:#066533">espacio de miembros</a>.</p>' : '') +
+    '<p style="font-size:14px;color:#5a625c">Para responder, escriba a <a href="mailto:' + CORREO_SIMI + '" style="color:#066533">' + CORREO_SIMI + '</a> (responder a este correo también llega allí).</p>' +
+    '<p style="margin:22px 0 4px">Atentamente,</p>' +
+    '<p style="margin:0 0 18px"><b>Semillero de Investigación en Medicina Interna (SIMI)</b><br>Facultad de Medicina, Universidad de Antioquia</p>' +
+    '</div>' +
+    '<div style="text-align:center;padding:16px 12px 12px;border-top:1px solid #dfe8e1"><img src="' + LOGO_FRANJA + '" width="420" alt="Universidad de Antioquia · REDSIN · Fundación UdeA · Medicina Interna UdeA" style="max-width:100%;height:auto">' +
+    '<div style="font-family:Arial,Helvetica,sans-serif;font-size:12px;color:#3d7a4d;margin-top:8px">' + CORREO_SIMI + ' · instagram @simiudea · <a href="' + SITIO + '" style="color:#3d7a4d">simiudea.com</a><br>Medellín · Antioquia · Colombia</div></div>' +
+    '<div style="height:5px;background:#3b864e"></div>' +
+    '</div></div>';
+  var texto = (d.mensaje_correo || 'Reciba un cordial saludo. En nombre del Semillero de Investigación en Medicina Interna (SIMI) de la Universidad de Antioquia, adjuntamos la carta «' + d.asunto + '».') +
+    '\n\nCarta adjunta en PDF: ' + d.asunto + ' (' + (d.consecutivo || '') + ')\n\nPara responder, escriba a ' + CORREO_SIMI +
+    '.\n\nAtentamente,\nSemillero de Investigación en Medicina Interna (SIMI)\nFacultad de Medicina, Universidad de Antioquia\n' + SITIO;
+  return { asunto: d.asunto, html: html, texto: texto };
+}
+
+/** Avisos de firma y envío de cartas (solo dentro de la franja; lo llama enviarPendientes). */
+function procesarCartas_() {
+  var cupo = MailApp.getRemainingDailyQuota();
+  // 1. avisos internos
+  var avisos = rpc_('carta_avisos') || [], hechos = { firma: [], lista: [], cambios: [] };
+  avisos.forEach(function (x) {
+    if (cupo < 1) return;
+    if (x.correo && x.correo.indexOf('@') > 0) {
+      var m = armarAvisoCarta_(x);
+      GmailApp.sendEmail(x.correo, m.asunto, m.texto, { htmlBody: m.html, name: REMITENTE });
+      cupo--;
+    }
+    hechos[x.clase].push(x.ref);
+  });
+  Object.keys(hechos).forEach(function (c) { if (hechos[c].length) rpc_('carta_aviso_marcar', { p_clase: c, p_refs: hechos[c] }); });
+  // 2. cartas por enviar: un correo por destinatario, con el PDF adjunto
+  var envios = rpc_('carta_envios_pendientes') || [];
+  if (!envios.length) return;
+  var alias = aliasCartas_(), pdfs = {};
+  envios.forEach(function (d) {
+    if (cupo < 1) return; // sin cupo hoy: sigue mañana
+    try {
+      if (!pdfs[d.carta_id]) {
+        var b64 = rpc_('carta_pdf_servicio', { p_id: d.carta_id });
+        if (!b64) throw new Error('La carta no tiene PDF.');
+        pdfs[d.carta_id] = Utilities.newBlob(Utilities.base64Decode(b64), 'application/pdf', d.pdf_nombre || 'Carta SIMI.pdf');
+      }
+      var m = armarCarta_(d), op = { htmlBody: m.html, attachments: [pdfs[d.carta_id]], name: REMITENTE, replyTo: CORREO_SIMI };
+      if (alias) op.from = alias;
+      GmailApp.sendEmail(d.correo, m.asunto, m.texto, op);
+      cupo--;
+      rpc_('carta_envio_marcar', { p_dest: d.id, p_error: null });
+      console.log('Carta enviada: ' + d.asunto + ' -> ' + d.correo);
+    } catch (e) {
+      console.error('Carta ' + d.asunto + ' -> ' + d.correo + ': ' + e.message);
+      rpc_('carta_envio_marcar', { p_dest: d.id, p_error: String(e.message).slice(0, 300) });
+    }
   });
 }
 

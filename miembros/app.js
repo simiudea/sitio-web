@@ -200,6 +200,8 @@
     if (a === "perfil") return viewPerfil();
     if (a === "bandeja") return b === "nueva" ? viewNuevaTarea() : viewBandeja(b);
     if (a === "tarea" && b) return viewTarea(decodeURIComponent(b));
+    if (a === "cartas") return b === "nueva" ? viewFormCarta() : viewCartas(b);
+    if (a === "carta" && b) return c === "editar" ? viewFormCarta(decodeURIComponent(b)) : viewCarta(decodeURIComponent(b));
     if (a === "reuniones") return b === "nueva" ? viewFormReunion() : viewReuniones();
     if (a === "reunion" && b) return c === "editar" ? viewFormReunion(decodeURIComponent(b)) : viewReunion(decodeURIComponent(b));
     viewInicio();
@@ -210,24 +212,26 @@
     const estado = CONF.eleccion_estado === "abierta" ? h("span", { class: "badge nar" }, "Votación abierta")
       : CONF.eleccion_estado === "cerrada" ? h("span", { class: "badge gris" }, CONF.resultados_publicados ? "Resultados publicados" : "Votación cerrada")
       : h("span", { class: "badge gris" }, "Aún no abre");
-    const $aviso = h("div"), $nb = h("span", { class: "badge gris" }, "…"), $nr = h("span", { class: "badge gris" }, "…");
+    const $aviso = h("div"), $aviso2 = h("div"), $nb = h("span", { class: "badge gris" }, "…"), $nr = h("span", { class: "badge gris" }, "…"), $nc = h("span", { class: "badge gris" }, "…");
     const roles = (window.__misRoles || []).map(k => (window.SIMI_ROLES.R[k] || {}).titulo).filter(Boolean);
     render(
       h("div", { class: "head" }, h("div", {},
         h("p", { class: "muted", style: "margin:0 0 4px;font-weight:700" }, "Hola, " + ME.nombre.replace(/^Dra?\.\s*/, "").split(" ")[0]),
         h("h1", {}, ME.es_admin ? "Coordinación General" : "Espacio de miembros"),
         roles.length ? h("p", { class: "muted", style: "margin:6px 0 0" }, "Tus cargos: " + roles.join(" · ")) : null)),
-      $aviso,
-      ["estadisticas", "miembros", "elecciones", "textos", "tareas"].some(can) ? [h("div", { class: "group", style: "margin-top:4px" }, h("h2", {}, ME.es_admin ? "Administración" : "Herramientas de tu perfil")),
+      $aviso2, $aviso,
+      ["estadisticas", "miembros", "elecciones", "textos", "tareas"].some(can) || puedeCartas() ? [h("div", { class: "group", style: "margin-top:4px" }, h("h2", {}, ME.es_admin ? "Administración" : "Herramientas de tu perfil")),
         h("div", { class: "grid" },
           can("estadisticas") ? h("a", { class: "tile nar", href: "#/panel" }, h("div", { class: "k" }, "Estadísticas"), h("h2", {}, "Panel de coordinación"), h("p", {}, "Inscritos, cuentas activadas, certificados CKM, postulaciones y tareas.")) : null,
           can("miembros") ? h("a", { class: "tile", href: "#/miembros" }, h("div", { class: "k" }, "Personas"), h("h2", {}, "Miembros, cargos y permisos"), h("p", {}, "Agrega miembros, asigna cargos y da permisos.")) : null,
           can("elecciones") ? h("a", { class: "tile oro", href: "#/admin" }, h("div", { class: "k" }, "Elecciones"), h("h2", {}, "Postulaciones, votación y designaciones"), h("p", {}, "Abrir o cerrar, publicar resultados y designar oficinas.")) : null,
           can("tareas") ? h("a", { class: "tile nar", href: "#/bandeja/nueva" }, h("div", { class: "k" }, "Comunicación"), h("h2", {}, "Enviar tarea o comunicado"), h("p", {}, "A una oficina, un comité, la Vicecoordinación, el Consejo Superior o una persona.")) : null,
+          puedeCartas() ? h("a", { class: "tile oro", href: "#/cartas/nueva" }, h("div", { class: "k" }, "Cartas"), h("h2", {}, "Redactar carta"), h("p", {}, "Con membrete, firmas aprobadas por cada firmante y envío por correo con el PDF.")) : null,
           can("textos") ? h("a", { class: "tile", href: "../" }, h("div", { class: "k" }, "Sitio web"), h("h2", {}, "Editar textos del sitio"), h("p", {}, "En simiudea.com aparece el botón «✎ Editar textos».")) : null)] : null,
       h("div", { class: "group" }, h("h2", {}, "Semillero")),
       h("div", { class: "grid" },
         h("a", { class: "tile nar", href: "#/bandeja" }, h("div", { class: "k" }, "Comunicación"), h("h2", {}, "Mi bandeja"), h("p", {}, "Tareas, comunicados y puntos para el Consejo Superior dirigidos a ti o a tus cargos. "), $nb),
+        h("a", { class: "tile", href: "#/cartas" }, h("div", { class: "k" }, "Cartas"), h("h2", {}, "Cartas del SIMI"), h("p", {}, (puedeCartas() ? "Las que redactas, " : "") + "las que firmas y las que recibes. "), $nc),
         h("a", { class: "tile oro", href: "#/reuniones" }, h("div", { class: "k" }, "Google Meet"), h("h2", {}, "Reuniones"), h("p", {}, puedeReunir() ? "Programa videollamadas desde la cuenta del semillero. " : "Las videollamadas a las que te invitan. "), $nr),
         h("a", { class: "tile", href: "#/directorio" }, h("div", { class: "k" }, "Personas"), h("h2", {}, "Directorio interno"), h("p", {}, "Quién ocupa cada cargo y cómo contactarlo.")),
         h("a", { class: "tile", href: "#/informes-2026-2" }, h("div", { class: "k" }, "Carpetas"), h("h2", {}, "Informes de gestión 2026-2"), h("p", {}, SECCIONES["informes-2026-2"].desc)),
@@ -236,6 +240,12 @@
           h("p", {}, CONF.postulaciones_abiertas ? "Abiertas: postúlate a los cargos del semillero." : "Cerradas. Consulta quiénes se postularon.")),
         h("a", { class: "tile nar", href: "#/elecciones" }, h("div", { class: "k" }, "Voto secreto"), h("h2", {}, "Elecciones"), h("p", {}, "Elige entre los postulados de cada cargo. "), estado)),
       h("p", { class: "foot" }, "Semillero de Investigación en Medicina Interna · Facultad de Medicina, Universidad de Antioquia"));
+    sb.rpc("mis_cartas").then(({ data: cs, error: ec }) => {
+      if (ec) { $nc.textContent = "Disponible al activarlas"; return; }
+      const pf = (cs || []).filter(x => x.estado === "en_firma" && x.mi_firma === "pendiente");
+      $nc.className = "badge " + (pf.length ? "nar" : ""); $nc.textContent = pf.length ? pf.length + " por aprobar" : "Al día";
+      if (pf.length) $aviso2.replaceChildren(h("a", { class: "msg info", href: "#/cartas/firmar", style: "display:block;text-decoration:none;margin:0 0 12px" }, "Tienes " + pf.length + " carta(s) esperando tu firma: «" + pf[0].asunto + "». Revisar →"));
+    });
     sb.rpc("mis_reuniones").then(({ data: rs, error: er }) => {
       if (er) { $nr.textContent = "Disponible al activarlas"; return; }
       const prox = (rs || []).filter(r => r.estado !== "cancelada" && finReu(r) >= new Date());
@@ -675,7 +685,8 @@
     ["estadisticas", "Ver el panel de estadísticas", "Ve inscritos, cuentas, certificados, postulaciones y bandeja."],
     ["miembros", "Gestionar miembros y cargos", "Agrega o edita miembros y les asigna cargos en el directorio."],
     ["elecciones", "Manejar postulaciones y votaciones", "Abre o cierra postulaciones y votación, publica resultados y designa oficinas."],
-    ["reuniones", "Programar reuniones", "Para quien no tiene cargo. Quien tiene cualquier cargo en el directorio ya puede programar reuniones."]
+    ["reuniones", "Programar reuniones", "Para quien no tiene cargo. Quien tiene cualquier cargo en el directorio ya puede programar reuniones."],
+    ["cartas", "Redactar y enviar cartas", "Redacta cartas con membrete y las envía cuando los firmantes aprueban. La Coordinación General ya puede."]
   ];
   function puedeReunir() { return can("reuniones") || (window.__misRoles || []).length > 0; }
   function rolTitulo(k) {
@@ -980,7 +991,8 @@
         (ME.permisos || []).length && !ME.es_admin ? h("p", { class: "small muted" }, "Permisos: " + ME.permisos.map(p => (PERMISOS.find(x => x[0] === p) || [p, p])[1]).join(" · ")) : null),
       $msg, f,
       h("p", { class: "small muted" }, "Para cambiar tu nombre o correo, escríbele a la coordinación."),
-      $firmas);
+      $firmaCarta, $firmas);
+    pintarFirmaCarta();
     pintarFirmas();
   }
   const $firmas = h("div");
@@ -1186,6 +1198,399 @@
       (coms || []).map(c => h("div", { class: "card", style: "padding:12px 16px;margin-bottom:8px" }, h("div", { class: "small muted" }, (c.autor || "—") + " · " + fmtFecha(c.creado_en)), h("p", { style: "white-space:pre-wrap;margin:4px 0 0" }, c.texto))),
       h("div", { class: "card" }, fc),
       (t.enviada || ME.es_admin) ? h("p", { style: "margin-top:18px" }, h("button", { class: "btn sm danger", onclick: async () => { if (!confirm("¿Borrar esta tarea y sus comentarios?")) return; await sb.rpc("borrar_tarea", { p_id: id }); location.hash = "#/bandeja/enviadas"; } }, "Borrar")) : null);
+  }
+
+  // =====================================================================
+  // Cartas con membrete: redacción (Coordinación General), aprobación de
+  // firmas por cada firmante y envío por correo con el PDF adjunto.
+  // =====================================================================
+  const FALTA_CARTAS = "Falta activar las cartas en Supabase: corre una vez el archivo «SIMI - cartas.sql» en el SQL Editor.";
+  const EST_CARTA = { borrador: ["Borrador", "gris"], en_firma: ["Esperando firmas", "oro"], programada: ["Envío programado", "nar"], enviada: ["Enviada", ""], anulada: ["Anulada", "gris"] };
+  const EST_FIRMA = { pendiente: ["Pendiente", "gris"], aprobada: ["Aprobada", ""], rechazada: ["Pidió cambios", "nar"] };
+  function errCartas(e) { return msg(faltaPanel(e) ? "info" : "err", faltaPanel(e) ? FALTA_CARTAS : errText(e)); }
+  function puedeCartas() { return can("cartas") || (window.__misRoles || []).includes("coord-general"); }
+  function hoyBogota() { return bogota()[0]; }
+  function b64DeBytes(u8) { let s = ""; for (let i = 0; i < u8.length; i += 8192) s += String.fromCharCode.apply(null, u8.subarray(i, i + 8192)); return btoa(s); }
+  function bytesDeB64(b64) { const bin = atob(b64), u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i); return u; }
+  function descargar(bytes, nombre) {
+    const url = URL.createObjectURL(new Blob([bytes], { type: "application/pdf" }));
+    const a = h("a", { href: url, download: nombre }); document.body.append(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 60000);
+  }
+  function visorPdf(bytes, nombre) {
+    const url = URL.createObjectURL(new Blob([bytes], { type: "application/pdf" }));
+    const $pags = h("div", { class: "pdfv" }, loading("Mostrando la carta…"));
+    setTimeout(() => { const sp = $pags.firstChild; SIMI_CARTAS.pintar(bytes, $pags).then(() => sp && sp.remove()).catch(() => $pags.replaceChildren(h("iframe", { src: url, title: "Vista de la carta", style: "width:100%;height:78vh;border:0" }))); }, 0);
+    return h("div", { class: "card", style: "margin-top:14px;padding:12px" },
+      h("div", { class: "row", style: "justify-content:space-between;margin-bottom:8px" }, h("b", {}, nombre),
+        h("div", { class: "row" }, h("a", { class: "btn sm line", href: url, target: "_blank", rel: "noopener" }, "Abrir en otra pestaña"),
+          h("a", { class: "btn sm", href: url, download: nombre }, "Descargar"))),
+      $pags);
+  }
+  function badgeCarta(c) {
+    const e = EST_CARTA[c.estado] || [c.estado, "gris"];
+    let t = e[0];
+    if (c.estado === "en_firma" && c.firmantes) t += " · " + c.aprobadas + "/" + c.firmantes;
+    if (c.estado === "programada" && programado(c.enviar_en)) t = "Sale " + fechaReu(c.enviar_en, true);
+    return h("span", { class: "badge " + e[1] }, t);
+  }
+
+  async function viewCartas(tab) {
+    const migas = crumbs({ t: "Inicio", href: "#/" }, { t: "Cartas" });
+    render(migas, h("h1", {}, "Cartas"), loading());
+    const { data, error } = await sb.rpc("mis_cartas");
+    const cab = h("div", { class: "head" }, h("div", {}, h("h1", {}, "Cartas"),
+        h("p", { class: "muted", style: "margin:6px 0 0" }, "Cartas del SIMI con membrete. Cada firmante aprueba su firma antes del envío.")),
+      puedeCartas() ? h("a", { class: "btn nar", href: "#/cartas/nueva" }, "+ Redactar carta") : null);
+    if (error) return render(migas, cab, errCartas(error));
+    const todas = data || [];
+    const g = {
+      firmar: todas.filter(c => c.estado === "en_firma" && (c.mi_firma === "pendiente" || c.mi_firma === "rechazada")),
+      redactadas: todas.filter(c => c.mia || (ME.es_admin && c.estado !== "borrador")),
+      firmadas: todas.filter(c => c.mi_firma),
+      recibidas: todas.filter(c => c.recibida)
+    };
+    const tabs = [["firmar", "Por aprobar"]];
+    if (puedeCartas()) tabs.push(["redactadas", "Redactadas"]);
+    tabs.push(["firmadas", "Donde firmo"], ["recibidas", "Recibidas"]);
+    if (!tab) tab = (tabs.map(t => t[0]).find(k => (g[k] || []).length)) || (puedeCartas() ? "redactadas" : "firmar");
+    const lista = g[tab] || [];
+    const vacio = { firmar: "No tienes cartas esperando tu firma.", redactadas: "Aún no has redactado cartas.", firmadas: "Todavía no apareces como firmante de ninguna carta.", recibidas: "No te han llegado cartas por este medio." }[tab];
+    render(migas, cab,
+      h("div", { class: "tabs", style: "max-width:680px" }, tabs.map(([k, l]) => h("button", { class: tab === k ? "on" : "", onclick: () => { location.hash = "#/cartas/" + k; } }, l + " (" + (g[k] || []).length + ")"))),
+      lista.length ? h("div", { class: "lista-t" }, lista.map(c => h("a", { class: "card tarea" + (c.estado === "anulada" ? " cerrada" : ""), href: "#/carta/" + c.id },
+        h("div", { class: "row", style: "justify-content:space-between" },
+          h("div", { class: "row" }, badgeCarta(c), c.mi_firma ? h("span", { class: "badge " + EST_FIRMA[c.mi_firma][1] }, "Mi firma: " + EST_FIRMA[c.mi_firma][0].toLowerCase()) : null),
+          h("span", { class: "small muted", style: "font-weight:700" }, c.consecutivo || "")),
+        h("h3", { style: "margin-top:8px" }, c.asunto),
+        h("div", { class: "small muted" }, (c.mia ? "Redactada por ti" : "De " + (c.autor || "—")) + " · " + fechaCorta(c.fecha) +
+          (c.estado === "enviada" && c.enviada_en ? " · enviada " + fmtFecha(c.enviada_en) : "") + (c.mia && c.destinatarios ? " · " + c.destinatarios + " destinatario(s)" : ""))))) : h("div", { class: "empty" }, vacio));
+  }
+
+  async function viewFormCarta(id) {
+    if (!puedeCartas()) return viewCartas();
+    render(loading());
+    const [rf, rd] = await Promise.all([sb.rpc("cartas_firmantes_disponibles"), id ? sb.rpc("carta_detalle", { p_id: id }) : Promise.resolve({ data: null })]);
+    if (rf.error) return render(errCartas(rf.error));
+    if (rd.error) return render(errCartas(rd.error));
+    let dir = []; try { dir = await directorio(); } catch (e) { }
+    const disp = rf.data || [], c0 = rd.data;
+    const migas = crumbs({ t: "Inicio", href: "#/" }, { t: "Cartas", href: "#/cartas" }, { t: c0 ? "Editar" : "Redactar" });
+    if (c0 && (!c0.soy_autor || !["borrador", "en_firma"].includes(c0.estado))) return render(migas, msg("err", "Esta carta ya no se puede editar."));
+    const $msg = h("div");
+    const R = window.SIMI_ROLES.R;
+    const cargoDe = (p) => (p && p.cargo) || ((p && p.roles || []).map(k => (R[k] || {}).titulo).filter(Boolean)[0]) || "";
+    // ----- firmantes -----
+    let firm = c0 ? c0.firmantes.map(f => ({ miembro_id: f.miembro_id, nombre: f.nombre_actual, cargo: f.cargo || "", entidad: f.entidad || SIMI_CARTAS.ENTIDAD, estado: f.estado, tiene_firma: f.tiene_firma })) : [];
+    if (!c0) { const yo = disp.find(p => p.id === ME.id); if (yo) firm.push({ miembro_id: yo.id, nombre: yo.nombre, cargo: cargoDe(yo), entidad: SIMI_CARTAS.ENTIDAD, tiene_firma: yo.tiene_firma }); }
+    const $firm = h("div");
+    const selFirm = h("select", { onchange: () => {
+      const p = disp.find(x => x.id === selFirm.value); selFirm.value = "";
+      if (!p || firm.some(f => f.miembro_id === p.id)) return;
+      if (firm.length >= 6) return $msg.replaceChildren(msg("err", "Máximo 6 firmantes."));
+      firm.push({ miembro_id: p.id, nombre: p.nombre, cargo: cargoDe(p), entidad: SIMI_CARTAS.ENTIDAD, tiene_firma: p.tiene_firma }); pintarFirm();
+    } }, h("option", { value: "" }, "Agregar firmante…"), disp.map(p => h("option", { value: p.id }, p.nombre + ((p.roles || []).length ? " — " + p.roles.map(rolTitulo).join(", ") : "") + (p.tiene_firma ? "" : " (sin firma subida)"))));
+    function pintarFirm() {
+      $firm.replaceChildren(...(firm.length ? firm.map((f, i) => h("div", { class: "card", style: "padding:12px 14px;margin-top:8px;background:#fbfdfb" },
+        h("div", { class: "row", style: "justify-content:space-between" },
+          h("div", {}, h("b", {}, (i + 1) + ". " + f.nombre), f.tiene_firma ? null : h("span", { class: "badge nar", style: "margin-left:8px" }, "Aún no sube su firma")),
+          h("div", { class: "row", style: "gap:6px" },
+            i > 0 ? h("button", { type: "button", class: "btn sm line", title: "Subir", onclick: () => { firm.splice(i - 1, 0, firm.splice(i, 1)[0]); pintarFirm(); } }, "↑") : null,
+            i < firm.length - 1 ? h("button", { type: "button", class: "btn sm line", title: "Bajar", onclick: () => { firm.splice(i + 1, 0, firm.splice(i, 1)[0]); pintarFirm(); } }, "↓") : null,
+            h("button", { type: "button", class: "btn sm danger", onclick: () => { firm.splice(i, 1); pintarFirm(); } }, "Quitar"))),
+        h("div", { class: "cols2" },
+          h("div", {}, h("label", {}, "Cargo que aparece bajo el nombre"), h("input", { type: "text", maxlength: "120", value: f.cargo, oninput: (ev) => { f.cargo = ev.target.value; } })),
+          h("div", {}, h("label", {}, "Entidad (una línea por renglón)"), h("textarea", { maxlength: "200", style: "min-height:52px", oninput: (ev) => { f.entidad = ev.target.value; } }, f.entidad)))))
+        : [h("div", { class: "empty", style: "padding:14px;margin-top:8px" }, "Agrega al menos un firmante.")]));
+    }
+    pintarFirm();
+    // ----- destinatarios -----
+    const ext0 = c0 ? (c0.destinatarios || []).filter(d => !d.miembro_id).map(d => d.nombre ? d.nombre + " <" + d.correo + ">" : d.correo) : [];
+    let internos = c0 ? (c0.destinatarios || []).filter(d => d.miembro_id).map(d => d.miembro_id) : [];
+    const taExt = h("textarea", { name: "externos", placeholder: "decano@udea.edu.co, Dra. Ana Gómez <ana@ejemplo.com>", style: "min-height:64px", oninput: () => resumenDest() }, ext0.join(",\n"));
+    const $chips = h("div", { class: "row", style: "margin-top:8px;gap:6px" }), $resDest = h("div", { class: "hint" });
+    const conCorreo = dir.filter(p => p.correo);
+    const selInt = h("select", { onchange: () => { const v = selInt.value; selInt.value = ""; if (v && !internos.includes(v)) { internos.push(v); pintarChips(); } } },
+      h("option", { value: "" }, "Agregar integrante del directorio…"),
+      conCorreo.map(p => h("option", { value: p.id }, p.nombre + ((p.roles || []).length ? " — " + p.roles.map(rolTitulo).join(", ") : ""))));
+    function externos() {
+      return taExt.value.split(/[,;\n]+/).map(x => x.trim()).filter(Boolean).map(x => {
+        const m = x.match(/^(.*)<\s*([^>]+)\s*>$/);
+        return m ? { nombre: m[1].trim().replace(/^"|"$/g, ""), correo: m[2].trim().toLowerCase() } : { correo: x.toLowerCase() };
+      });
+    }
+    function pintarChips() {
+      $chips.replaceChildren(...internos.map(idm => { const p = dir.find(x => x.id === idm); return h("span", { class: "badge", style: "display:inline-flex;align-items:center;gap:6px;padding:6px 10px" }, p ? p.nombre : "Integrante",
+        h("button", { type: "button", title: "Quitar", style: "border:0;background:none;cursor:pointer;font-weight:900;color:inherit;padding:0", onclick: () => { internos = internos.filter(x => x !== idm); pintarChips(); } }, "×")); }));
+      resumenDest();
+    }
+    function resumenDest() {
+      const ex = externos(), malos = ex.filter(e => !/^[a-z0-9._%+-]+@[a-z0-9-]+(\.[a-z0-9-]+)+$/.test(e.correo));
+      const n = ex.length + internos.length;
+      $resDest.replaceChildren(n ? "La carta saldrá a " + n + " correo(s), uno por destinatario (nadie ve los correos de los demás)." : "Puedes agregarlos ahora o antes de enviar.",
+        ...(malos.length ? [h("div", { style: "color:var(--err);margin-top:4px" }, "Revisa: " + malos.map(m => m.correo).join(", "))] : []));
+    }
+    pintarChips();
+    // ----- cuerpo con barra de formato -----
+    const taCuerpo = h("textarea", { name: "cuerpo", maxlength: "20000", required: true, style: "min-height:300px;font-family:Georgia,'Times New Roman',serif;font-size:15.5px;line-height:1.5" }, c0 ? c0.cuerpo : "");
+    function envolver(pre, post, linea) {
+      const s = taCuerpo.selectionStart, e = taCuerpo.selectionEnd, v = taCuerpo.value;
+      if (linea) {
+        const ini = v.lastIndexOf("\n", s - 1) + 1;
+        taCuerpo.value = v.slice(0, ini) + pre + v.slice(ini); taCuerpo.focus(); taCuerpo.selectionStart = taCuerpo.selectionEnd = e + pre.length; return;
+      }
+      const sel = v.slice(s, e) || "texto";
+      taCuerpo.value = v.slice(0, s) + pre + sel + post + v.slice(e); taCuerpo.focus(); taCuerpo.selectionStart = s + pre.length; taCuerpo.selectionEnd = s + pre.length + sel.length;
+    }
+    const barra = h("div", { class: "row", style: "gap:6px;margin:6px 0" },
+      h("button", { type: "button", class: "btn sm line", onclick: () => envolver("**", "**") }, h("b", {}, "Negrita")),
+      h("button", { type: "button", class: "btn sm line", onclick: () => envolver("> ", "", true) }, "Centrar renglón"),
+      h("button", { type: "button", class: "btn sm line", onclick: () => envolver("- ", "", true) }, "Viñeta"));
+    const f = h("form", { class: "card", onsubmit: (ev) => ev.preventDefault() },
+      h("div", { class: "group", style: "margin-top:0" }, h("h2", {}, "Encabezado")),
+      h("div", { class: "cols2" },
+        h("div", {}, h("label", {}, "Fecha de la carta"), h("input", { name: "fecha", type: "date", value: c0 ? c0.fecha : hoyBogota(), required: true })),
+        h("div", {}, h("label", {}, "Ciudad"), h("input", { name: "ciudad", type: "text", maxlength: "80", value: c0 ? c0.ciudad : "Medellín, Antioquia" }))),
+      h("label", {}, "Destinatario de la carta (como va escrito en el papel)"),
+      h("textarea", { name: "destinatario", maxlength: "600", style: "min-height:96px", placeholder: "DR. NOMBRE APELLIDO\nDecano – Facultad de Medicina\nUniversidad de Antioquia\nMedellín, Antioquia" }, c0 ? c0.destinatario || "" : ""),
+      h("div", { class: "hint" }, "La primera línea sale en negrita. Usa una línea por renglón."),
+      h("label", {}, "Asunto"), h("input", { name: "asunto", type: "text", maxlength: "300", required: true, value: c0 ? c0.asunto : "" }),
+      h("div", { class: "group" }, h("h2", {}, "Texto")),
+      h("label", {}, "Saludo"), h("input", { name: "saludo", type: "text", maxlength: "200", value: c0 ? c0.saludo || "" : "Cordial saludo:" }),
+      h("label", {}, "Cuerpo de la carta"), barra, taCuerpo,
+      h("div", { class: "hint" }, "Deja una línea en blanco entre párrafos. **texto** sale en negrita; un renglón que empieza con «> » va centrado; con «- » es una viñeta. El texto se justifica como en las cartas del SIMI."),
+      h("label", {}, "Despedida"), h("input", { name: "despedida", type: "text", maxlength: "200", value: c0 ? c0.despedida || "" : "Atentamente," }),
+      h("div", { class: "group" }, h("h2", {}, "Firmantes")),
+      h("p", { class: "small muted", style: "margin-top:-4px" }, "Cada firmante recibe un aviso y aprueba su firma desde su perfil. Su firma solo aparece cuando la aprueba. Si después cambias el texto o los firmantes, las aprobaciones se reinician."),
+      selFirm, $firm,
+      h("div", { class: "group" }, h("h2", {}, "Envío por correo")),
+      h("label", {}, "Correos externos"), taExt,
+      h("label", {}, "Integrantes del SIMI"), selInt, $chips, $resDest,
+      h("label", {}, "Mensaje del correo (opcional)"),
+      h("textarea", { name: "mensaje", maxlength: "3000", style: "min-height:90px", placeholder: "Si lo dejas vacío: «Reciba un cordial saludo. En nombre del Semillero de Investigación en Medicina Interna (SIMI) de la Universidad de Antioquia, adjuntamos la carta: <asunto>.»" }, c0 ? c0.mensaje_correo || "" : ""),
+      h("div", { class: "hint" }, "El correo sale de grupo.simi@udea.edu.co con la identidad del SIMI y la carta en PDF adjunta, siempre entre 6:30 a. m. y 7:30 p. m."));
+    function datos() {
+      return { asunto: f.asunto.value, fecha: f.fecha.value, ciudad: f.ciudad.value, destinatario: f.destinatario.value, saludo: f.saludo.value,
+        cuerpo: taCuerpo.value, despedida: f.despedida.value, mensaje_correo: f.mensaje.value,
+        firmantes: firm.map(x => ({ miembro_id: x.miembro_id, cargo: x.cargo, entidad: x.entidad })),
+        destinatarios: [...externos(), ...internos.map(m => ({ miembro_id: m }))] };
+    }
+    const $prev = h("div");
+    async function previa(ev) {
+      const b = ev.currentTarget; b.disabled = true; $msg.replaceChildren();
+      try {
+        const d = datos();
+        const bytes = await SIMI_CARTAS.generar(Object.assign({ consecutivo: c0 && c0.consecutivo }, d), firm.map((x, i) => ({ orden: i, nombre: x.nombre, cargo: x.cargo, entidad: x.entidad, estado: "pendiente" })), { borrador: true });
+        $prev.replaceChildren(visorPdf(bytes, "Vista previa.pdf"));
+        $prev.scrollIntoView({ behavior: "smooth", block: "start" });
+      } catch (e) { $msg.replaceChildren(msg("err", errText(e))); }
+      b.disabled = false;
+    }
+    async function guardar(ev, pedir) {
+      const b = ev.currentTarget; $msg.replaceChildren();
+      if (!f.reportValidity()) return;
+      if (pedir && !firm.length) return $msg.replaceChildren(msg("err", "Agrega al menos un firmante."));
+      if (c0 && c0.estado === "en_firma" && c0.firmantes.some(x => x.estado !== "pendiente") && !confirm("Si cambiaste el texto o los firmantes, las aprobaciones de firma se reinician y cada firmante debe aprobar de nuevo. ¿Guardar?")) return;
+      b.disabled = true;
+      const { data: nid, error } = await sb.rpc("guardar_carta", { p_id: c0 ? c0.id : null, p_datos: datos() });
+      if (error) { b.disabled = false; return $msg.replaceChildren(errCartas(error)); }
+      if (pedir) {
+        const { error: e2 } = await sb.rpc("solicitar_firmas_carta", { p_id: nid });
+        if (e2) { b.disabled = false; location.hash = "#/carta/" + nid; return; }
+      }
+      location.hash = "#/carta/" + nid;
+    }
+    const botones = h("div", { class: "row", style: "margin-top:18px" },
+      h("button", { type: "button", class: "btn line", onclick: previa }, "Vista previa en PDF"),
+      h("button", { type: "button", class: "btn" + (c0 && c0.estado !== "borrador" ? " nar" : ""), onclick: (ev) => guardar(ev, false) }, c0 ? "Guardar cambios" : "Guardar borrador"),
+      !c0 || c0.estado === "borrador" ? h("button", { type: "button", class: "btn nar", onclick: (ev) => guardar(ev, true) }, "Guardar y pedir firmas") : null,
+      h("a", { class: "btn line", href: c0 ? "#/carta/" + c0.id : "#/cartas" }, "Cancelar"));
+    f.append(botones);
+    render(migas, h("h1", {}, c0 ? "Editar carta" : "Redactar carta"),
+      c0 && c0.estado === "en_firma" && c0.firmantes.some(x => x.estado === "aprobada") ? h("div", { style: "margin:12px 0" }, msg("info", "Ya hay firmas aprobadas. Puedes cambiar los destinatarios y el mensaje del correo sin afectarlas; si cambias el texto, la fecha o los firmantes, se reinician.")) : null,
+      $msg, f, $prev);
+  }
+
+  async function imagenesFirmas(c, mia) {
+    // quien redactó ve las firmas aprobadas; cada firmante ve la suya
+    return Promise.all(c.firmantes.map(async fi => {
+      let ruta = fi.archivo;
+      const extra = !ruta && fi.soy_yo && mia ? { identificacion: mia.identificacion } : {};
+      if (!ruta && fi.soy_yo && mia) ruta = mia.archivo;
+      if (!ruta) return Object.assign({}, fi, { nombre: fi.nombre || fi.nombre_actual });
+      const { data, error } = await sb.storage.from("firmas").download(ruta);
+      return Object.assign({}, fi, extra, { nombre: fi.nombre || fi.nombre_actual, imagen: error || !data ? null : await data.arrayBuffer() });
+    }));
+  }
+
+  async function viewCarta(id) {
+    render(loading());
+    const { data: c, error } = await sb.rpc("carta_detalle", { p_id: id });
+    const migas = crumbs({ t: "Inicio", href: "#/" }, { t: "Cartas", href: "#/cartas" }, { t: c ? (c.consecutivo || c.asunto) : "Carta" });
+    if (error) return render(migas, errCartas(error));
+    const $msg = h("div"), $vis = h("div");
+    const yo = c.firmantes.find(x => x.soy_yo);
+    const todas = c.firmantes.length && c.firmantes.every(x => x.estado === "aprobada" && x.version === c.version);
+    let miFirma = null;
+    if (yo) { const r = await sb.rpc("mi_firma_carta"); miFirma = r.error ? null : (r.data || [])[0] || null; }
+    const ok = (t) => $msg.replaceChildren(msg("ok", t));
+    const fallo = (e) => { $msg.replaceChildren(errCartas(e)); $msg.scrollIntoView({ behavior: "smooth", block: "center" }); };
+    async function rpc(nombre, args, b) { if (b) b.disabled = true; const { error: e } = await sb.rpc(nombre, args); if (b) b.disabled = false; if (e) { fallo(e); return false; } return true; }
+
+    async function verPrevia(ev) {
+      const b = ev.currentTarget; b.disabled = true; $msg.replaceChildren();
+      try {
+        const fs = await imagenesFirmas(c, yo && yo.estado !== "aprobada" ? miFirma : null);
+        const bytes = await SIMI_CARTAS.generar(c, fs, { borrador: true });
+        $vis.replaceChildren(visorPdf(bytes, "Vista previa - " + SIMI_CARTAS.nombreArchivo(c)));
+      } catch (e) { fallo(e); }
+      b.disabled = false;
+    }
+    async function verFinal(ev, bajar) {
+      const b = ev.currentTarget; b.disabled = true;
+      const { data: b64, error: e } = await sb.rpc("carta_pdf", { p_id: c.id });
+      b.disabled = false;
+      if (e) return fallo(e);
+      const bytes = bytesDeB64(b64);
+      if (bajar) descargar(bytes, c.pdf_nombre || SIMI_CARTAS.nombreArchivo(c)); else $vis.replaceChildren(visorPdf(bytes, c.pdf_nombre || SIMI_CARTAS.nombreArchivo(c)));
+    }
+
+    // ----- tarjeta de mi firma (firmante) -----
+    let $mia = null;
+    if (yo && c.estado === "en_firma") {
+      const taCom = h("textarea", { maxlength: "1000", placeholder: "Qué hay que cambiar (le llega a quien redactó la carta)", style: "min-height:70px" });
+      const $cambios = h("div", { hidden: true }, taCom, h("div", { class: "row", style: "margin-top:8px" },
+        h("button", { type: "button", class: "btn sm danger", onclick: async (ev) => { if (await rpc("decidir_firma_carta", { p_id: c.id, p_decision: "rechazar", p_version: c.version, p_comentario: taCom.value }, ev.currentTarget)) viewCarta(id); } }, "Enviar solicitud de cambios")));
+      $mia = h("div", { class: "card", style: "margin-bottom:14px;border-color:#f1e3b0;background:#fffcf2" },
+        h("div", { class: "ct" }, "Tu firma en esta carta"),
+        yo.estado === "aprobada" ? [h("p", { style: "margin:4px 0 10px" }, "Aprobaste tu firma el ", h("b", {}, fmtFecha(yo.decidido_en)), " (versión " + yo.version + "). Si la carta cambia, tendrás que aprobarla de nuevo."),
+          h("button", { type: "button", class: "btn sm line", onclick: async (ev) => { if (!confirm("¿Retirar tu firma de esta carta?")) return; if (await rpc("decidir_firma_carta", { p_id: c.id, p_decision: "revocar", p_version: c.version }, ev.currentTarget)) viewCarta(id); } }, "Retirar mi firma")]
+        : [
+          yo.estado === "rechazada" ? h("p", { class: "small", style: "margin:4px 0" }, "Pediste cambios: «" + (yo.comentario || "") + "». Si ya está bien así, puedes aprobar.") : null,
+          !miFirma ? h("div", { style: "margin:6px 0 10px" }, msg("info", "Para aprobar, primero sube tu firma en Mi perfil."), h("p", {}, h("a", { class: "btn sm nar", href: "#/perfil" }, "Subir mi firma")))
+            : h("p", { class: "small muted", style: "margin:4px 0 10px" }, "Revisa la vista previa (allí ves tu firma en su lugar). Al aprobar, tu firma queda puesta en esta versión de la carta y se registra la fecha y hora."),
+          h("div", { class: "row" },
+            h("button", { type: "button", class: "btn sm line", onclick: verPrevia }, "Ver vista previa"),
+            miFirma ? h("button", { type: "button", class: "btn sm", onclick: async (ev) => { if (!confirm("¿Aprobar que tu firma aparezca en la carta «" + c.asunto + "»?")) return; if (await rpc("decidir_firma_carta", { p_id: c.id, p_decision: "aprobar", p_version: c.version }, ev.currentTarget)) viewCarta(id); } }, "Aprobar mi firma") : null,
+            yo.estado !== "rechazada" ? h("button", { type: "button", class: "btn sm danger", onclick: () => { $cambios.hidden = !$cambios.hidden; } }, "Pedir cambios") : null),
+          h("div", { style: "margin-top:10px" }, $cambios)]);
+    }
+
+    // ----- envío (autor) -----
+    let $envio = null;
+    if (c.soy_autor && c.estado === "en_firma" && todas) {
+      const envio = bloqueEnvio("la carta");
+      const nd = (c.destinatarios || []).length;
+      $envio = h("div", { class: "card", style: "margin-bottom:14px;border-color:#cfe5d5;background:#f6fbf7" },
+        h("div", { class: "ct" }, "Listo para enviar"),
+        h("p", { style: "margin:4px 0" }, "Todas las firmas están aprobadas. Al enviar se arma el PDF final con las firmas y sale por correo, uno por destinatario."),
+        nd ? h("p", { class: "small muted", style: "margin:4px 0" }, nd + " destinatario(s). ", h("a", { href: "#/carta/" + c.id + "/editar" }, "Cambiar destinatarios"))
+          : msg("err", "Aún no hay destinatarios. Agrégalos en «Editar» (no reinicia las firmas)."),
+        envio.nodo,
+        h("div", { class: "row", style: "margin-top:12px" }, h("button", { type: "button", class: "btn nar", disabled: !nd, onclick: async (ev) => {
+          const en = envio.valor(); if (en.error) return fallo(new Error(en.error));
+          const b = ev.currentTarget; b.disabled = true; $msg.replaceChildren(msg("info", "Armando el PDF con las firmas…"));
+          try {
+            const fs = await imagenesFirmas(c);
+            if (fs.some(x => !x.imagen)) throw new Error("No se pudo leer la firma de " + fs.filter(x => !x.imagen).map(x => x.nombre).join(", ") + ". Pídele que la vuelva a aprobar.");
+            const bytes = await SIMI_CARTAS.generar(c, fs, {});
+            const args = { p_id: c.id, p_pdf_b64: b64DeBytes(bytes), p_nombre: SIMI_CARTAS.nombreArchivo(c) };
+            if (en.iso) args.p_enviar_en = en.iso;
+            const { error: e } = await sb.rpc("programar_envio_carta", args);
+            if (e) throw e;
+            viewCarta(id);
+          } catch (e) { b.disabled = false; fallo(e); }
+        } }, envio.fuera ? "Programar envío" : "Enviar carta")));
+    }
+
+    const est = EST_CARTA[c.estado] || [c.estado, "gris"];
+    const acciones = h("div", { class: "row", style: "margin:12px 0 14px" },
+      c.tiene_pdf ? [h("button", { type: "button", class: "btn", onclick: (ev) => verFinal(ev, false) }, "Ver PDF final"), h("button", { type: "button", class: "btn line", onclick: (ev) => verFinal(ev, true) }, "Descargar PDF")]
+        : (c.estado !== "anulada" && !$mia ? h("button", { type: "button", class: "btn line", onclick: verPrevia }, "Vista previa en PDF") : null),
+      c.soy_autor && ["borrador", "en_firma"].includes(c.estado) ? h("a", { class: "btn line", href: "#/carta/" + c.id + "/editar" }, "Editar") : null,
+      c.soy_autor && c.estado === "borrador" ? h("button", { type: "button", class: "btn nar", onclick: async (ev) => { if (await rpc("solicitar_firmas_carta", { p_id: c.id }, ev.currentTarget)) viewCarta(id); } }, "Pedir firmas") : null,
+      c.soy_autor && c.estado === "programada" && !(c.destinatarios || []).some(d => d.enviado_en) ? h("button", { type: "button", class: "btn line", onclick: async (ev) => { if (!confirm("¿Cancelar el envío? La carta vuelve a quedar lista para enviar.")) return; if (await rpc("cancelar_envio_carta", { p_id: c.id }, ev.currentTarget)) viewCarta(id); } }, "Cancelar envío") : null,
+      c.soy_autor && ["borrador", "en_firma", "programada"].includes(c.estado) ? h("button", { type: "button", class: "btn danger", onclick: async (ev) => { if (!confirm(c.estado === "borrador" ? "¿Borrar este borrador?" : "¿Anular esta carta? Queda en el registro, pero ya no se podrá enviar.")) return; if (await rpc("anular_carta", { p_id: c.id }, ev.currentTarget)) { if (c.estado === "borrador") location.hash = "#/cartas"; else viewCarta(id); } } }, c.estado === "borrador" ? "Borrar" : "Anular") : null);
+
+    const firmantes = h("div", { class: "card" }, h("div", { class: "ct" }, "Firmantes (" + c.firmantes.length + ")"),
+      c.firmantes.length ? c.firmantes.map(fi => h("div", { class: "pcard" },
+        h("div", { class: "pav" }, (fi.nombre_actual || "?").replace(/^Dra?\.\s*/, "").split(" ").slice(0, 2).map(x => x[0]).join("")),
+        h("div", { style: "flex:1" },
+          h("div", { class: "row", style: "justify-content:space-between" }, h("b", {}, fi.nombre_actual + (fi.soy_yo ? " (tú)" : "")),
+            c.estado === "borrador" ? h("span", { class: "badge gris" }, "Aún no se le pide") : h("span", { class: "badge " + EST_FIRMA[fi.estado][1] }, EST_FIRMA[fi.estado][0])),
+          h("div", { class: "small muted" }, [fi.cargo, (fi.entidad || "").split("\n")[0]].filter(Boolean).join(" · ")),
+          fi.estado === "aprobada" ? h("div", { class: "small", style: "color:var(--gd)" }, "Aprobó el " + fmtFecha(fi.decidido_en) + " · versión " + fi.version) : null,
+          fi.estado === "rechazada" ? h("div", { class: "small", style: "color:var(--nard)" }, "«" + (fi.comentario || "") + "» · " + fmtFecha(fi.decidido_en)) : null,
+          !fi.tiene_firma && c.estado === "en_firma" && fi.estado !== "aprobada" ? h("div", { class: "small muted" }, "Aún no ha subido su firma a su perfil.") : null)))
+        : h("p", { class: "small muted" }, "Sin firmantes."));
+
+    const dest = c.soy_autor ? h("div", { class: "card" }, h("div", { class: "ct" }, "Destinatarios (" + (c.destinatarios || []).length + ")"),
+      (c.destinatarios || []).length ? h("div", {}, c.destinatarios.map(d => h("div", { class: "small", style: "padding:6px 0;border-top:1px solid var(--line)" },
+        h("b", {}, d.nombre || d.correo), d.nombre ? h("span", { class: "muted" }, " · " + d.correo) : null, d.miembro_id ? h("span", { class: "badge gris", style: "margin-left:6px" }, "SIMI") : null,
+        d.enviado_en ? h("span", { class: "badge", style: "margin-left:6px" }, "Enviado " + fmtFecha(d.enviado_en))
+          : d.error ? h("span", { class: "badge nar", style: "margin-left:6px" }, (d.intentos >= 3 ? "No se pudo enviar: " : "Reintentando: ") + d.error) : null)))
+        : h("p", { class: "small muted" }, "Sin destinatarios todavía.")) : null;
+
+    const registro = (c.registro || []).length ? h("div", { class: "card", style: "margin-top:14px" }, h("div", { class: "ct" }, "Registro"),
+      c.registro.map(r => h("div", { class: "small", style: "padding:6px 0;border-top:1px solid var(--line)" },
+        h("span", { class: "muted" }, fmtFecha(r.en) + " · "), h("b", {}, r.quien || "Servicio de correo"), " — " + r.accion + (r.detalle ? ": " + r.detalle : "")))) : null;
+
+    render(migas,
+      h("div", { class: "row", style: "margin-bottom:8px" }, h("span", { class: "badge " + est[1] }, est[0]), c.consecutivo ? h("span", { class: "badge gris" }, c.consecutivo) : null, c.version > 1 ? h("span", { class: "badge gris" }, "Versión " + c.version) : null),
+      h("h1", { style: "text-transform:none" }, c.asunto),
+      h("p", { class: "muted", style: "margin:6px 0 0" }, "Redactada por " + (c.autor || "—") + " · fecha de la carta: " + fechaCorta(c.fecha) + " · última edición " + fmtFecha(c.actualizado_en)),
+      c.estado === "programada" ? h("div", { style: "margin-top:12px" }, msg("info", programado(c.enviar_en) ? "Envío programado para el " + fechaEnvio(c.enviar_en) + "." : "La carta sale en el próximo minuto (dentro del horario de envío).")) : null,
+      c.estado === "enviada" ? h("div", { style: "margin-top:12px" }, msg("ok", "Enviada el " + fmtFecha(c.enviada_en) + " a " + (c.destinatarios ? c.destinatarios.filter(d => d.enviado_en).length + " destinatario(s)" : "sus destinatarios"))) : null,
+      c.soy_autor && c.estado === "en_firma" && !todas ? h("div", { style: "margin-top:12px" }, msg("info", "Esperando firmas: " + c.firmantes.filter(x => x.estado === "aprobada").length + " de " + c.firmantes.length + " aprobadas. A cada firmante le llega un aviso por correo.")) : null,
+      acciones, $msg, $mia, $envio, $vis,
+      h("div", { class: "cols2", style: "margin-top:14px" }, firmantes, dest),
+      registro);
+  }
+
+  // ---------- mi firma para cartas (Mi perfil) ----------
+  const $firmaCarta = h("div");
+  async function pintarFirmaCarta() {
+    const cab = h("div", { class: "group" }, h("h2", {}, "Mi firma para cartas"));
+    const { data, error } = await sb.rpc("mi_firma_carta");
+    if (error) return $firmaCarta.replaceChildren(cab, msg("info", faltaPanel(error) ? FALTA_CARTAS : errText(error)));
+    const actual = (data || [])[0] || null;
+    const $m = h("div"), $img = h("div", { class: "firmabox" }, actual ? h("span", { class: "small muted" }, "Cargando…") : h("span", { class: "small muted" }, "Aún no has subido tu firma."));
+    if (actual) sb.storage.from("firmas").download(actual.archivo).then(({ data: bl }) => { if (bl) $img.replaceChildren(h("img", { src: URL.createObjectURL(bl), alt: "Tu firma" })); else $img.replaceChildren(h("span", { class: "small muted" }, "No se pudo mostrar la imagen.")); });
+    let nueva = null;
+    const inFile = h("input", { type: "file", accept: "image/png,image/jpeg", style: "display:none", onchange: async () => {
+      const file = inFile.files[0]; inFile.value = ""; if (!file) return;
+      $m.replaceChildren(loading("Limpiando el fondo…"));
+      try { nueva = await SIMI_CARTAS.procesarFirma(file); $img.replaceChildren(h("img", { src: nueva.url, alt: "Nueva firma" })); $m.replaceChildren(msg("info", "Así quedará tu firma (fondo transparente). Si se ve bien, dale «Guardar firma».")); }
+      catch (e) { nueva = null; $m.replaceChildren(msg("err", e.message)); }
+    } });
+    const fm = h("form", { class: "card", onsubmit: async (ev) => {
+        ev.preventDefault(); const b = ev.submitter; $m.replaceChildren();
+        if (!nueva && !actual) return $m.replaceChildren(msg("err", "Primero elige la imagen de tu firma."));
+        b.disabled = true;
+        let ruta = null;
+        if (nueva) {
+          ruta = ME.id + "/" + Date.now() + ".png";
+          const { error: eu } = await sb.storage.from("firmas").upload(ruta, nueva.blob, { contentType: "image/png", upsert: false });
+          if (eu) { b.disabled = false; return $m.replaceChildren(msg("err", errText(eu))); }
+        }
+        const { error: eg } = await sb.rpc("guardar_firma_carta", { p_archivo: ruta, p_identificacion: fm.ident.value, p_cargo: fm.cargo.value });
+        b.disabled = false;
+        if (eg) return $m.replaceChildren(msg("err", errText(eg)));
+        if (ruta && actual) sb.storage.from("firmas").remove([actual.archivo]).catch(() => { }); // la anterior se borra si ninguna carta la usa
+        await pintarFirmaCarta();
+        $firmaCarta.querySelector("form").append(msg("ok", "Firma guardada. Ya puedes aprobar las cartas que te pidan firmar."));
+      } },
+      h("p", { class: "small muted", style: "margin:0 0 10px" }, "Tu firma es privada: solo tú la ves. Aparece en una carta únicamente cuando apruebas esa carta, y queda registro de cuándo lo hiciste. Sube una foto o escaneo de tu firma en papel blanco; el fondo se quita solo."),
+      $img,
+      h("div", { class: "row", style: "margin-top:10px" }, h("button", { type: "button", class: "btn sm line", onclick: () => inFile.click() }, actual ? "Cambiar imagen" : "Elegir imagen de mi firma"), inFile),
+      h("div", { class: "cols2" },
+        h("div", {}, h("label", {}, "Identificación bajo tu nombre (opcional)"), h("input", { name: "ident", type: "text", maxlength: "80", value: actual ? actual.identificacion || "" : "", placeholder: "CC 1234567890 de Medellín, Antioquia" }),
+          h("div", { class: "hint" }, "Sale en negrita debajo de tu nombre, como en las cartas del SIMI. Déjalo vacío si no quieres que aparezca.")),
+        h("div", {}, h("label", {}, "Cargo por defecto"), h("input", { name: "cargo", type: "text", maxlength: "120", value: actual ? actual.cargo || "" : ((window.SIMI_ROLES.R[(window.__misRoles || [])[0]] || {}).titulo || "") }),
+          h("div", { class: "hint" }, "Quien redacta lo puede ajustar en cada carta."))),
+      $m,
+      h("div", { style: "margin-top:12px" }, h("button", { class: "btn nar", type: "submit" }, "Guardar firma")));
+    $firmaCarta.replaceChildren(cab, fm);
   }
 
   // ---------- reuniones (Google Meet desde grupo.simi) ----------
