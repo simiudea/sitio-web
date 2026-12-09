@@ -547,7 +547,7 @@ body:has(#simi-ed) .asis{bottom:84px}
 <script>
 (() => {
   // Enlace de WhatsApp del semillero: pégalo aquí cuando exista (por ejemplo, https://chat.whatsapp.com/…). Vacío = botón atenuado.
-  const WHATSAPP = '';
+  const WHATSAPP = 'https://chat.whatsapp.com/LBa6y86uUkP6AhHiwu8RyK';
   const wa = document.getElementById('wa');
   if (WHATSAPP) { wa.href = WHATSAPP; wa.target = '_blank'; wa.rel = 'noopener'; }
   else { wa.classList.add('off'); wa.insertAdjacentHTML('beforeend', '<em>pronto</em>'); wa.title = 'Enlace por confirmar'; }
