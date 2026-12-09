@@ -109,8 +109,8 @@ img{max-width:100%;height:auto}
 .mapa small{font:600 12px/1.35 Montserrat,sans-serif;color:var(--gris)}
 .mapa li.pend a{border-style:dashed;border-color:#e9b99a}
 .mapa li.pend .t{color:#a3381a}.mapa li.pend .t i{background:#a3381a}
-.mapa li.intra a{background:var(--g);border-color:var(--g)}
-.mapa li.intra .t,.mapa li.intra small{color:#fff}.mapa li.intra .t i{background:#fff;color:var(--g)}
+.mapa li.intranet-t a{background:var(--g);border-color:var(--g)}
+.mapa li.intranet-t .t,.mapa li.intranet-t small{color:#fff}.mapa li.intranet-t .t i{background:#fff;color:var(--g)}
 
 /* 1. Inicio */
 .datos{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}
@@ -127,7 +127,7 @@ img{max-width:100%;height:auto}
 /* 2. Miembros */
 .org{display:grid;gap:8px;justify-items:center;text-align:center}
 .org .n{width:100%;max-width:360px;border-radius:14px;padding:10px 12px;font:800 13px/1.25 Montserrat,sans-serif;background:var(--soft);color:var(--gd)}
-.org .n.top{background:var(--g);color:#fff}
+.org .n.dir{background:var(--g);color:#fff}
 .org .n.side{background:#fff;border:1.5px dashed #b9d3bf;font-weight:700}
 .org .ln{width:2px;height:12px;background:#b9d3bf}
 .org .fila{display:grid;gap:8px;width:100%}
@@ -221,6 +221,45 @@ body:has(#simi-ed) .asis{bottom:84px}
 .asis .nota{padding:0 14px 14px;font:600 11px/1.4 Montserrat,sans-serif;color:var(--gris)}
 .asis [hidden]{display:none!important}
 
+/* ---------- Vistas: el menú abre una sección a la vez ---------- */
+.volver,.cert-mini{display:none}
+.volver{align-items:center;gap:2px;min-height:38px;padding:0 12px 0 6px;border-radius:999px;border:1.5px solid var(--line);text-decoration:none;font:800 12.5px/1 Montserrat,sans-serif;color:var(--gd);text-transform:uppercase;letter-spacing:.04em}
+.volver svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+.cert-mini{margin-left:auto;align-items:center;min-height:38px;padding:0 12px;border-radius:999px;background:var(--nar);color:#fff;text-decoration:none;font:800 11.5px/1 Montserrat,sans-serif;letter-spacing:.04em;text-transform:uppercase}
+.vista-sec .volver,.vista-sec .cert-mini{display:inline-flex}
+.vista-sec .cert-mini+.login{margin-left:0}
+.vista-sec .top .brand b{display:none}
+.vista-menu .chips{display:none}
+.vista-menu .blk{display:none}
+.vista-sec .mapa{display:none}
+.vista-sec .blk:not(.on){display:none}
+.vista-sec .blk.on{animation:entra .35s ease-out}
+@keyframes entra{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+.mapa li a{position:relative;justify-content:center;min-height:104px}
+.mapa .ir{position:absolute;right:12px;top:12px;font:900 20px/1 Montserrat,sans-serif;color:var(--g);opacity:.6}
+.mapa li.intranet-t .ir{color:#fff}
+.sigue{display:flex;justify-content:space-between;gap:10px;margin:26px 0 0;flex-wrap:wrap}
+.sigue a{flex:1 1 140px;display:flex;flex-direction:column;gap:4px;padding:12px 14px;border-radius:16px;border:1.5px solid var(--line);text-decoration:none;font:800 14px/1.2 Montserrat,sans-serif;color:var(--gd)}
+.sigue a small{font:700 10.5px/1 Montserrat,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--gris)}
+.sigue a.nx{text-align:right}
+/* Celular, menú: identidad compacta (logo en órbita al lado del nombre) */
+@media(max-width:1023px){
+  .vista-sec .idn{display:none}
+  .vista-menu .idn{display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-areas:"orb nom" "acc acc";align-items:center;gap:16px 14px;text-align:left;padding:18px 16px 4px}
+  .vista-menu .orbit{grid-area:orb;--o:min(30vw,128px);margin:12px 12px 12px 10px}
+  .vista-menu .orbit .ring::after{inset:-8px}
+  .vista-menu .nombre{grid-area:nom;margin:0}
+  .vista-menu .nombre h1{font-size:clamp(17px,4.9vw,22px)}
+  .vista-menu .nombre p{font-size:14px;margin-top:6px}
+  .vista-menu .nombre .sello{display:none}
+  .vista-menu .acc{grid-area:acc;max-width:none;width:100%}
+  .vista-menu .soc a{min-height:60px;flex-direction:row;gap:8px}
+  .vista-menu .soc a.off em{display:none}
+  .vista-menu .mapa{padding-top:18px}
+  .vista-menu .main{padding-bottom:20px}
+  .vista-sec .blk{padding-top:22px}
+}
+@media(max-width:639px){.mapa .ir{display:none}}
 /* ---------- Tableta ---------- */
 @media(min-width:640px){
   .mapa ol{grid-template-columns:repeat(3,minmax(0,1fr))}
@@ -244,27 +283,41 @@ body:has(#simi-ed) .asis{bottom:84px}
   .main{grid-column:2;padding:0 0 60px}
   .mapa,.blk{padding-left:clamp(32px,4vw,64px);padding-right:clamp(32px,4vw,64px)}
   .mapa{padding-top:30px}
-  .mapa ol{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+  .mapa ol{grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+  .vista-menu .main{min-height:calc(100vh - 0px);display:flex;flex-direction:column;justify-content:center;padding-bottom:30px}
+  .vista-menu .mapa h2{font-size:15px;margin-bottom:18px}
+  .vista-menu .mapa li a{min-height:170px;padding:26px 24px;justify-content:flex-start;border-radius:24px}
+  .vista-menu .mapa .t{font-size:22px;gap:12px}
+  .vista-menu .mapa .t i{width:40px;height:40px;font-size:17px}
+  .vista-menu .mapa small{font-size:13.5px}
+  .vista-menu .mapa li a:hover{transform:translateY(-3px);box-shadow:0 16px 34px -18px rgba(6,101,51,.45)}
+  .mapa li a{transition:transform .2s,box-shadow .2s,border-color .2s}
+  .vista-menu footer{display:none}
+  .vista-menu .top{display:none}
   .blk{padding-top:52px}
   .blk>header h2{font-size:30px}
   .num{width:50px;height:50px;font-size:21px}
   .grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;align-items:start}
   .ini-g{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:16px;align-items:start}
   .org .fila{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .org .fila.fila2{grid-template-columns:repeat(2,minmax(0,1fr))}
   footer{grid-column:2}
 }
-@media(min-width:1500px){.mapa ol{grid-template-columns:repeat(6,minmax(0,1fr))}}
+
 </style>
 </head>
 <body>
+<script>document.body.className = /^#[\w-]+/.test(location.hash) ? "vista-sec" : "vista-menu";</script>
 
 <div class="top" id="top">
   <div class="in">
-    <a class="brand" href="#inicio" aria-label="SIMI, ir al inicio"><img src="/assets/simi-logo.png" alt="" width="34" height="34"><b>SIMI</b></a>
+    <a class="volver" href="#" aria-label="Volver al menú"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Menú</a>
+    <a class="brand" href="#" aria-label="SIMI, ir al menú"><img src="/assets/simi-logo.png" alt="" width="34" height="34"><b>SIMI</b></a>
+    <a class="cert-mini" href="/ckm/certificados/">Certificados</a>
     <a class="login" href="/miembros/">Intranet</a>
   </div>
   <nav class="chips" id="chips" aria-label="Secciones">
-    <a href="#inicio"><i>1</i>Inicio</a><a href="#miembros"><i>2</i>Miembros</a><a href="#proyectos"><i>3</i>Proyectos</a><a href="#alianzas"><i>4</i>Alianzas</a><a href="#recursos" class="pend"><i>5</i>Recursos</a><a href="/miembros/"><i>6</i>Intranet</a>
+    <a href="#inicio"><i>1</i>Inicio</a><a href="#miembros"><i>2</i>Miembros</a><a href="#proyectos"><i>3</i>Proyectos</a><a href="#alianzas"><i>4</i>Alianzas</a><a href="#recursos" class="pend"><i>5</i>Recursos</a><a href="#intranet"><i>6</i>Intranet</a><a href="#contacto"><i>@</i>Contacto</a>
   </nav>
 </div>
 
@@ -302,17 +355,17 @@ body:has(#simi-ed) .asis{bottom:84px}
 </aside>
 
 <main class="main" id="contenido">
-  <div class="mapa" aria-label="Mapa del sitio">
-    <h2>Explora el SIMI</h2>
+  <nav class="mapa" id="menu" aria-label="Secciones del sitio">
+    <h2>¿A dónde quieres ir?</h2>
     <ol>
-      <li><a href="#inicio"><span class="t"><i>1</i>Inicio</span><small>Historia · Misión · Visión · Principios</small></a></li>
-      <li><a href="#miembros"><span class="t"><i>2</i>Miembros</span><small>Organigrama · Convocatorias</small></a></li>
-      <li><a href="#proyectos"><span class="t"><i>3</i>Proyectos</span><small>Académica · Comunicaciones · Investigación</small></a></li>
-      <li><a href="#alianzas"><span class="t"><i>4</i>Alianzas</span><small>Periodo 1</small></a></li>
-      <li class="pend"><a href="#recursos"><span class="t"><i>5</i>Recursos</span><small>En construcción</small></a></li>
-      <li class="intra"><a href="/miembros/"><span class="t"><i>6</i>Intranet</span><small>Espacio de miembros</small></a></li>
+      <li><a href="#inicio"><span class="t"><i>1</i>Inicio</span><small>Historia · Misión · Visión · Principios</small><span class="ir" aria-hidden="true">›</span></a></li>
+      <li><a href="#miembros"><span class="t"><i>2</i>Miembros</span><small>Organigrama · Convocatorias</small><span class="ir" aria-hidden="true">›</span></a></li>
+      <li><a href="#proyectos"><span class="t"><i>3</i>Proyectos</span><small>Académica · Comunicaciones · Investigación</small><span class="ir" aria-hidden="true">›</span></a></li>
+      <li><a href="#alianzas"><span class="t"><i>4</i>Alianzas</span><small>Mineros · Futuros Residentes · CTO · ACMI</small><span class="ir" aria-hidden="true">›</span></a></li>
+      <li class="pend"><a href="#recursos"><span class="t"><i>5</i>Recursos</span><small>En construcción</small><span class="ir" aria-hidden="true">›</span></a></li>
+      <li class="intranet-t"><a href="#intranet"><span class="t"><i>6</i>Intranet</span><small>Espacio de miembros</small><span class="ir" aria-hidden="true">›</span></a></li>
     </ol>
-  </div>
+  </nav>
 
   <section class="blk" id="inicio">
     <header><span class="num">1</span><div><h2>Inicio</h2><p>Quiénes somos</p></div></header>
@@ -341,16 +394,16 @@ body:has(#simi-ed) .asis{bottom:84px}
         <h3>Organigrama</h3>
         <p>Estructura organizacional propuesta para 2027-1.</p>
         <div class="org">
-          <div class="n top">Asamblea General de Integrantes</div>
+          <div class="n dir">Asamblea General de Integrantes</div>
           <div class="ln"></div>
-          <div class="n top">Coordinación General</div>
-          <div class="fila" style="max-width:560px">
+          <div class="n dir">Coordinación General</div>
+          <div class="fila fila2" style="max-width:560px">
             <div class="n side">Consejo Superior</div>
             <div class="n side">Docente tutor · asesoría</div>
           </div>
           <div class="n">Oficina de Asuntos Generales</div>
           <div class="ln"></div>
-          <div class="n top">Vicecoordinación General</div>
+          <div class="n dir">Vicecoordinación General</div>
           <div class="ln"></div>
           <div class="fila">
             <div class="dep"><b>Transparencia y Trazabilidad</b><ul><li>Informes a la Vicecoordinación</li><li>Tesorería</li><li>Relaciones Externas</li></ul></div>
@@ -491,16 +544,33 @@ body:has(#simi-ed) .asis{bottom:84px}
     }
   } catch (e) {}
 
-  // Sección activa en la barra numerada
+  // Vistas: sin ancla se ve el menú; con ancla (#inicio, #miembros…) solo esa sección.
+  const blks = [...document.querySelectorAll('section.blk')];
+  const nombre = (b) => (b.querySelector('h2') || {}).textContent || '';
+  const visibles = () => blks.filter((b) => !b.classList.contains('simi-sec-off'));
+  blks.forEach((b) => { const d = document.createElement('div'); d.className = 'sigue'; d.setAttribute('data-no-edit', ''); b.append(d); });
   const chips = [...document.querySelectorAll('#chips a[href^="#"]')];
-  const byId = Object.fromEntries(chips.map((a) => [a.getAttribute('href').slice(1), a]));
-  const io = new IntersectionObserver((es) => es.forEach((e) => {
-    if (!e.isIntersecting || !byId[e.target.id]) return;
-    chips.forEach((a) => a.classList.toggle('on', a === byId[e.target.id]));
-    const c = byId[e.target.id], bar = document.getElementById('chips');
-    if (bar.scrollWidth > bar.clientWidth) bar.scrollTo({ left: c.offsetLeft - 14, behavior: 'smooth' });
-  }), { rootMargin: '-45% 0px -50% 0px' });
-  Object.keys(byId).forEach((id) => { const s = document.getElementById(id); if (s) io.observe(s); });
+  function mostrar() {
+    const id = decodeURIComponent(location.hash.slice(1));
+    const el = id && document.getElementById(id);
+    const blk = el && el.closest('section.blk');
+    document.body.className = blk ? 'vista-sec' : 'vista-menu';
+    blks.forEach((b) => b.classList.toggle('on', b === blk));
+    if (blk) {
+      chips.forEach((a) => a.classList.toggle('on', a.getAttribute('href') === '#' + blk.id));
+      const on = chips.find((a) => a.classList.contains('on')), bar = document.getElementById('chips');
+      if (on && bar.scrollWidth > bar.clientWidth) bar.scrollTo({ left: on.offsetLeft - 60, behavior: 'smooth' });
+      const v = visibles(), k = v.indexOf(blk), prev = v[k - 1], next = v[k + 1];
+      blk.querySelector('.sigue').innerHTML = (prev ? '<a href="#' + prev.id + '"><small>‹ Anterior</small>' + nombre(prev) + '</a>' : '<a href="#"><small>‹ Volver</small>Menú</a>') + (next ? '<a class="nx" href="#' + next.id + '"><small>Siguiente ›</small>' + nombre(next) + '</a>' : '');
+      scrollTo(0, el === blk ? 0 : el.getBoundingClientRect().top + scrollY - 120);
+      document.title = nombre(blk).trim() + ' · SIMI';
+    } else { scrollTo(0, 0); document.title = 'SIMI · Semillero de Investigación en Medicina Interna · UdeA'; }
+  }
+  addEventListener('hashchange', mostrar);
+  // Menú y «Volver» limpian el ancla sin dejar «#» en la dirección
+  document.addEventListener('click', (e) => { const a = e.target.closest('a[href="#"]'); if (!a) return; e.preventDefault(); history.pushState(null, '', location.pathname + location.search); mostrar(); });
+  addEventListener('popstate', mostrar);
+  mostrar();
 
   // Asistente orientador: respuestas guiadas (sin servidor ni claves)
   const $ = (id) => document.getElementById(id);
