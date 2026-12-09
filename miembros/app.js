@@ -453,11 +453,14 @@
           `<text x="10.16" y="${yy + 0.165}" text-anchor="end" dominant-baseline="middle" font-size="0.082" font-weight="700" fill="${n ? NAR : Y}">${n ? n + " ✓" : "—"}</text></a>`;
       });
     });
+    // Oficina de Perlas Clínicas (depende del Comité Académico)
+    s += ln(10.4, 1.95, 10.62, 1.95, G, 0.026);
+    s += box("of-perlas-clinicas", 10.62, 1.64, 0.86, 0.62, ["Oficina de", "Perlas", "Clínicas"], { fill: L, size: 0.092 }) + cuenta("of-perlas-clinicas", 11.05, 2.42);
     // leyenda
     s += ln(0.65, 6.82, 1.05, 6.82) + `<text x="1.12" y="6.84" font-size="0.085" fill="${Y}" dominant-baseline="middle">Autoridad y reporte</text>`;
     s += ln(2.75, 6.82, 3.15, 6.82, Y, 0.015, 1) + `<text x="3.22" y="6.84" font-size="0.085" fill="${Y}" dominant-baseline="middle">Asesoría (sin línea de mando)</text>`;
     s += ln(5.55, 6.82, 5.95, 6.82, G, 0.035) + `<text x="6.02" y="6.84" font-size="0.085" fill="${Y}" dominant-baseline="middle">Eje operativo de la Vicecoordinación</text>`;
-    return `<svg viewBox="0.5 1.1 10.0 5.95" role="img" aria-label="Organigrama del SIMI" font-family="Montserrat, Arial, sans-serif" xmlns="http://www.w3.org/2000/svg">${s}</svg>`;
+    return `<svg viewBox="0.5 1.1 11.1 5.95" role="img" aria-label="Organigrama del SIMI" font-family="Montserrat, Arial, sans-serif" xmlns="http://www.w3.org/2000/svg">${s}</svg>`;
   }
 
   // Lista del organigrama para pantallas pequeñas
@@ -697,7 +700,7 @@
   }
   const ROL_GRUPOS = [
     ["Dirección y asesoría", ["coord-general", "vice-general", "consejo", "rep-asamblea", "docente-tutor"]],
-    ["Oficinas", ["of-asuntos-generales", "of-informes", "of-tesoreria", "of-relaciones-externas", "of-permanencia", "of-gestion-documental", "of-asuntos-comites"]],
+    ["Oficinas", ["of-asuntos-generales", "of-informes", "of-tesoreria", "of-relaciones-externas", "of-permanencia", "of-gestion-documental", "of-asuntos-comites", "of-perlas-clinicas"]],
     ["Comité Académico", ["academico-coord", "academico-vice", "academico-delegados"]],
     ["Comité de Investigación", ["investigacion-coord", "investigacion-vice", "investigacion-delegados"]],
     ["Comité de Comunicaciones", ["redes-coord", "redes-vice", "redes-delegados"]]

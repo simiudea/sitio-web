@@ -233,6 +233,39 @@
       entregables: "Parrilla de contenidos; sitio web actualizado; métricas de alcance.",
       lineas: ["Instagram", "Sitio web", "Diseño", "WhatsApp"] }
   ];
+  // Oficina de Perlas Clínicas: depende del Comité Académico (se designa, no se vota).
+  // Su fin es articular al SIMI con Perlas Clínicas de la Facultad de Medicina UdeA.
+  R["of-perlas-clinicas"] = {
+    titulo: "Oficina de Perlas Clínicas", nivel: "Oficina", cargo: "of-perlas-clinicas", padre: "comite-academico",
+    depende: "Comité Académico",
+    proposito: "Articular al SIMI con Perlas Clínicas, el proyecto pedagógico de la Facultad de Medicina de la Universidad de Antioquia (perlasclinicas.medicinaudea.co), para que el semillero aporte, aproveche y difunda contenidos de medicina interna con respaldo institucional.",
+    composicion: "Una persona. Periodo de un año.",
+    funciones: [
+      "Establecer y mantener el contacto con el equipo de Perlas Clínicas de la Facultad, y proponerle un plan de trabajo conjunto (alcance, formatos, revisión y créditos), con el aval de la Coordinación General.",
+      "Proponer, con la coordinación del Comité Académico, temas y casos de medicina interna que el semillero pueda aportar a Perlas Clínicas en sus formatos (artículos, videos y pódcast).",
+      "Acompañar la preparación de esos contenidos según el principio de Perlas Clínicas: información concreta, sencilla, confiable y significativa, con fuente citada y revisión docente.",
+      "Llevar al semillero el material de Perlas Clínicas como apoyo para sesiones académicas, clubes de revista y casos clínicos.",
+      "Coordinar con el Comité de Comunicaciones la difusión de las perlas en las que participe el SIMI.",
+      "Registrar cada producto publicado con su enlace del Repositorio Institucional UdeA, para que cuente como divulgación pública de la ciencia en los informes del semillero y en el CvLAC de sus autores."
+    ],
+    entregables: "Propuesta de articulación con Perlas Clínicas (primer mes del periodo); calendario conjunto de contenidos; registro de productos publicados con su enlace; informe semestral a la Oficina de Informes.",
+    trabaja: "Comité Académico, docente tutor, Relaciones Externas, Comité de Comunicaciones, Informes, Gestión Documental.",
+    justificacion: "Perlas Clínicas nació en la medicina interna, como el blog del profesor Julián Ramírez, y hoy es un proyecto de la Facultad dirigido a estudiantes y médicos, que publica en el Repositorio Institucional UdeA. Articularnos con él le da al SIMI respaldo institucional, visibilidad y productos de apropiación social del conocimiento verificables.",
+    objetivos: [
+      "Formalizar la articulación del SIMI con Perlas Clínicas de la Facultad de Medicina.",
+      "Que integrantes del semillero participen en contenidos publicados por Perlas Clínicas.",
+      "Aprovechar el material de Perlas Clínicas en la formación del semillero."
+    ],
+    responsabilidades: [
+      "No comprometer al SIMI con terceros sin el aval de la Coordinación General; la correspondencia formal sale por Relaciones Externas.",
+      "Respetar los lineamientos editoriales de Perlas Clínicas y los créditos de autoría.",
+      "No entregar ningún contenido sin revisión académica y con su fuente citada.",
+      "Reportar cada semestre los productos logrados a la Oficina de Informes y archivarlos con Gestión Documental."
+    ],
+    requisitos: REQ + " Se valora el interés por la docencia y la divulgación en medicina interna.",
+    asignacion: "Cualquier integrante puede postularse aquí. No se vota: se designa entre los postulados, a propuesta de la coordinación del Comité Académico y con el aval del Consejo Superior. Periodo de un año."
+  };
+
   COMITES.forEach(c => {
     const lineasTxt = c.lineas.length ? c.lineas.join(" · ") : "Se definen con el plan de trabajo del comité.";
     R[c.k] = {
@@ -368,6 +401,7 @@
     "comite-comunicaciones": { justificacion: "Lo que el semillero hace solo suma si se conoce. Este comité cuida la imagen del SIMI y lleva sus actividades a la comunidad.", objetivos: ["Difundir a tiempo cada actividad del semillero.", "Mantener una identidad visual coherente.", "Hacer crecer la audiencia del SIMI en redes y en el sitio web."] }
   };
   Object.keys(EXTRA).forEach(k => Object.assign(R[k], EXTRA[k]));
+  R["comite-academico"].hijos.push("of-perlas-clinicas");
   Object.keys(EXTRA_COMITE).forEach(k => Object.assign(R[k], EXTRA_COMITE[k]));
   ["academico", "investigacion", "redes"].forEach(p => {
     Object.assign(R[p + "-coord"], {
@@ -408,7 +442,7 @@
     ["Coordinación General", ["of-asuntos-generales"]],
     ["Departamento de Transparencia y Trazabilidad", ["of-informes", "of-tesoreria", "of-relaciones-externas"]],
     ["Departamento de Crecimiento Semillerista", ["of-permanencia", "of-gestion-documental", "of-asuntos-comites"]],
-    ["Comité Académico", ["academico-coord", "academico-vice", "academico-delegados"]],
+    ["Comité Académico", ["academico-coord", "academico-vice", "academico-delegados", "of-perlas-clinicas"]],
     ["Comité de Investigación", ["investigacion-coord", "investigacion-vice", "investigacion-delegados"]],
     ["Comité de Comunicaciones", ["redes-coord", "redes-vice", "redes-delegados"]]
   ];
@@ -418,7 +452,7 @@
     "of-asuntos-generales": "Oficina de Asuntos Generales", "of-informes": "Oficina de Informes a la Vicecoordinación",
     "of-tesoreria": "Oficina de Tesorería", "of-relaciones-externas": "Oficina de Relaciones Externas",
     "of-permanencia": "Oficina de Permanencia", "of-gestion-documental": "Oficina de Gestión Documental",
-    "of-asuntos-comites": "Oficina de Asuntos de Comités"
+    "of-asuntos-comites": "Oficina de Asuntos de Comités", "of-perlas-clinicas": "Oficina de Perlas Clínicas"
   };
   ["academico", "investigacion", "redes"].forEach(p => {
     CORTO[p + "-coord"] = "Coordinador(a)"; CORTO[p + "-vice"] = "Vicecoordinador(a)"; CORTO[p + "-delegados"] = "Delegados (3 cupos)";

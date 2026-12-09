@@ -48,7 +48,7 @@ insert into public.buzones (clave, dependencia, correo_publico, correo_base, rol
   ('comiteacademico',          'Comité Académico',                          'comiteacademico@simiudea.com',          'simi.comiteacademico@gmail.com',          '{academico-coord,academico-vice,academico-delegados}', 110),
   ('comiteinvestigacion',      'Comité de Investigación',                   'comiteinvestigacion@simiudea.com',      'simi.comiteinvestigacion@gmail.com',      '{investigacion-coord,investigacion-vice,investigacion-delegados}', 120),
   ('comitecomunicaciones',     'Comité de Comunicaciones',                  'comitecomunicaciones@simiudea.com',     'simi.comitecomunicaciones@gmail.com',     '{redes-coord,redes-vice,redes-delegados}', 130),
-  ('perlasclinicas',           'Oficina de Perlas Clínicas',                'perlasclinicas@simiudea.com',           'simi.perlasclinicas@gmail.com',           '{}', 140)
+  ('perlasclinicas',           'Oficina de Perlas Clínicas',                'perlasclinicas@simiudea.com',           'simi.perlasclinicas@gmail.com',           '{of-perlas-clinicas}', 140)
 on conflict (clave) do update set dependencia = excluded.dependencia, roles = excluded.roles, orden = excluded.orden;
 
 -- ---------- Coordinación: ver todo ----------
