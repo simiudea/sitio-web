@@ -228,7 +228,7 @@
           can("elecciones") ? h("a", { class: "tile oro", href: "#/admin" }, h("div", { class: "k" }, "Elecciones"), h("h2", {}, "Postulaciones, votación y designaciones"), h("p", {}, "Abrir o cerrar, publicar resultados y designar oficinas.")) : null,
           can("tareas") ? h("a", { class: "tile nar", href: "#/bandeja/nueva" }, h("div", { class: "k" }, "Comunicación"), h("h2", {}, "Enviar tarea o comunicado"), h("p", {}, "A una oficina, un comité, la Vicecoordinación, el Consejo Superior o una persona.")) : null,
           puedeCartas() ? h("a", { class: "tile oro", href: "#/cartas/nueva" }, h("div", { class: "k" }, "Cartas"), h("h2", {}, "Redactar carta"), h("p", {}, "Con membrete, firmas aprobadas por cada firmante y envío por correo con el PDF.")) : null,
-          can("textos") ? h("a", { class: "tile", href: "../" }, h("div", { class: "k" }, "Sitio web"), h("h2", {}, "Editar textos del sitio"), h("p", {}, "En simiudea.com aparece el botón «✎ Editar textos».")) : null)] : null,
+          can("textos") ? h("a", { class: "tile", href: "../" }, h("div", { class: "k" }, "Sitio web"), h("h2", {}, "Editar el sitio"), h("p", {}, "En simiudea.com aparece el botón «✎ Editar página»: textos, formato y ocultar o mostrar secciones.")) : null)] : null,
       h("div", { class: "group" }, h("h2", {}, "Semillero")),
       h("div", { class: "grid" },
         h("a", { class: "tile nar", href: "#/bandeja" }, h("div", { class: "k" }, "Comunicación"), h("h2", {}, "Mi bandeja"), h("p", {}, "Tareas, comunicados y puntos para el Consejo Superior dirigidos a ti o a tus cargos. "), $nb),
@@ -684,7 +684,7 @@
   function errPanel(e) { return msg(faltaPanel(e) ? "info" : "err", faltaPanel(e) ? FALTA_PANEL : errText(e)); }
   function can(p) { return !!ME && (ME.es_admin || (ME.permisos || []).indexOf(p) >= 0); }
   const PERMISOS = [
-    ["textos", "Editar textos del sitio", "Puede cambiar textos y formato de las páginas públicas."],
+    ["textos", "Editar el sitio", "Puede cambiar textos y formato, y ocultar o mostrar secciones de las páginas públicas."],
     ["tareas", "Enviar tareas y comunicados", "Puede asignar tareas y enviar comunicados o puntos al Consejo Superior."],
     ["estadisticas", "Ver el panel de estadísticas", "Ve inscritos, cuentas, certificados, postulaciones y bandeja."],
     ["miembros", "Gestionar miembros y cargos", "Agrega o edita miembros y les asigna cargos en el directorio."],
@@ -850,7 +850,7 @@
       h("div", { class: "grid" },
         can("elecciones") ? h("a", { class: "tile oro", href: "#/admin" }, h("div", { class: "k" }, "Elecciones"), h("h2", {}, "Postulaciones, votación y designaciones"), h("p", {}, "Abrir o cerrar, publicar resultados y designar oficinas.")) : null,
         can("miembros") ? h("a", { class: "tile", href: "#/miembros" }, h("div", { class: "k" }, "Personas"), h("h2", {}, "Miembros, cargos y permisos"), h("p", {}, "Agregar miembros, asignar cargos y dar permisos.")) : null,
-        can("textos") ? h("a", { class: "tile nar", href: "../" }, h("div", { class: "k" }, "Sitio web"), h("h2", {}, "Editar textos del sitio"), h("p", {}, "Abre simiudea.com y usa el botón «✎ Editar textos».")) : null));
+        can("textos") ? h("a", { class: "tile nar", href: "../" }, h("div", { class: "k" }, "Sitio web"), h("h2", {}, "Editar el sitio"), h("p", {}, "Abre simiudea.com y usa el botón «✎ Editar página» (textos y secciones).")) : null));
   }
 
   async function viewPanelCuentas() {

@@ -1,8 +1,10 @@
 /* SIMI · Edición del sitio para la coordinación.
    - Para todos los visitantes: aplica los textos y formatos guardados en Supabase (tabla "textos").
-   - Para quien tiene el permiso «textos» y sesión iniciada en /miembros: botón «Editar textos».
+   - Para quien tiene el permiso «textos» y sesión iniciada en /miembros: botón «Editar página» (textos y secciones).
    Cada cambio se guarda con una huella del texto original: si la página cambia y ese texto ya no
-   coincide, el cambio no se aplica (así nunca cae en el lugar equivocado). */
+   coincide, el cambio no se aplica (así nunca cae en el lugar equivocado).
+   Secciones: cada <section> de la página se puede ocultar o volver a mostrar desde el modo edición.
+   Se guarda en la misma tabla con clave «seccion:#id» (o «seccion:<ruta>» si no tiene id) y estilo {h:true}. */
 (function () {
   "use strict";
   var URL = "https://rxtptnjesbvxnqnulgqo.supabase.co";
@@ -11,7 +13,9 @@
   var CDN = "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2";
   var PAGE = (location.pathname.replace(/index\.html$/, "") || "/");
   var INLINE = { B: 1, STRONG: 1, I: 1, EM: 1, U: 1, BR: 1, A: 1, SPAN: 1, SMALL: 1, SUP: 1, SUB: 1, MARK: 1 };
-  var SKIP = "script,style,noscript,svg,canvas,iframe,video,audio,select,textarea,input,button,form,[data-no-edit],#simi-ed";
+  var SKIP = "script,style,noscript,svg,canvas,iframe,video,audio,select,textarea,input,button,form,[data-no-edit],#simi-ed,#simi-sec";
+  var SEC = "seccion:";
+  var LSS = "simi-secciones:" + PAGE;
   var COLORES = { v: "#066533", o: "#9a7400", n: "#1d241f", g: "#5a625c", b: "#ffffff", r: "#D9661A" };
   var ALIN = { l: "left", c: "center", r: "right", j: "justify" };
 
@@ -99,6 +103,35 @@
     el.classList.toggle("simi-oculto", !!(e.h && editando));
   }
 
+  // ---------- secciones ocultas ----------
+  var OCULTAS = {}; // "seccion:…" -> true
+  (function () {
+    var css = document.createElement("style");
+    css.textContent = ".simi-sec-off{display:none!important}";
+    document.head.appendChild(css);
+  })();
+  function secciones() {
+    return Array.prototype.filter.call(document.querySelectorAll("section"), function (el) {
+      return !el.closest("#simi-ed,#simi-sec") && !(el.parentElement && el.parentElement.closest("section"));
+    });
+  }
+  function claveSec(el) { return SEC + (el.id ? "#" + el.id : ruta(el)); }
+  function nombreSec(el) {
+    var h = el.querySelector("h1,h2,h3");
+    return norm(el.getAttribute("aria-label") || (h && h.textContent) || el.id || "Sección sin título").slice(0, 70);
+  }
+  function aplicarSecciones(editando) {
+    secciones().forEach(function (el) {
+      var oc = !!OCULTAS[claveSec(el)];
+      el.classList.toggle("simi-sec-off", oc && !editando);
+      el.classList.toggle("simi-sec-oculta", oc && !!editando);
+      if (el.id) document.querySelectorAll('nav a[href="#' + el.id + '"]').forEach(function (a) { a.classList.toggle("simi-sec-off", oc && !editando); });
+    });
+  }
+  try { (JSON.parse(localStorage.getItem(LSS) || "[]") || []).forEach(function (k) { OCULTAS[k] = true; }); } catch (e) { }
+  aplicarSecciones(false);
+  function recordarSecciones() { try { localStorage.setItem(LSS, JSON.stringify(Object.keys(OCULTAS))); } catch (e) { } }
+
   // ---------- 1. estado original y aplicación de lo guardado ----------
   var ORIG = {};   // ruta -> { html, h, base }
   var ESTILO = {}; // ruta -> estilo guardado
@@ -118,7 +151,13 @@
         .then(function (r2) { return r2.ok ? r2.json() : []; });
     })
     .then(function (filas) {
-      (filas || []).forEach(function (f) {
+      if (!Array.isArray(filas)) return;
+      OCULTAS = {};
+      filas.forEach(function (f) { if (f.clave.indexOf(SEC) === 0 && f.estilo && f.estilo.h === true) OCULTAS[f.clave] = true; });
+      if (!document.querySelector("#simi-ed .simi-bar")) aplicarSecciones(false);
+      recordarSecciones();
+      filas.forEach(function (f) {
+        if (f.clave.indexOf(SEC) === 0) return;
         var el = ubicar(f.clave), o = ORIG[f.clave];
         if (!el || !o || o.h !== f.orig_hash) return;
         el.innerHTML = limpiar(f.html);
@@ -164,12 +203,44 @@
       "[data-simi-ed]:hover{outline-color:#D9661A;background:rgba(242,201,76,.12)}" +
       "[data-simi-ed]:focus{outline:2px solid #D9661A;background:rgba(242,201,76,.18)}" +
       "[data-simi-ed].simi-cambio{outline:2px solid #3b864e}" +
-      ".simi-oculto{opacity:.35}";
+      ".simi-oculto{opacity:.35}" +
+      "section.simi-sec-oculta{opacity:.38!important;outline:3px dashed #D9661A;outline-offset:-3px;background-image:repeating-linear-gradient(135deg,rgba(217,102,26,.07) 0 14px,transparent 14px 28px)!important}" +
+      "#simi-sec{position:absolute;left:0;top:0;width:0;height:0;z-index:2147482990}" +
+      "#simi-sec .tab{position:absolute;display:flex;align-items:center;gap:8px;background:#fff;border:2px solid #D9661A;border-radius:999px;padding:4px 4px 4px 12px;box-shadow:0 6px 18px rgba(0,0,0,.16);font:700 12px Montserrat,Arial,sans-serif;color:#1d241f;white-space:nowrap;max-width:min(92vw,560px);text-transform:none;letter-spacing:0}" +
+      "#simi-sec .tab span{overflow:hidden;text-overflow:ellipsis}#simi-sec .tab em{font-style:normal;color:#D9661A;font-weight:800}" +
+      "#simi-sec .tab button{border:0;border-radius:999px;padding:6px 12px;font:800 11px Montserrat,Arial,sans-serif;letter-spacing:.05em;text-transform:uppercase;cursor:pointer;color:#fff;background:#D9661A}" +
+      "#simi-sec .tab.off{background:#fbe9dc}#simi-sec .tab.off button{background:#3b864e}#simi-sec .tab.cambio{border-color:#3b864e}";
     document.head.appendChild(css);
     var caja = document.createElement("div"); caja.id = "simi-ed"; document.body.appendChild(caja);
-    var editando = false, cambios = {}, foco = null, previo = {}, estPrevio = {};
+    var editando = false, cambios = {}, foco = null, previo = {}, estPrevio = {}, secPrevio = {}, capa = null;
 
-    function nCambios() { return Object.keys(cambios).length; }
+    function nCambios() { return Object.keys(cambios).length + Object.keys(secPrevio).length; }
+    function pintarSecciones() {
+      if (!capa) return;
+      capa.innerHTML = "";
+      secciones().forEach(function (el) {
+        var k = claveSec(el), oc = !!OCULTAS[k], r = el.getBoundingClientRect();
+        if (!r.height) return;
+        var t = document.createElement("div"); t.className = "tab" + (oc ? " off" : "") + ((k in secPrevio) ? " cambio" : "");
+        t.style.left = Math.max(8, r.left + window.scrollX + 12) + "px";
+        t.style.top = (r.top + window.scrollY + 10) + "px";
+        var n = document.createElement("span");
+        n.innerHTML = "Sección: <b></b>" + (oc ? " · <em>oculta</em>" : "");
+        n.querySelector("b").textContent = nombreSec(el);
+        t.appendChild(n);
+        t.appendChild(boton(oc ? "Mostrar sección" : "Ocultar sección", "", function () {
+          if (k in secPrevio) { if (secPrevio[k] === !oc) delete secPrevio[k]; } else secPrevio[k] = oc;
+          if (oc) delete OCULTAS[k]; else OCULTAS[k] = true;
+          aplicarSecciones(true); pintarSecciones();
+          dibujar(oc ? "La sección volverá a verse al guardar." : "La sección se ocultará a los visitantes al guardar.");
+        }, false, oc ? "Volver a mostrar esta sección a los visitantes" : "Ocultar toda esta sección a los visitantes"));
+        capa.appendChild(t);
+      });
+    }
+    var reubicar = null;
+    function programarPintado() { clearTimeout(reubicar); reubicar = setTimeout(pintarSecciones, 120); }
+    window.addEventListener("resize", programarPintado);
+    if (window.ResizeObserver) new ResizeObserver(programarPintado).observe(document.body);
     function est(r) { return ESTILO[r] || (ESTILO[r] = {}); }
     function marcar(el) { cambios[el.getAttribute("data-simi-ed")] = el; el.classList.add("simi-cambio"); }
     function boton(t, cls, fn, dis, title) {
@@ -190,12 +261,12 @@
     }
     function dibujar(aviso) {
       caja.innerHTML = "";
-      if (!editando) { caja.appendChild(boton("✎ Editar textos", "bt", entrar)); return; }
+      if (!editando) { caja.appendChild(boton("✎ Editar página", "bt", entrar)); return; }
       var bar = document.createElement("div"); bar.className = "simi-bar";
       var st = document.createElement("div"); st.className = "simi-st";
       st.textContent = "Modo edición · " + nCambios() + (nCambios() === 1 ? " cambio" : " cambios");
       var sm = document.createElement("span");
-      sm.textContent = aviso || (foco ? "Escribe sobre el texto o usa los controles de formato." : "Haz clic en un texto para editarlo. Ctrl+B negrita · Ctrl+I cursiva.");
+      sm.textContent = aviso || (foco ? "Escribe sobre el texto o usa los controles de formato." : "Haz clic en un texto para editarlo. Para ocultar o mostrar una sección completa, usa su etiqueta naranja.");
       st.appendChild(sm); bar.appendChild(st);
       bar.appendChild(boton("Guardar", "bt g", guardar, !nCambios()));
       bar.appendChild(boton("Descartar", "bt l", descartar, !nCambios()));
@@ -234,7 +305,9 @@
         el.setAttribute("data-simi-ed", r); el.setAttribute("contenteditable", "true"); el.setAttribute("spellcheck", "true");
         if (ESTILO[r] && ORIG[r]) aplicarEstilo(el, ORIG[r].base, ESTILO[r], true);
       });
-      editando = true; dibujar();
+      editando = true; aplicarSecciones(true);
+      capa = document.createElement("div"); capa.id = "simi-sec"; document.body.appendChild(capa);
+      pintarSecciones(); dibujar();
     }
     function salir() {
       if (nCambios() && !confirm("Tienes cambios sin guardar. ¿Salir y descartarlos?")) return;
@@ -244,7 +317,9 @@
         el.removeAttribute("contenteditable"); el.removeAttribute("data-simi-ed"); el.removeAttribute("spellcheck"); el.classList.remove("simi-cambio");
         if (ORIG[r]) aplicarEstilo(el, ORIG[r].base, ESTILO[r], false);
       });
-      editando = false; foco = null; dibujar();
+      editando = false; foco = null; aplicarSecciones(false);
+      if (capa) { capa.remove(); capa = null; }
+      dibujar();
     }
     document.addEventListener("focusin", function (e) {
       var el = e.target.closest && e.target.closest("[data-simi-ed]");
@@ -289,7 +364,9 @@
         if (ORIG[r]) aplicarEstilo(el, ORIG[r].base, ESTILO[r], editando);
         el.classList.remove("simi-cambio");
       });
-      cambios = {}; previo = {}; estPrevio = {};
+      Object.keys(secPrevio).forEach(function (k) { if (secPrevio[k]) OCULTAS[k] = true; else delete OCULTAS[k]; });
+      cambios = {}; previo = {}; estPrevio = {}; secPrevio = {};
+      aplicarSecciones(editando); pintarSecciones();
       if (silencio !== true) dibujar("Cambios descartados.");
     }
     function guardar() {
@@ -300,6 +377,10 @@
         if (norm(html) === norm(limpiar(o.html)) && !Object.keys(e).length) borrar.push(r);
         else upserts.push({ pagina: PAGE, clave: r, html: html, orig_hash: o.h, estilo: e });
       });
+      Object.keys(secPrevio).forEach(function (k) {
+        if (OCULTAS[k]) upserts.push({ pagina: PAGE, clave: k, html: "", orig_hash: "seccion", estilo: { h: true } });
+        else borrar.push(k);
+      });
       dibujar("Guardando…");
       var tareas = [];
       if (upserts.length) tareas.push(sb.from("textos").upsert(upserts, { onConflict: "pagina,clave" }));
@@ -308,7 +389,8 @@
         var err = rs.filter(function (x) { return x && x.error; })[0];
         if (err) return dibujar(/schema cache|textos|estilo/i.test(err.error.message) ? "No se pudo guardar: falta activar el panel en Supabase (archivo «SIMI - activar panel y edicion.sql»)." : "No se pudo guardar: " + err.error.message);
         Object.keys(cambios).forEach(function (r) { cambios[r].classList.remove("simi-cambio"); });
-        cambios = {}; previo = {}; estPrevio = {};
+        cambios = {}; previo = {}; estPrevio = {}; secPrevio = {};
+        recordarSecciones(); pintarSecciones();
         dibujar("Guardado. Ya lo ven todos los visitantes.");
       });
     }
