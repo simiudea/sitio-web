@@ -10,6 +10,25 @@
 <meta property="og:image" content="https://simiudea.com/assets/simi-membrete.png">
 <link rel="icon" href="favicon.png">
 <script>document.documentElement.classList.add('js')</script>
+<script>
+/* Versión de la página pública: A = esta página, B = /b/. La elige la Coordinación General en /miembros → Mi perfil
+   (tabla «textos», página «/_config/», clave «version-publica»). Para ver la A aunque esté elegida la B: /?version=a */
+(function(){
+  if (/[?&]version=a\b/i.test(location.search)) return;
+  var K = 'simi-version-publica', d = document.documentElement, v = null, t;
+  function irB(){ try{ sessionStorage.setItem('simi-desde-raiz','1'); }catch(e){} location.replace('/b/' + location.hash); }
+  try { v = localStorage.getItem(K); } catch(e){}
+  if (v === 'B') return irB();
+  if (!v) { d.style.visibility = 'hidden'; t = setTimeout(function(){ d.style.visibility = ''; }, 1200); }
+  fetch('https://rxtptnjesbvxnqnulgqo.supabase.co/rest/v1/textos?select=html&pagina=eq./_config/&clave=eq.version-publica', { headers: { apikey: 'sb_publishable_wiGxtkGgCsDMos9mDTIQgQ_9xCEAM0V' } })
+    .then(function(r){ return r.ok ? r.json() : []; })
+    .then(function(f){
+      var n = f && f[0] && f[0].html === 'B' ? 'B' : 'A';
+      try { localStorage.setItem(K, n); } catch(e){}
+      if (n === 'B') irB(); else { clearTimeout(t); d.style.visibility = ''; }
+    }, function(){ clearTimeout(t); d.style.visibility = ''; });
+})();
+</script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700;800;900&family=Tinos:ital,wght@0,400;0,700;1,400&family=Playfair+Display:ital,wght@0,700;0,900;1,700&family=Roboto+Condensed:wght@400;700&display=swap" rel="stylesheet">
 <style>

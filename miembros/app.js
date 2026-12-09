@@ -1095,11 +1095,44 @@
       $msg, f,
       h("p", { class: "small muted" }, "Para cambiar tu nombre o correo, escríbele a la coordinación."),
       ME.es_admin ? h("a", { class: "tile nar", href: "#/buzones", style: "display:block;margin:14px 0" }, h("div", { class: "k" }, "Correo @simiudea.com"), h("h2", {}, "Buzones de las dependencias"), h("p", {}, "Correo público, correo base y quién tiene acceso. Da acceso a cada encargado y le llega el aviso a su bandeja.")) : null,
+      puedeVersion() ? $version : null,
       $misBuzones, $firmaCarta, $firmas);
+    if (puedeVersion()) pintarVersion();
     pintarMisBuzones($misBuzones);
     pintarFirmaCarta();
     pintarFirmas();
   }
+  // ---------- versión de la página pública (Coordinación General) ----------
+  // Se guarda en la tabla «textos» (página «/_config/», clave «version-publica», html «A» o «B»): la lee simiudea.com al cargar.
+  function puedeVersion() { return !!ME && (ME.es_admin || (window.__misRoles || []).indexOf("coord-general") >= 0); }
+  const $version = h("div");
+  async function pintarVersion() {
+    const { data, error } = await sb.from("textos").select("html,actualizado_en").eq("pagina", "/_config/").eq("clave", "version-publica").maybeSingle();
+    const actual = data && data.html === "B" ? "B" : "A";
+    const $m = h("div");
+    const opcion = (v, titulo, desc, ver) => h("label", { class: "opt" },
+      h("input", { type: "radio", name: "verpub", value: v, checked: actual === v }),
+      h("span", {}, h("b", {}, titulo), actual === v ? h("span", { class: "badge", style: "margin-left:8px" }, "Publicada") : null,
+        h("span", { class: "small muted", style: "display:block" }, desc, " ", h("a", { href: ver, target: "_blank", rel: "noopener" }, "Ver ↗"))));
+    const form = h("form", { class: "card", onsubmit: async (ev) => {
+        ev.preventDefault();
+        const v = form.verpub.value; if (v === actual) return $m.replaceChildren(msg("info", "Esa versión ya está publicada."));
+        const b = ev.submitter; b.disabled = true;
+        const { error: e } = await sb.from("textos").upsert({ pagina: "/_config/", clave: "version-publica", html: v, orig_hash: "-" }, { onConflict: "pagina,clave" });
+        b.disabled = false;
+        if (e) return $m.replaceChildren(msg("err", /row-level|permission|policy/i.test(e.message) ? "Para cambiar la versión necesitas el permiso «Editar el sitio»." : errText(e)));
+        try { localStorage.setItem("simi-version-publica", v); } catch (x) { }
+        pintarVersion();
+      } },
+      h("p", { class: "small muted", style: "margin-top:0" }, "Elige qué versión ve el público en simiudea.com. El cambio es inmediato y se puede revertir cuando quieras."),
+      opcion("A", "Versión A · la actual", "Portada del Simposio CKM, ponentes, aliados y el SIMI.", "/?version=a"),
+      opcion("B", "Versión B · nueva", "Identidad del SIMI, botón naranja de certificados, secciones numeradas y asistente orientador. Pensada para celular.", "/b/"),
+      h("div", { style: "margin-top:12px" }, h("button", { class: "btn nar", type: "submit" }, "Publicar versión elegida")),
+      data && data.actualizado_en ? h("p", { class: "small muted", style: "margin:10px 0 0" }, "Último cambio: " + fechaEnvio(data.actualizado_en)) : null,
+      error ? msg("err", errText(error)) : null, $m);
+    $version.replaceChildren(h("div", { class: "group" }, h("h2", {}, "Versión de la página pública")), form);
+  }
+
   const $firmas = h("div");
   async function pintarFirmas() {
     const { data, error } = await sb.rpc("mis_firmas");
