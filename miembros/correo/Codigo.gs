@@ -32,7 +32,7 @@
 
 var SUPABASE_URL = 'https://rxtptnjesbvxnqnulgqo.supabase.co';
 var PORTAL = 'https://simiudea.com/miembros/';
-var REMITENTE = 'SEMILLERO DE INVESTIGACIÓN EN MEDICINA INTERNA - UNIVERSIDAD DE ANTIOQUIA';
+var REMITENTE = 'Semillero de Investigación en Medicina Interna, Universidad de Antioquia';
 var ZONA = 'America/Bogota';
 var FRANJA = ['06:30', '19:30']; // horario de envío
 var SITIO = 'https://simiudea.com/';

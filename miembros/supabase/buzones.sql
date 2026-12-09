@@ -157,3 +157,8 @@ grant execute on function public.admin_buzones(), public.admin_buzon_editar(text
 
 -- comunicaciones@ quedó reemplazada por comitecomunicaciones@
 delete from public.remitentes where correo = 'comunicaciones@simiudea.com';
+
+-- contacto@simiudea.com: remitente general del sitio (preseleccionado en «Enviar desde»)
+insert into public.remitentes (correo, nombre, orden, activo)
+values ('contacto@simiudea.com', 'contacto@simiudea.com (general)', 1, true)
+on conflict (correo) do update set activo = true, orden = 1, nombre = excluded.nombre;
