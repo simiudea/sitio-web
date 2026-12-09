@@ -222,7 +222,7 @@ footer{text-align:center;color:var(--gris);font-size:12px;padding:18px 16px 32px
 <script src="pdf-lib.min.js"></script>
 <script src="fontkit.umd.min.js"></script>
 <script src="qrcode.js"></script>
-<script src="cert.js"></script>
+<script src="cert.js?v=2"></script>
 <script>
 {
   const $ = (id) => document.getElementById(id);
@@ -364,7 +364,8 @@ footer{text-align:center;color:var(--gris);font-size:12px;padding:18px 16px 32px
       const order = Object.keys(ROLES);
       certs.sort((x, y) => order.indexOf(x.r) - order.indexOf(y.r));
       const first = certs[0].n.replace(/^Dra?\.\s+/, '').split(' ')[0];
-      $('rt').textContent = '¡Listo, ' + first + '! ' + (certs.length > 1 ? 'Estos son tus ' + certs.length + ' certificados' : 'Este es tu certificado');
+      $('rt').textContent = certs[0].r === 'patrocinador' ? '¡Listo! Este es el reconocimiento de ' + certs[0].n
+        : '¡Listo, ' + first + '! ' + (certs.length > 1 ? 'Estos son tus ' + certs.length + ' certificados' : 'Este es tu certificado');
       $('rm').textContent = certs[0].n + ' · ' + certs[0].t + ' ' + certs[0].d;
       blobs.splice(0).forEach((u) => URL.revokeObjectURL(u));
       list.replaceChildren();
