@@ -1,0 +1,535 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>SIMI · Semillero de Investigación en Medicina Interna · UdeA</title>
+<meta name="description" content="SIMI, Semillero de Investigación en Medicina Interna de la Universidad de Antioquia: quiénes somos, miembros, proyectos, alianzas, certificados del Simposio CKM e intranet.">
+<meta property="og:title" content="SIMI · Semillero de Investigación en Medicina Interna · UdeA">
+<meta property="og:description" content="Proyectos, alianzas, certificados del Simposio CKM y espacio de miembros.">
+<meta property="og:image" content="https://simiudea.com/assets/simi-membrete.png">
+<meta name="theme-color" content="#066533">
+<link rel="icon" href="/favicon.png">
+<script>document.documentElement.classList.add('js')</script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700;800;900&family=Tinos:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+/* Versión B de la página pública (simiudea.com). Mobile-first.
+   Se publica en "/" cuando la Coordinación General la elige en /miembros → Mi perfil.
+   Rutas absolutas (/assets/…) porque al llegar desde "/" la dirección vuelve a mostrarse como simiudea.com. */
+:root{color-scheme:light;--v:#066533;--g:#3b864e;--gd:#2a6a3b;--oro:#F2C94C;--nar:#D9661A;--nard:#bf5614;--ink:#1d241f;--gris:#5a625c;--soft:#f3f8f4;--line:#dfe8e1;--r:22px}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:70px;-webkit-text-size-adjust:100%}
+body{margin:0;background:#fff;color:var(--ink);font:17px/1.6 Tinos,"Times New Roman",serif;overflow-x:clip}
+h1,h2,h3,h4{font-family:Montserrat,system-ui,sans-serif;color:var(--gd);line-height:1.15;margin:0;text-wrap:balance}
+a{color:inherit}
+img{max-width:100%;height:auto}
+.mont{font-family:Montserrat,system-ui,sans-serif}
+:focus-visible{outline:3px solid var(--oro);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+
+/* ---------- Barra superior (celular) ---------- */
+.top{position:sticky;top:0;z-index:30;background:rgba(255,255,255,.97);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.top .in{display:flex;align-items:center;gap:10px;padding:8px 14px;padding-top:max(8px,env(safe-area-inset-top))}
+.top .brand{display:flex;align-items:center;gap:8px;text-decoration:none}
+.top .brand img{width:34px;height:34px}
+.top .brand b{font:900 18px/1 Montserrat,sans-serif;color:var(--g);letter-spacing:.04em}
+.top .login{margin-left:auto;display:inline-flex;align-items:center;gap:6px;min-height:38px;padding:0 14px;border-radius:999px;background:var(--g);color:#fff;text-decoration:none;font:800 12px/1 Montserrat,sans-serif;letter-spacing:.05em;text-transform:uppercase}
+.chips{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:2px 14px 10px;scroll-snap-type:x proximity}
+.chips::-webkit-scrollbar{display:none}
+.chips a{flex:none;scroll-snap-align:start;display:inline-flex;align-items:center;gap:7px;min-height:38px;padding:0 14px 0 6px;border-radius:999px;border:1.5px solid var(--line);background:#fff;text-decoration:none;font:700 13px/1 Montserrat,sans-serif;color:var(--ink);white-space:nowrap}
+.chips a i{font-style:normal;display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--soft);color:var(--g);font:900 12px/1 Montserrat,sans-serif}
+.chips a.on{border-color:var(--g);background:var(--g);color:#fff}
+.chips a.on i{background:#fff;color:var(--g)}
+.chips a.pend{color:#a3381a;border-style:dashed}
+.chips a.pend i{background:#fbe9dc;color:#a3381a}
+
+/* ---------- Columna de identidad ---------- */
+.idn{background:linear-gradient(180deg,var(--soft),#fff 92%);padding:26px 18px 30px;text-align:center}
+.orbit{--o:min(54vw,225px);position:relative;width:var(--o);aspect-ratio:1;margin:14px auto 34px}
+.orbit .ring{position:absolute;inset:0;border-radius:50%;border:2.5px solid var(--g);background:radial-gradient(circle,#fff 0 56%,rgba(59,134,78,.06) 57% 100%)}
+.orbit .ring::after{content:"";position:absolute;inset:-12px;border-radius:50%;border:1.5px dashed rgba(59,134,78,.35)}
+.orbit .core{position:absolute;inset:25%;border-radius:50%;background:#fff;box-shadow:0 14px 34px -14px rgba(6,101,51,.45);display:grid;place-items:center}
+.orbit .core img{width:86%;height:auto}
+.orbit .sat{position:absolute;inset:0;animation:spin 80s linear infinite}
+.orbit .sat a,.orbit .sat span{position:absolute;left:50%;top:50%;width:21%;aspect-ratio:1;margin:-10.5% 0 0 -10.5%;border-radius:50%;background:#fff;border:1.5px solid var(--line);box-shadow:0 6px 16px -8px rgba(0,0,0,.3);display:grid;place-items:center;transform:rotate(var(--a)) translate(calc(var(--o)*.5)) rotate(calc(-1*var(--a)))}
+.orbit .sat img{width:72%;height:72%;object-fit:contain;animation:spin 80s linear infinite reverse}
+@keyframes spin{to{transform:rotate(360deg)}}
+.acc{display:grid;gap:10px;max-width:420px;margin:0 auto}
+.cert-btn{display:flex;align-items:center;gap:14px;text-align:left;padding:14px 18px;border-radius:18px;background:var(--nar);color:#fff;text-decoration:none;box-shadow:0 12px 26px -12px rgba(217,102,26,.75);position:relative;overflow:hidden}
+.cert-btn::after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 30%,rgba(255,255,255,.28) 45%,transparent 60%);transform:translateX(-100%);animation:brillo 4.5s ease-in-out 1.2s infinite}
+@keyframes brillo{0%,70%{transform:translateX(-100%)}100%{transform:translateX(100%)}}
+.cert-btn:hover{background:var(--nard)}
+.cert-btn svg{flex:none;width:34px;height:34px;fill:none;stroke:#fff;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.cert-btn b{display:block;font:900 17px/1.15 Montserrat,sans-serif;letter-spacing:.03em;text-transform:uppercase}
+.cert-btn small{display:block;font:600 13px/1.3 Montserrat,sans-serif;opacity:.92;margin-top:3px}
+.cert-btn .go{margin-left:auto;font:900 22px/1 Montserrat,sans-serif}
+.soc{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.soc a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:72px;padding:10px 6px;border-radius:16px;border:1.5px solid var(--line);background:#fff;text-decoration:none;font:800 12px/1.1 Montserrat,sans-serif;letter-spacing:.04em;text-transform:uppercase;color:var(--gd)}
+.soc a:hover{border-color:var(--g)}
+.soc svg{width:26px;height:26px;fill:none;stroke:var(--g);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.soc a.wa svg{stroke:#1f9d55}
+.soc a.off{opacity:.55}
+.soc a.off em{font:600 10px/1 Montserrat,sans-serif;text-transform:none;letter-spacing:0;color:var(--gris)}
+.nombre{margin:22px auto 0;max-width:420px}
+.nombre h1{font:900 clamp(22px,6.4vw,30px)/1.12 Montserrat,sans-serif;color:var(--g);text-transform:uppercase;letter-spacing:.01em}
+.nombre p{margin:8px 0 0;font:italic 400 17px/1.4 Tinos,serif;color:var(--gris)}
+.nombre .sello{display:inline-block;margin-top:10px;font:700 11.5px/1 Montserrat,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--gd);background:#fff;border:1px solid var(--line);border-radius:999px;padding:8px 12px}
+
+/* ---------- Contenido ---------- */
+.main{padding:0 0 110px}
+.blk{padding:34px 18px 8px}
+.blk>header{display:flex;align-items:center;gap:12px;margin-bottom:16px}
+.num{flex:none;display:grid;place-items:center;width:42px;height:42px;border-radius:50%;border:2.5px solid var(--g);color:var(--g);font:900 18px/1 Montserrat,sans-serif;background:#fff}
+.blk>header h2{font:900 24px/1.1 Montserrat,sans-serif;text-transform:uppercase;letter-spacing:.02em}
+.blk>header p{margin:2px 0 0;font:600 13px/1.3 Montserrat,sans-serif;color:var(--gris)}
+.card{background:#fff;border:1.5px solid var(--line);border-radius:var(--r);padding:18px}
+.card h3{font:800 16px/1.25 Montserrat,sans-serif;color:var(--gd);text-transform:uppercase;letter-spacing:.05em;margin-bottom:8px}
+.card p{margin:0 0 10px}
+.card p:last-child{margin-bottom:0}
+.stack{display:grid;gap:12px}
+.tag{display:inline-block;font:800 10.5px/1 Montserrat,sans-serif;letter-spacing:.08em;text-transform:uppercase;border-radius:999px;padding:6px 9px;background:var(--soft);color:var(--gd);vertical-align:middle}
+.tag.pend{background:#fbe9dc;color:#a3381a}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:0 20px;border-radius:999px;font:800 13px/1 Montserrat,sans-serif;letter-spacing:.05em;text-transform:uppercase;text-decoration:none;background:var(--g);color:#fff;border:2px solid var(--g)}
+.btn:hover{background:var(--gd);border-color:var(--gd)}
+.btn.line{background:#fff;color:var(--g)}
+.btn.line:hover{background:var(--soft)}
+.btn.nar{background:var(--nar);border-color:var(--nar)}
+.btn.nar:hover{background:var(--nard);border-color:var(--nard)}
+.acts{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+
+/* Mapa (navegación numerada del boceto) */
+.mapa{padding:26px 18px 6px}
+.mapa h2{font:800 13px/1 Montserrat,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--gris);margin-bottom:12px}
+.mapa ol{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.mapa li a{display:flex;flex-direction:column;gap:6px;height:100%;padding:14px;border-radius:18px;border:1.5px solid var(--line);background:#fff;text-decoration:none}
+.mapa li a:hover{border-color:var(--g)}
+.mapa .t{display:flex;align-items:center;gap:8px;font:900 15px/1.1 Montserrat,sans-serif;color:var(--gd);text-transform:uppercase}
+.mapa .t i{font-style:normal;display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--g);color:#fff;font-size:13px}
+.mapa small{font:600 12px/1.35 Montserrat,sans-serif;color:var(--gris)}
+.mapa li.pend a{border-style:dashed;border-color:#e9b99a}
+.mapa li.pend .t{color:#a3381a}.mapa li.pend .t i{background:#a3381a}
+.mapa li.intra a{background:var(--g);border-color:var(--g)}
+.mapa li.intra .t,.mapa li.intra small{color:#fff}.mapa li.intra .t i{background:#fff;color:var(--g)}
+
+/* 1. Inicio */
+.datos{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}
+.datos div{background:var(--soft);border-radius:16px;padding:12px 8px;text-align:center}
+.datos b{display:block;font:900 15px/1.1 Montserrat,sans-serif;color:var(--v)}
+.datos span{display:block;font:600 11px/1.3 Montserrat,sans-serif;color:var(--gris);margin-top:4px}
+.foto{margin:0;border-radius:var(--r);overflow:hidden;position:relative}
+.foto img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover}
+.foto figcaption{position:absolute;left:0;right:0;bottom:0;padding:26px 14px 10px;background:linear-gradient(transparent,rgba(0,0,0,.65));color:#fff;font:700 11.5px/1.35 Montserrat,sans-serif;letter-spacing:.05em;text-transform:uppercase}
+.mv{border-left:5px solid var(--g)}
+.mv.vis{border-left-color:var(--oro)}
+.pend-box{border-style:dashed;border-color:#e9b99a;background:#fffaf6}
+
+/* 2. Miembros */
+.org{display:grid;gap:8px;justify-items:center;text-align:center}
+.org .n{width:100%;max-width:360px;border-radius:14px;padding:10px 12px;font:800 13px/1.25 Montserrat,sans-serif;background:var(--soft);color:var(--gd)}
+.org .n.top{background:var(--g);color:#fff}
+.org .n.side{background:#fff;border:1.5px dashed #b9d3bf;font-weight:700}
+.org .ln{width:2px;height:12px;background:#b9d3bf}
+.org .fila{display:grid;gap:8px;width:100%}
+.org .dep{border:1.5px solid var(--line);border-radius:16px;padding:12px;text-align:left;background:#fff}
+.org .dep b{display:block;font:800 13px/1.25 Montserrat,sans-serif;color:var(--gd);text-transform:uppercase;letter-spacing:.04em;margin-bottom:6px}
+.org .dep ul{margin:0;padding-left:18px;font:600 13px/1.45 Montserrat,sans-serif;color:var(--gris)}
+.team{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.team article{border:1.5px solid var(--line);border-radius:18px;padding:14px 12px}
+.team h4{font:800 11.5px/1.25 Montserrat,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--g);margin-bottom:8px}
+.team p{margin:0;font:700 14px/1.35 Montserrat,sans-serif}
+.team p+p{margin-top:6px}
+
+/* 3. Proyectos */
+.pj{border-top:6px solid var(--g)}
+.pj.com{border-top-color:var(--oro)}
+.pj.inv{border-top-color:var(--v)}
+.pj .ic{width:46px;height:46px;border-radius:50%;background:var(--g);display:grid;place-items:center;margin-bottom:10px}
+.pj.com .ic{background:#c99a00}.pj.inv .ic{background:var(--v)}
+.pj .ic svg{width:24px;height:24px;fill:none;stroke:#fff;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.items{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:8px}
+.items li{display:flex;align-items:center;gap:10px;padding:11px 12px;border-radius:14px;background:var(--soft);font:700 14px/1.3 Montserrat,sans-serif;color:var(--ink)}
+.items li::before{content:"";flex:none;width:8px;height:8px;border-radius:50%;background:var(--g)}
+.items li>a,.items li>span{display:block;flex:1;text-decoration:none}
+.items li:has(>a)::after{content:"→";color:var(--g);font-weight:900}
+.items li small{display:block;font-weight:600;font-size:12px;color:var(--gris);margin-top:2px}
+.items li small .tag{margin-top:4px}
+.items.sub{margin-top:6px}
+.lin{margin-top:14px}
+.lin>b{display:block;font:800 12px/1 Montserrat,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--v)}
+.ckmk{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.ckmk span{font:700 11.5px/1 Montserrat,sans-serif;background:#fff;border:1px solid var(--line);border-radius:999px;padding:7px 9px;color:var(--gd)}
+
+/* 4. Alianzas */
+.ali{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.ali div{border:1.5px solid var(--line);border-radius:18px;padding:14px 10px;display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:10px;text-align:center;background:#fff}
+.ali img{height:62px;width:auto;max-width:100%;object-fit:contain}
+.ali b{font:700 12.5px/1.25 Montserrat,sans-serif;color:var(--ink)}
+.per{display:inline-flex;align-items:center;gap:8px;font:800 12px/1 Montserrat,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:#fff;background:var(--g);border-radius:999px;padding:9px 14px;margin-bottom:12px}
+
+/* 5. Recursos */
+.rec{display:grid;gap:10px}
+.rec div{border:1.5px dashed #e9b99a;background:#fffaf6;border-radius:18px;padding:14px 16px;display:flex;align-items:center;gap:12px}
+.rec b{font:800 15px/1.2 Montserrat,sans-serif;color:var(--ink)}
+.rec small{display:block;font:600 12px/1.3 Montserrat,sans-serif;color:#a3381a;margin-top:2px}
+.rec .q{flex:none;width:36px;height:36px;border-radius:50%;background:#fbe9dc;color:#a3381a;display:grid;place-items:center;font:900 16px Montserrat,sans-serif}
+
+/* 6. Intranet */
+.intra{background:var(--v);color:#fff;border:0;display:grid;gap:12px}
+.intra h3{color:var(--oro)}
+.intra p{color:#e3efe6}
+.intra ul{margin:0;padding:0;list-style:none;display:flex;flex-wrap:wrap;gap:6px}
+.intra li{font:700 12px/1 Montserrat,sans-serif;border:1px solid rgba(255,255,255,.3);border-radius:999px;padding:8px 10px}
+
+/* Contacto y pie */
+.clist{display:grid;gap:10px}
+.clist a,.clist div{display:flex;align-items:center;gap:12px;padding:14px 16px;border-radius:18px;background:var(--soft);text-decoration:none}
+.clist svg{flex:none;width:28px;height:28px;fill:none;stroke:var(--g);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.clist b{display:block;font:800 14.5px/1.25 Montserrat,sans-serif;color:var(--gd);word-break:break-word}
+.clist small{color:var(--gris);font-size:14px}
+footer{margin-top:34px}
+footer .logos{display:flex;justify-content:center;align-items:center;gap:18px 28px;flex-wrap:wrap;padding:24px 18px}
+footer .logos img{height:48px;width:auto}
+footer .bar{background:var(--g);color:#fff;text-align:center;font:700 11px/1.5 Montserrat,sans-serif;letter-spacing:.08em;text-transform:uppercase;padding:16px 16px calc(16px + env(safe-area-inset-bottom))}
+footer .bar a{color:#fff}
+
+/* Asistente IA orientador (versión preliminar, sin servidor) */
+.asis{position:fixed;right:14px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:40;display:flex;flex-direction:column;align-items:flex-end;gap:10px;font-family:Montserrat,sans-serif}
+body:has(#simi-ed) .asis{bottom:84px}
+.asis .fab{display:flex;align-items:center;gap:10px;border:0;cursor:pointer;background:#fff;border-radius:999px;padding:6px;box-shadow:0 10px 28px -10px rgba(0,0,0,.4);border:1.5px solid var(--line)}
+.asis .fab .lbl{display:none;font:800 12px/1.15 Montserrat,sans-serif;color:var(--gd);text-transform:uppercase;letter-spacing:.06em;text-align:left;padding-right:4px}
+.asis .fab .lbl small{display:block;font:600 11px/1.2 Montserrat,sans-serif;color:var(--gris);text-transform:none;letter-spacing:0}
+.asis .av{width:46px;height:46px;border-radius:50%;background:var(--g);display:grid;place-items:center;position:relative}
+.asis .av svg{width:30px;height:30px;fill:#fff}
+.asis .av::after{content:"IA";position:absolute;right:-3px;top:-3px;background:var(--oro);color:#1E2A24;font:900 9.5px/1 Montserrat,sans-serif;border-radius:999px;padding:4px 5px;border:2px solid #fff}
+.asis .burbuja{max-width:260px;background:#fff;border:1.5px solid var(--line);border-radius:18px 18px 4px 18px;padding:12px 14px;font:600 13px/1.4 Montserrat,sans-serif;color:var(--ink);box-shadow:0 10px 28px -14px rgba(0,0,0,.35);position:relative}
+.asis .burbuja button{position:absolute;right:6px;top:4px;border:0;background:none;font-size:18px;line-height:1;color:var(--gris);cursor:pointer;padding:4px}
+.asis .panel{width:min(360px,calc(100vw - 28px));max-height:min(70vh,560px);overflow:auto;background:#fff;border-radius:22px;box-shadow:0 22px 50px -16px rgba(0,0,0,.45);border:1.5px solid var(--line)}
+.asis .panel header{display:flex;align-items:center;gap:10px;padding:14px 14px 12px;background:var(--g);color:#fff;border-radius:20px 20px 0 0;position:sticky;top:0}
+.asis .panel header b{display:block;font:800 14px/1.2 Montserrat,sans-serif}
+.asis .panel header small{display:block;font:600 11.5px/1.2 Montserrat,sans-serif;opacity:.85}
+.asis .panel header button{margin-left:auto;border:0;background:rgba(255,255,255,.18);color:#fff;border-radius:50%;width:32px;height:32px;font-size:18px;cursor:pointer}
+.asis .panel .av{width:38px;height:38px;background:#fff}.asis .panel .av svg{width:22px;height:22px;fill:var(--g)}.asis .panel .av::after{display:none}
+.asis .msgs{padding:14px;display:grid;gap:10px}
+.asis .m{max-width:88%;padding:10px 12px;border-radius:16px;font:600 13.5px/1.45 Montserrat,sans-serif}
+.asis .m.bot{background:var(--soft);color:var(--ink);border-bottom-left-radius:4px}
+.asis .m.yo{background:var(--g);color:#fff;justify-self:end;border-bottom-right-radius:4px}
+.asis .m a{color:var(--nar);font-weight:800}
+.asis .ops{display:flex;flex-wrap:wrap;gap:6px;padding:0 14px 14px}
+.asis .ops button{border:1.5px solid var(--g);background:#fff;color:var(--gd);border-radius:999px;padding:8px 11px;font:700 12.5px/1.2 Montserrat,sans-serif;cursor:pointer;text-align:left}
+.asis .ops button:hover{background:var(--soft)}
+.asis .nota{padding:0 14px 14px;font:600 11px/1.4 Montserrat,sans-serif;color:var(--gris)}
+.asis [hidden]{display:none!important}
+
+/* ---------- Tableta ---------- */
+@media(min-width:640px){
+  .mapa ol{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .ali{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .team{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .rec{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .clist{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .org .fila{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+  .asis .fab .lbl{display:block}
+}
+/* ---------- PC: identidad fija a la izquierda, mapa y contenido a la derecha ---------- */
+@media(min-width:1024px){
+  body{display:grid;grid-template-columns:minmax(360px,32vw) minmax(0,1fr)}
+  .top{grid-column:2;grid-row:1}
+  .top .in{display:none}
+  .chips{padding:12px 32px;overflow:visible;flex-wrap:wrap}
+  .idn{grid-column:1;grid-row:1/span 3;position:sticky;top:0;height:100vh;height:100dvh;overflow:auto;display:flex;flex-direction:column;justify-content:center;padding:36px 34px;border-right:1px solid var(--line)}
+  .orbit{--o:min(24vw,330px);margin-bottom:28px}
+  .nombre h1{font-size:clamp(22px,1.9vw,30px)}
+  .main{grid-column:2;padding:0 0 60px}
+  .mapa,.blk{padding-left:clamp(32px,4vw,64px);padding-right:clamp(32px,4vw,64px)}
+  .mapa{padding-top:30px}
+  .mapa ol{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+  .blk{padding-top:52px}
+  .blk>header h2{font-size:30px}
+  .num{width:50px;height:50px;font-size:21px}
+  .grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;align-items:start}
+  .ini-g{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:16px;align-items:start}
+  .org .fila{grid-template-columns:repeat(4,minmax(0,1fr))}
+  footer{grid-column:2}
+}
+@media(min-width:1500px){.mapa ol{grid-template-columns:repeat(6,minmax(0,1fr))}}
+</style>
+</head>
+<body>
+
+<div class="top" id="top">
+  <div class="in">
+    <a class="brand" href="#inicio" aria-label="SIMI, ir al inicio"><img src="/assets/simi-logo.png" alt="" width="34" height="34"><b>SIMI</b></a>
+    <a class="login" href="/miembros/">Intranet</a>
+  </div>
+  <nav class="chips" id="chips" aria-label="Secciones">
+    <a href="#inicio"><i>1</i>Inicio</a><a href="#miembros"><i>2</i>Miembros</a><a href="#proyectos"><i>3</i>Proyectos</a><a href="#alianzas"><i>4</i>Alianzas</a><a href="#recursos" class="pend"><i>5</i>Recursos</a><a href="/miembros/"><i>6</i>Intranet</a>
+  </nav>
+</div>
+
+<aside class="idn" aria-label="Semillero de Investigación en Medicina Interna">
+  <div class="orbit" aria-hidden="true">
+    <div class="ring"></div>
+    <div class="sat">
+      <span style="--a:-90deg"><img src="/assets/udea.png" alt=""></span>
+      <span style="--a:-45deg"><img src="/assets/medinterna.png" alt=""></span>
+      <span style="--a:0deg"><img src="/assets/redsin.png" alt=""></span>
+      <span style="--a:45deg"><img src="/assets/acmi.png" alt=""></span>
+      <span style="--a:90deg"><img src="/assets/gic.png" alt=""></span>
+      <span style="--a:135deg"><img src="/assets/imigucc.png" alt=""></span>
+      <span style="--a:180deg"><img src="/assets/noches.png" alt=""></span>
+      <span style="--a:225deg"><img src="/assets/acp.png" alt=""></span>
+    </div>
+    <div class="core"><img src="/assets/simi-logo.png" alt="" width="548" height="548"></div>
+  </div>
+  <div class="acc">
+    <a class="cert-btn" href="/ckm/certificados/">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M7 8.5h10M7 12h6"/><circle cx="16.5" cy="17" r="2.6"/><path d="M15 19.2 14.2 22l2.3-1.2 2.3 1.2-.8-2.8"/></svg>
+      <span><b>Certificados Simposio</b><small>I Simposio CKM · descarga el tuyo con tu documento</small></span><span class="go" aria-hidden="true">›</span>
+    </a>
+    <div class="soc">
+      <a href="#contacto"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M3.5 7l8.5 6 8.5-6"/></svg>Contacto</a>
+      <a class="wa" id="wa" href="#contacto"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1.3-3.9A8 8 0 1 1 8 18.8z"/><path d="M9 8.6c0 3.3 3 6.4 6.4 6.4l1.1-1.6-2-1-1 .8a5 5 0 0 1-2.7-2.7l.8-1-1-2z"/></svg>WhatsApp</a>
+      <a href="https://www.instagram.com/simiudea/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="5"/><circle cx="12" cy="12" r="3.5"/><path d="M16.8 7.2h.01"/></svg>Instagram</a>
+    </div>
+  </div>
+  <div class="nombre">
+    <h1>Semillero de Investigación en Medicina Interna</h1>
+    <p>Punto de partida para quienes empiezan, propulsor para quienes ya avanzaron.</p>
+    <span class="sello">Facultad de Medicina · Universidad de Antioquia</span>
+  </div>
+</aside>
+
+<main class="main" id="contenido">
+  <div class="mapa" aria-label="Mapa del sitio">
+    <h2>Explora el SIMI</h2>
+    <ol>
+      <li><a href="#inicio"><span class="t"><i>1</i>Inicio</span><small>Historia · Misión · Visión · Principios</small></a></li>
+      <li><a href="#miembros"><span class="t"><i>2</i>Miembros</span><small>Organigrama · Convocatorias</small></a></li>
+      <li><a href="#proyectos"><span class="t"><i>3</i>Proyectos</span><small>Académica · Comunicaciones · Investigación</small></a></li>
+      <li><a href="#alianzas"><span class="t"><i>4</i>Alianzas</span><small>Periodo 1</small></a></li>
+      <li class="pend"><a href="#recursos"><span class="t"><i>5</i>Recursos</span><small>En construcción</small></a></li>
+      <li class="intra"><a href="/miembros/"><span class="t"><i>6</i>Intranet</span><small>Espacio de miembros</small></a></li>
+    </ol>
+  </div>
+
+  <section class="blk" id="inicio">
+    <header><span class="num">1</span><div><h2>Inicio</h2><p>Quiénes somos</p></div></header>
+    <div class="ini-g">
+      <div class="stack">
+        <div class="card" id="historia">
+          <h3>Historia</h3>
+          <p>El SIMI está adscrito al Departamento de Medicina Interna de la Facultad de Medicina de la Universidad de Antioquia. La Vicerrectoría de Investigación lo reconoce con el serial SI-0290 desde 2023, y hace parte activa de la Red de Semilleros de Investigación.</p>
+          <p>Nos organizamos en comités, con coordinadores, delegados y miembros generales, para que cada persona tenga una razón de ser en el grupo y un camino claro para crecer. El 1 de diciembre de 2026 realizamos el I Simposio Cardiorrenometabólico.</p>
+          <div class="datos"><div><b>SI-0290</b><span>Vicerrectoría de Investigación</span></div><div><b>Desde 2023</b><span>Depto. de Medicina Interna</span></div><div><b>RedSIN</b><span>Red de Semilleros</span></div></div>
+        </div>
+        <div class="grid2 stack">
+          <div class="card mv" id="mision"><h3>Misión</h3><p>Servir de punto de partida para quienes empiezan en la medicina interna y de propulsor para quienes ya han avanzado.</p></div>
+          <div class="card mv vis" id="vision"><h3>Visión</h3><p>Un grupo inclusivo y diverso, referencia en medicina interna en la Facultad, en Medellín, en Antioquia, en Colombia y en América Latina.</p></div>
+        </div>
+        <div class="card pend-box" id="principios"><h3>Principios <span class="tag pend">Por publicar</span></h3><p>Los principios del semillero se publicarán aquí.</p></div>
+      </div>
+      <figure class="foto"><img src="/assets/simi-equipo.jpg" alt="Integrantes del SIMI en el XXIX Congreso Nacional de Medicina Interna" width="940" height="705" loading="lazy"><figcaption>Integrantes del SIMI en el XXIX Congreso Nacional de Medicina Interna</figcaption></figure>
+    </div>
+  </section>
+
+  <section class="blk" id="miembros">
+    <header><span class="num">2</span><div><h2>Miembros</h2><p>Organigrama y convocatorias</p></div></header>
+    <div class="stack">
+      <div class="card" id="organigrama">
+        <h3>Organigrama</h3>
+        <p>Estructura organizacional propuesta para 2027-1.</p>
+        <div class="org">
+          <div class="n top">Asamblea General de Integrantes</div>
+          <div class="ln"></div>
+          <div class="n top">Coordinación General</div>
+          <div class="fila" style="max-width:560px">
+            <div class="n side">Consejo Superior</div>
+            <div class="n side">Docente tutor · asesoría</div>
+          </div>
+          <div class="n">Oficina de Asuntos Generales</div>
+          <div class="ln"></div>
+          <div class="n top">Vicecoordinación General</div>
+          <div class="ln"></div>
+          <div class="fila">
+            <div class="dep"><b>Transparencia y Trazabilidad</b><ul><li>Informes a la Vicecoordinación</li><li>Tesorería</li><li>Relaciones Externas</li></ul></div>
+            <div class="dep"><b>Crecimiento Semillerista</b><ul><li>Permanencia</li><li>Gestión Documental</li><li>Asuntos de Comités</li></ul></div>
+            <div class="dep"><b>Comité Académico</b><ul><li>Coordinación y vicecoordinación</li><li>3 delegados</li><li>Oficina de Perlas Clínicas</li></ul></div>
+            <div class="dep"><b>Comités de Investigación y de Comunicaciones</b><ul><li>Coordinación y vicecoordinación</li><li>3 delegados cada uno</li></ul></div>
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <h3>Equipo coordinador</h3>
+        <div class="team">
+          <article><h4>Coordinación general</h4><p>Luis Miguel Robles Barbosa</p><p>Jesús David Hernández Salgado</p></article>
+          <article><h4>Coordinación académica</h4><p>Felipe Orozco Marín</p><p>Juan José López Botero</p></article>
+          <article><h4>Coordinación investigativa</h4><p>Victoria Palencia Siria</p><p>María Alejandra Rincón López</p></article>
+          <article><h4>Coordinación de redes</h4><p>Juanita Chaves Rubio</p><p>Valeria Correa Valencia</p></article>
+        </div>
+      </div>
+      <div class="card" id="convocatorias">
+        <h3>Convocatorias</h3>
+        <p>¿Quieres hacer parte del SIMI? Escríbenos o síguenos para enterarte de convocatorias, charlas y actividades. Si eres docente o haces parte de un grupo de investigación y quieres trabajar con nosotros, también queremos saber de ti.</p>
+        <p>Los integrantes se postulan a los cargos del semillero desde el espacio de miembros.</p>
+        <div class="acts"><a class="btn" href="mailto:grupo.simi@udea.edu.co">Escríbenos</a><a class="btn line" href="/miembros/#/postulaciones">Postulaciones (miembros)</a></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="blk" id="proyectos">
+    <header><span class="num">3</span><div><h2>Proyectos</h2><p>Lo que hacemos</p></div></header>
+    <div class="grid3 stack">
+      <article class="card pj" id="academica">
+        <div class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8l9-4 9 4-9 4-9-4z"/><path d="M7 10v5c0 1.7 2.2 3 5 3s5-1.3 5-3v-5"/></svg></div>
+        <h3>Académica</h3>
+        <p>Espacios presenciales y virtuales para que estudiantes y médicos compartan la medicina interna.</p>
+        <ul class="items">
+          <li>Semana de la Medicina Interna</li>
+          <li><a href="https://perlasclinicas.medicinaudea.co" target="_blank" rel="noopener">Perlas Clínicas<small>Con el proyecto pedagógico de la Facultad de Medicina UdeA</small></a></li>
+          <li>Enfoque del mes</li>
+          <li><a href="/ckm/">Simposio CKM<small>I Simposio Cardiorrenometabólico · 1 dic 2026</small></a></li>
+        </ul>
+        <div class="ckmk"><span>19 conferencias</span><span>21 conferencistas y panelistas</span><span>2 salas</span></div>
+      </article>
+      <article class="card pj com" id="comunicaciones">
+        <div class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="5"/><circle cx="12" cy="12" r="3.5"/><path d="M16.8 7.2h.01"/></svg></div>
+        <h3>Comunicaciones</h3>
+        <p>La medicina interna en Instagram y WhatsApp, con contenido que enseña y no solo anuncia.</p>
+        <ul class="items"><li>Perlas clínicas</li><li>Videos y reels</li><li>Trivias</li><li><a href="https://www.instagram.com/simiudea/" target="_blank" rel="noopener">@simiudea</a></li></ul>
+      </article>
+      <article class="card pj inv" id="investigacion">
+        <div class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5 5"/><path d="M8 10.5h5M10.5 8v5"/></svg></div>
+        <h3>Investigación</h3>
+        <p>Formación y acompañamiento para investigar, desde las ciencias básicas hasta la clínica.</p>
+        <div class="lin"><b>Retrospectiva</b><ul class="items sub"><li>Metaanálisis</li><li>Revisión sistemática</li></ul></div>
+        <div class="lin"><b>Prospectiva</b><ul class="items sub"><li><span>Salud pública<small>Con la Secretaría de Salud <span class="tag pend">Por confirmar</span></small></span></li></ul></div>
+      </article>
+    </div>
+  </section>
+
+  <section class="blk" id="alianzas">
+    <header><span class="num">4</span><div><h2>Alianzas</h2><p>Quienes caminan con nosotros</p></div></header>
+    <div class="card">
+      <span class="per">Periodo 1</span>
+      <div class="ali">
+        <div><img src="/assets/mineros.png" alt="" loading="lazy"><b>Mineros Colombia</b></div>
+        <div><img src="/assets/futuros-residentes.png" alt="" loading="lazy"><b>Futuros Residentes</b></div>
+        <div><img src="/assets/cto.png" alt="" loading="lazy"><b>CTO Colombia</b></div>
+        <div><img src="/assets/acmi.png" alt="" loading="lazy"><b>Asociación Colombiana de Medicina Interna</b></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="blk" id="recursos">
+    <header><span class="num" style="border-color:#a3381a;color:#a3381a">5</span><div><h2>Recursos</h2><p>Sección en construcción</p></div></header>
+    <div class="rec">
+      <div><span class="q">?</span><span><b>CFUA</b><small>Por confirmar</small></span></div>
+      <div><span class="q">?</span><span><b>RedSIN</b><small>Por confirmar</small></span></div>
+      <div><span class="q">?</span><span><b>Vicerrectoría de Investigación</b><small>Por confirmar</small></span></div>
+    </div>
+  </section>
+
+  <section class="blk" id="intranet">
+    <header><span class="num">6</span><div><h2>Intranet</h2><p>Espacio de miembros</p></div></header>
+    <div class="card intra">
+      <h3>Solo para integrantes del SIMI</h3>
+      <p>Portal privado con inicio de sesión para quienes ya están vinculados al semillero.</p>
+      <ul><li>Bandeja</li><li>Reuniones</li><li>Cartas</li><li>Postulaciones</li><li>Elecciones</li><li>Informes</li></ul>
+      <div><a class="btn nar" href="/miembros/">Iniciar sesión</a></div>
+    </div>
+  </section>
+
+  <section class="blk" id="contacto">
+    <header><span class="num" aria-hidden="true">@</span><div><h2>Contacto</h2><p>Escríbenos o síguenos</p></div></header>
+    <div class="clist">
+      <a href="mailto:grupo.simi@udea.edu.co"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M3.5 7l8.5 6 8.5-6"/></svg><span><b>grupo.simi@udea.edu.co</b><small>Correo del semillero</small></span></a>
+      <a href="https://www.instagram.com/simiudea/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="5"/><circle cx="12" cy="12" r="3.5"/><path d="M16.8 7.2h.01"/></svg><span><b>@simiudea</b><small>Instagram</small></span></a>
+      <div><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-6-5.3-6-10a6 6 0 0 1 12 0c0 4.7-6 10-6 10z"/><circle cx="12" cy="11" r="2.3"/></svg><span><b>Facultad de Medicina, UdeA</b><small>Medellín, Antioquia</small></span></div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="logos"><img src="/assets/simi-logo.png" alt="SIMI" width="48" height="48"><img src="/assets/udea.png" alt="Universidad de Antioquia, Facultad de Medicina"><img src="/assets/redsin.png" alt="Red de Semilleros de Investigación (RedSIN)"></div>
+  <div class="bar">SIMI · Semillero de Investigación en Medicina Interna · Facultad de Medicina, Universidad de Antioquia · SI-0290</div>
+</footer>
+
+<div class="asis" id="asis" data-no-edit>
+  <div class="panel" id="asisPanel" role="dialog" aria-label="Asistente orientador del SIMI" hidden>
+    <header><span class="av"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4.2"/><path d="M3.5 21a8.5 8.5 0 0 1 17 0z"/></svg></span><span><b>Asistente orientador</b><small>Te ayuda a encontrar lo que buscas</small></span><button type="button" id="asisX" aria-label="Cerrar">×</button></header>
+    <div class="msgs" id="asisMsgs" aria-live="polite"></div>
+    <div class="ops" id="asisOps"></div>
+    <p class="nota">Versión preliminar con respuestas guiadas. Pronto con inteligencia artificial.</p>
+  </div>
+  <div class="burbuja" id="asisB" hidden>Bienvenido al sitio del Semillero de Investigación en Medicina Interna (SIMI). ¿Te oriento?<button type="button" id="asisBx" aria-label="Cerrar mensaje">×</button></div>
+  <button class="fab" type="button" id="asisFab" aria-expanded="false" aria-controls="asisPanel">
+    <span class="av"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4.2"/><path d="M3.5 21a8.5 8.5 0 0 1 17 0z"/></svg></span>
+    <span class="lbl">Asistente IA<small>orientador</small></span>
+  </button>
+</div>
+
+<script>
+(() => {
+  // Enlace de WhatsApp del semillero: pégalo aquí cuando exista (por ejemplo, https://chat.whatsapp.com/…). Vacío = botón atenuado.
+  const WHATSAPP = '';
+  const wa = document.getElementById('wa');
+  if (WHATSAPP) { wa.href = WHATSAPP; wa.target = '_blank'; wa.rel = 'noopener'; }
+  else { wa.classList.add('off'); wa.insertAdjacentHTML('beforeend', '<em>pronto</em>'); wa.title = 'Enlace por confirmar'; }
+
+  // Si se llegó desde simiudea.com (versión B elegida), la dirección vuelve a mostrarse como simiudea.com
+  try {
+    if (sessionStorage.getItem('simi-desde-raiz')) {
+      sessionStorage.removeItem('simi-desde-raiz');
+      addEventListener('load', () => history.replaceState(null, '', '/' + location.hash));
+      // Si la Coordinación volvió a la versión A, se corrige la copia guardada en este navegador y se regresa
+      fetch('https://rxtptnjesbvxnqnulgqo.supabase.co/rest/v1/textos?select=html&pagina=eq./_config/&clave=eq.version-publica', { headers: { apikey: 'sb_publishable_wiGxtkGgCsDMos9mDTIQgQ_9xCEAM0V' } })
+        .then((r) => r.ok ? r.json() : null)
+        .then((f) => { if (Array.isArray(f) && !(f[0] && f[0].html === 'B')) { localStorage.setItem('simi-version-publica', 'A'); location.replace('/' + location.hash); } })
+        .catch(() => {});
+    }
+  } catch (e) {}
+
+  // Sección activa en la barra numerada
+  const chips = [...document.querySelectorAll('#chips a[href^="#"]')];
+  const byId = Object.fromEntries(chips.map((a) => [a.getAttribute('href').slice(1), a]));
+  const io = new IntersectionObserver((es) => es.forEach((e) => {
+    if (!e.isIntersecting || !byId[e.target.id]) return;
+    chips.forEach((a) => a.classList.toggle('on', a === byId[e.target.id]));
+    const c = byId[e.target.id], bar = document.getElementById('chips');
+    if (bar.scrollWidth > bar.clientWidth) bar.scrollTo({ left: c.offsetLeft - 14, behavior: 'smooth' });
+  }), { rootMargin: '-45% 0px -50% 0px' });
+  Object.keys(byId).forEach((id) => { const s = document.getElementById(id); if (s) io.observe(s); });
+
+  // Asistente orientador: respuestas guiadas (sin servidor ni claves)
+  const $ = (id) => document.getElementById(id);
+  const panel = $('asisPanel'), fab = $('asisFab'), msgs = $('asisMsgs'), ops = $('asisOps'), bub = $('asisB');
+  const R = {
+    cert: ['¿Cómo descargo mi certificado del simposio?', 'Entra a <a href="/ckm/certificados/">Certificados del Simposio</a> y escribe tu número de documento. Cada certificado lleva un código único y un QR para verificarlo.'],
+    unir: ['Quiero hacer parte del SIMI', 'Escríbenos a <a href="mailto:grupo.simi@udea.edu.co">grupo.simi@udea.edu.co</a> o síguenos en <a href="https://www.instagram.com/simiudea/" target="_blank" rel="noopener">@simiudea</a> para enterarte de las convocatorias. Mira también <a href="#convocatorias">Convocatorias</a>.'],
+    proy: ['¿Qué proyectos tiene el SIMI?', 'Tenemos tres líneas: académica (Semana de la Medicina Interna, Perlas Clínicas, Enfoque del mes y el Simposio CKM), comunicaciones e investigación. Míralas en <a href="#proyectos">Proyectos</a>.'],
+    ckm: ['Información del Simposio CKM', 'El I Simposio Cardiorrenometabólico fue el 1 de diciembre de 2026 en la Facultad de Medicina UdeA. Programa y ponentes en <a href="/ckm/">simiudea.com/ckm</a>.'],
+    intra: ['Soy miembro del SIMI', 'Entra a la <a href="/miembros/">Intranet</a> con tu correo. Si es tu primer ingreso, usa «Primer ingreso» con tu cédula y crea tu contraseña.'],
+    cont: ['¿Cómo los contacto?', 'Correo: <a href="mailto:grupo.simi@udea.edu.co">grupo.simi@udea.edu.co</a> · Instagram: <a href="https://www.instagram.com/simiudea/" target="_blank" rel="noopener">@simiudea</a>.'],
+  };
+  const say = (html, who) => { const d = document.createElement('div'); d.className = 'm ' + who; d.innerHTML = html; msgs.append(d); d.scrollIntoView({ block: 'nearest' }); };
+  const opciones = () => { ops.replaceChildren(...Object.entries(R).map(([k, [q]]) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = q; b.onclick = () => { say(q.replace(/</g, '&lt;'), 'yo'); setTimeout(() => say(R[k][1], 'bot'), 250); }; return b; })); };
+  let iniciado = false;
+  const abrir = (on) => {
+    panel.hidden = !on; bub.hidden = true; fab.setAttribute('aria-expanded', on);
+    try { sessionStorage.setItem('simi-asis-visto', '1'); } catch (e) {}
+    if (on && !iniciado) { iniciado = true; say('¡Hola! Soy el asistente orientador del SIMI. ¿Qué buscas?', 'bot'); opciones(); }
+  };
+  fab.onclick = () => abrir(panel.hidden);
+  $('asisX').onclick = () => abrir(false);
+  $('asisBx').onclick = (e) => { e.stopPropagation(); bub.hidden = true; try { sessionStorage.setItem('simi-asis-visto', '1'); } catch (x) {} };
+  bub.onclick = () => abrir(true);
+  msgs.addEventListener('click', (e) => { if (e.target.closest('a[href^="#"]') && innerWidth < 640) abrir(false); });
+  let visto = false; try { visto = !!sessionStorage.getItem('simi-asis-visto'); } catch (e) {}
+  if (!visto && innerWidth >= 640) setTimeout(() => { if (panel.hidden) bub.hidden = false; }, 2500);
+})();
+</script>
+<script src="/editor.js?v=4" defer></script>
+</body>
+</html>
