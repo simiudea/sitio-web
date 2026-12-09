@@ -1152,17 +1152,18 @@
   }
 
   // Selector «Enviar desde»: grupo.simi por defecto; solo aparece si hay otra dirección activa.
-  const PRINCIPAL = "grupo.simi@udea.edu.co";
+  const PRINCIPAL = "grupo.simi@udea.edu.co", CONTACTO = "contacto@simiudea.com";
   function selectorRemitente() {
     const sel = h("select", {}, h("option", { value: "" }, PRINCIPAL));
     const nodo = h("div", { class: "card", style: "margin-top:14px", hidden: true },
       h("label", { style: "margin-top:0" }, "Enviar desde"), sel,
-      h("p", { class: "small muted", style: "margin:6px 0 0" }, "Por defecto sale desde " + PRINCIPAL + ". Las respuestas llegan siempre allí."));
+      h("p", { class: "small muted", style: "margin:6px 0 0" }, "Sale con el nombre «Semillero de Investigación en Medicina Interna, Universidad de Antioquia». Las respuestas llegan siempre a " + PRINCIPAL + "."));
     sb.rpc("remitentes_disponibles").then(({ data, error }) => {
       if (error || !data) return;
       const otros = data.filter(r => !r.principal);
       if (!otros.length) return;
       otros.forEach(r => sel.append(h("option", { value: r.correo }, r.nombre)));
+      if (otros.some(r => r.correo === CONTACTO)) sel.value = CONTACTO;
       nodo.hidden = false;
     });
     return { nodo, valor: () => sel.value || null };
