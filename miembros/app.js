@@ -699,7 +699,7 @@
     return R[k] ? R[k].titulo.replace(/^Oficina de /, "Of. ").replace(/ del Comité de Comunicaciones$/, " · Comunicaciones").replace(/ del Comité de Investigación$/, " · Investigación").replace(/ del Comité Académico$/, " · Académico") : k;
   }
   const ROL_GRUPOS = [
-    ["Dirección y asesoría", ["coord-general", "vice-general", "consejo", "rep-asamblea", "docente-tutor"]],
+    ["Dirección y asesoría", ["coord-general", "vice-general", "consejo", "excoord-general", "rep-asamblea", "docente-tutor"]],
     ["Oficinas", ["of-asuntos-generales", "of-informes", "of-tesoreria", "of-relaciones-externas", "of-permanencia", "of-gestion-documental", "of-asuntos-comites", "of-perlas-clinicas"]],
     ["Comité Académico", ["academico-coord", "academico-vice", "academico-delegados"]],
     ["Comité de Investigación", ["investigacion-coord", "investigacion-vice", "investigacion-delegados"]],
@@ -1043,7 +1043,9 @@
           h("label", { class: "row", style: "margin:0;font-weight:600" }, h("input", { type: "checkbox", name: "postula", checked: m.puede_postularse !== false && m.tipo !== "invitado" }), "Puede postularse")),
         h("div", { class: "ct", style: "margin-top:18px" }, "Cargos en el directorio"),
         h("div", { class: "rolsel" }, ROL_GRUPOS.map(([g, ks]) => h("div", {}, h("div", { class: "small muted", style: "font-weight:800;margin:8px 0 4px" }, g),
-          ks.map(k => h("label", { class: "chk" }, h("input", { type: "checkbox", name: "rol", value: k, checked: (m.roles || []).includes(k) }), rolTitulo(k)))))),
+          ks.map(k => h("label", { class: "chk" }, h("input", { type: "checkbox", name: "rol", value: k, checked: (m.roles || []).includes(k),
+            onchange: k === "excoord-general" ? (ev) => { if (ev.target.checked) { const c = f.querySelector("input[name=rol][value=consejo]"); if (c) c.checked = true; } } : null }), rolTitulo(k)))))),
+        h("div", { class: "hint" }, "«Coordinación General anterior» deja a la persona también en el Consejo Superior."),
         ME.es_admin ? h("div", {}, h("div", { class: "ct", style: "margin-top:18px" }, "Permisos"),
           m.es_admin ? h("p", { class: "small muted" }, "Es administrador: tiene todos los permisos.")
             : PERMISOS.map(([k, l, d]) => h("label", { class: "opt" }, h("input", { type: "checkbox", name: "perm", value: k, checked: (m.permisos || []).includes(k) }), h("span", {}, h("b", {}, l), h("span", { class: "small muted", style: "display:block" }, d))))) : null,

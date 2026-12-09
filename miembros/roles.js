@@ -77,6 +77,20 @@
       trabaja: "Coordinación General, Vicecoordinación General, Tesorería, Informes.",
       asignacion: "No tiene postulación: lo integra el coordinador(a) general inmediatamente anterior, y los demás integrantes se eligen por sorteo o elección en la Asamblea de inicio de cada semestre."
     },
+    "excoord-general": {
+      titulo: "Coordinación General anterior", nivel: "Dirección", padre: "consejo",
+      depende: "Consejo Superior",
+      proposito: "Aportar al Consejo Superior la experiencia y la memoria del periodo anterior, y acompañar el empalme con la Coordinación General actual.",
+      composicion: "Una persona: quien ejerció la Coordinación General en el periodo inmediatamente anterior. Integra el Consejo Superior por derecho propio.",
+      funciones: [
+        "Participar con voz y voto en las sesiones y decisiones del Consejo Superior.",
+        "Acompañar el empalme de la Coordinación General entrante y responder sus consultas sobre el periodo anterior.",
+        "Dar contexto histórico sobre compromisos, aliados y decisiones previas del semillero.",
+        "Revisar, con el resto del Consejo, el informe de gestión y el informe financiero antes de la Asamblea."
+      ],
+      trabaja: "Consejo Superior, Coordinación General, Vicecoordinación General.",
+      asignacion: "No tiene postulación ni votación: le corresponde a quien terminó el periodo inmediatamente anterior en la Coordinación General. La administración lo asigna en el directorio, y al asignarlo la persona queda también en el Consejo Superior."
+    },
     "docente-tutor": {
       titulo: "Docente tutor", nivel: "Asesoría",
       proposito: "Dar acompañamiento académico y metodológico al semillero.",
