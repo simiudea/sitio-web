@@ -131,9 +131,16 @@ img{max-width:100%;height:auto}
 .org .n.side{background:#fff;border:1.5px dashed #b9d3bf;font-weight:700}
 .org .ln{width:2px;height:12px;background:#b9d3bf}
 .org .fila{display:grid;gap:8px;width:100%}
-.org .dep{border:1.5px solid var(--line);border-radius:16px;padding:12px;text-align:left;background:#fff}
-.org .dep b{display:block;font:800 13px/1.25 Montserrat,sans-serif;color:var(--gd);text-transform:uppercase;letter-spacing:.04em;margin-bottom:6px}
-.org .dep ul{margin:0;padding-left:18px;font:600 13px/1.45 Montserrat,sans-serif;color:var(--gris)}
+.org .dep,.org .com{position:relative;border:1.5px solid var(--line);border-radius:16px;padding:12px;text-align:left;background:#fff}
+.org .dep b,.org .com b{display:block;font:800 13px/1.25 Montserrat,sans-serif;color:var(--gd);text-transform:uppercase;letter-spacing:.04em;margin-bottom:6px}
+.org .com b{color:var(--ink);background:var(--oro);margin:-12px -12px 8px;padding:9px 12px;border-radius:14px 14px 0 0;text-align:center}
+.org .dep ul,.org .com ul{margin:0;padding-left:18px;font:600 13px/1.45 Montserrat,sans-serif;color:var(--gris)}
+.org .com .sub{position:relative;margin-top:14px;border:1.5px solid #b9d3bf;background:var(--soft);border-radius:12px;padding:8px 10px;font:800 12.5px/1.25 Montserrat,sans-serif;color:var(--gd);text-align:center}
+.org .com .sub::before{content:"";position:absolute;left:50%;top:-12px;width:2px;height:10px;background:#b9d3bf}
+/* Tronco: línea recta bajo la Vicecoordinación; en celular, tarjetas apiladas sobre la línea */
+.org .tronco{width:100%;display:grid;gap:14px;margin-top:-8px;padding-top:16px;background:linear-gradient(#b9d3bf,#b9d3bf) center/2px 100% no-repeat}
+.org .rama,.org .comites{display:grid;gap:14px}
+.org .eje{display:none}
 .team{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .team article{border:1.5px solid var(--line);border-radius:18px;padding:14px 12px}
 .team h4{font:800 11.5px/1.25 Montserrat,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--g);margin-bottom:8px}
@@ -268,6 +275,16 @@ body:has(#simi-ed) .asis{bottom:84px}
   .rec{grid-template-columns:repeat(3,minmax(0,1fr))}
   .clist{grid-template-columns:repeat(3,minmax(0,1fr))}
   .org .fila{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .org .tronco{background:none;gap:0;padding-top:0}
+  .org .eje{display:block}
+  .org .rama{grid-template-columns:minmax(0,1fr) 36px minmax(0,1fr);gap:0;align-items:stretch;background:linear-gradient(#b9d3bf,#b9d3bf) center/2px 100% no-repeat;padding:18px 0 8px}
+  .org .rama .dep::after{content:"";position:absolute;top:50%;width:19px;height:2px;background:#b9d3bf}
+  .org .rama .izq::after{right:-19px}
+  .org .rama .der::after{left:-19px}
+  .org .comites{--gp:12px;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--gp);position:relative;padding-top:26px;align-items:start}
+  .org .comites::before{content:"";position:absolute;left:50%;top:0;width:2px;height:14px;margin-left:-1px;background:#b9d3bf}
+  .org .comites::after{content:"";position:absolute;top:13px;height:2px;left:calc((100% - 2 * var(--gp)) / 6);right:calc((100% - 2 * var(--gp)) / 6);background:#b9d3bf}
+  .org .com::before{content:"";position:absolute;left:50%;top:-13px;width:2px;height:13px;margin-left:-1px;background:#b9d3bf}
   .grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
   .asis .fab .lbl{display:block}
 }
@@ -299,7 +316,6 @@ body:has(#simi-ed) .asis{bottom:84px}
   .num{width:50px;height:50px;font-size:21px}
   .grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;align-items:start}
   .ini-g{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:16px;align-items:start}
-  .org .fila{grid-template-columns:repeat(4,minmax(0,1fr))}
   .org .fila.fila2{grid-template-columns:repeat(2,minmax(0,1fr))}
   footer{grid-column:2}
 }
@@ -404,12 +420,17 @@ body:has(#simi-ed) .asis{bottom:84px}
           <div class="n">Oficina de Asuntos Generales</div>
           <div class="ln"></div>
           <div class="n dir">Vicecoordinación General</div>
-          <div class="ln"></div>
-          <div class="fila">
-            <div class="dep"><b>Transparencia y Trazabilidad</b><ul><li>Informes a la Vicecoordinación</li><li>Tesorería</li><li>Relaciones Externas</li></ul></div>
-            <div class="dep"><b>Crecimiento Semillerista</b><ul><li>Permanencia</li><li>Gestión Documental</li><li>Asuntos de Comités</li></ul></div>
-            <div class="dep"><b>Comité Académico</b><ul><li>Coordinación y vicecoordinación</li><li>3 delegados</li><li>Oficina de Perlas Clínicas</li></ul></div>
-            <div class="dep"><b>Comités de Investigación y de Comunicaciones</b><ul><li>Coordinación y vicecoordinación</li><li>3 delegados cada uno</li></ul></div>
+          <div class="tronco">
+            <div class="rama">
+              <div class="dep izq"><b>Departamento de Transparencia y Trazabilidad</b><ul><li>Oficina de Informes a la Vicecoordinación</li><li>Oficina de Tesorería</li><li>Oficina de Relaciones Externas</li></ul></div>
+              <div class="eje" aria-hidden="true"></div>
+              <div class="dep der"><b>Departamento de Crecimiento Semillerista</b><ul><li>Oficina de Permanencia</li><li>Oficina de Gestión Documental</li><li>Oficina de Asuntos de Comités</li></ul></div>
+            </div>
+            <div class="comites">
+              <div class="com"><b>Comité Académico</b><ul><li>Coordinador(a)</li><li>Vicecoordinador(a)</li><li>3 delegados</li></ul><div class="sub">Oficina de Perlas Clínicas</div></div>
+              <div class="com"><b>Comité de Investigación</b><ul><li>Coordinador(a)</li><li>Vicecoordinador(a)</li><li>3 delegados</li></ul></div>
+              <div class="com"><b>Comité de Comunicaciones</b><ul><li>Coordinador(a)</li><li>Vicecoordinador(a)</li><li>3 delegados</li></ul></div>
+            </div>
           </div>
         </div>
       </div>
