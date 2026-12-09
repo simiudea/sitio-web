@@ -1046,6 +1046,24 @@
       } };
   }
 
+  // Selector «Enviar desde»: grupo.simi por defecto; solo aparece si hay otra dirección activa.
+  const PRINCIPAL = "grupo.simi@udea.edu.co";
+  function selectorRemitente() {
+    const sel = h("select", {}, h("option", { value: "" }, PRINCIPAL));
+    const nodo = h("div", { class: "card", style: "margin-top:14px", hidden: true },
+      h("label", { style: "margin-top:0" }, "Enviar desde"), sel,
+      h("p", { class: "small muted", style: "margin:6px 0 0" }, "Por defecto sale desde " + PRINCIPAL + ". Las respuestas llegan siempre allí."));
+    sb.rpc("remitentes_disponibles").then(({ data, error }) => {
+      if (error || !data) return;
+      const otros = data.filter(r => !r.principal);
+      if (!otros.length) return;
+      otros.forEach(r => sel.append(h("option", { value: r.correo }, r.nombre)));
+      nodo.hidden = false;
+    });
+    return { nodo, valor: () => sel.value || null };
+  }
+  function desdeLabel(c) { return c ? c : PRINCIPAL; }
+
   // ---------- bandeja ----------
   function itemTarea(t) {
     const hoy = new Date().toISOString().slice(0, 10);
@@ -1118,6 +1136,7 @@
       h("div", { style: "display:flex;align-items:flex-end" }, h("a", { href: "#/perfil", class: "small" }, "Administrar mis firmas"))), $firmaEd, h("div", { style: "margin-top:8px" }, $firmaPrev));
     cargarFirmas();
     const envio = bloqueEnvio("el aviso y el correo");
+    const remT = selectorRemitente();
     const f = h("form", { class: "card", onsubmit: async (ev) => {
         ev.preventDefault(); if (ev.target !== f) return;
         const b = ev.submitter;
@@ -1127,6 +1146,7 @@
         const args = { p_tipo: f.tipo.value, p_titulo: f.titulo.value, p_descripcion: f.desc.value, p_destino: f.destino.value, p_prioridad: f.prioridad.value, p_fecha: f.fecha.value || null };
         if (fi) args.p_firma = limpiarFirma(fi.texto);
         if (en.iso) args.p_enviar_en = en.iso;
+        if (remT.valor()) args.p_remitente = remT.valor();
         let { data: id, error } = await sb.rpc("crear_tarea", args);
         if (error) { b.disabled = false; return $msg.replaceChildren(faltaPanel(error) ? msg("info", FALTA_PANEL) : msg("err", errText(error))); }
         location.hash = "#/tarea/" + id;
@@ -1138,6 +1158,7 @@
       h("div", { class: "cols2" },
         h("div", {}, h("label", {}, "Prioridad"), h("select", { name: "prioridad" }, [["normal", "Normal"], ["alta", "Alta"], ["baja", "Baja"]].map(([v, l]) => h("option", { value: v }, l)))),
         h("div", {}, h("label", {}, "Fecha límite (opcional)"), h("input", { name: "fecha", type: "date" }))),
+      remT.nodo,
       envio.nodo,
       h("div", { class: "hint" }, "Lo verán al iniciar sesión (desde la hora de envío) las personas que tengan ese cargo en el directorio, y les llega por correo."),
       h("div", { style: "margin-top:16px" }, h("button", { class: "btn nar", type: "submit" }, envio.fuera ? "Programar envío" : "Enviar")));
@@ -1480,12 +1501,14 @@
     let $envio = null;
     if (c.soy_autor && c.estado === "en_firma" && todas) {
       const envio = bloqueEnvio("la carta");
+      const remC = selectorRemitente();
       const nd = (c.destinatarios || []).length;
       $envio = h("div", { class: "card", style: "margin-bottom:14px;border-color:#cfe5d5;background:#f6fbf7" },
         h("div", { class: "ct" }, "Listo para enviar"),
         h("p", { style: "margin:4px 0" }, "Todas las firmas están aprobadas. Al enviar se arma el PDF final con las firmas y sale por correo, uno por destinatario."),
         nd ? h("p", { class: "small muted", style: "margin:4px 0" }, nd + " destinatario(s). ", h("a", { href: "#/carta/" + c.id + "/editar" }, "Cambiar destinatarios"))
           : msg("err", "Aún no hay destinatarios. Agrégalos en «Editar» (no reinicia las firmas)."),
+        remC.nodo,
         envio.nodo,
         h("div", { class: "row", style: "margin-top:12px" }, h("button", { type: "button", class: "btn nar", disabled: !nd, onclick: async (ev) => {
           const en = envio.valor(); if (en.error) return fallo(new Error(en.error));
@@ -1496,6 +1519,7 @@
             const bytes = await SIMI_CARTAS.generar(c, fs, {});
             const args = { p_id: c.id, p_pdf_b64: b64DeBytes(bytes), p_nombre: SIMI_CARTAS.nombreArchivo(c) };
             if (en.iso) args.p_enviar_en = en.iso;
+            if (remC.valor()) args.p_remitente = remC.valor();
             const { error: e } = await sb.rpc("programar_envio_carta", args);
             if (e) throw e;
             viewCarta(id);
@@ -1527,7 +1551,7 @@
     const dest = c.soy_autor ? h("div", { class: "card" }, h("div", { class: "ct" }, "Destinatarios (" + (c.destinatarios || []).length + ")"),
       (c.destinatarios || []).length ? h("div", {}, c.destinatarios.map(d => h("div", { class: "small", style: "padding:6px 0;border-top:1px solid var(--line)" },
         h("b", {}, d.nombre || d.correo), d.nombre ? h("span", { class: "muted" }, " · " + d.correo) : null, d.miembro_id ? h("span", { class: "badge gris", style: "margin-left:6px" }, "SIMI") : null,
-        d.enviado_en ? h("span", { class: "badge", style: "margin-left:6px" }, "Enviado " + fmtFecha(d.enviado_en))
+        d.enviado_en ? h("span", { class: "badge", style: "margin-left:6px" }, "Enviado " + fmtFecha(d.enviado_en) + (d.enviado_desde ? " · desde " + d.enviado_desde : ""))
           : d.error ? h("span", { class: "badge nar", style: "margin-left:6px" }, (d.intentos >= 3 ? "No se pudo enviar: " : "Reintentando: ") + d.error) : null)))
         : h("p", { class: "small muted" }, "Sin destinatarios todavía.")) : null;
 
@@ -1539,7 +1563,7 @@
       h("div", { class: "row", style: "margin-bottom:8px" }, h("span", { class: "badge " + est[1] }, est[0]), c.consecutivo ? h("span", { class: "badge gris" }, c.consecutivo) : null, c.version > 1 ? h("span", { class: "badge gris" }, "Versión " + c.version) : null),
       h("h1", { style: "text-transform:none" }, c.asunto),
       h("p", { class: "muted", style: "margin:6px 0 0" }, "Redactada por " + (c.autor || "—") + " · fecha de la carta: " + fechaCorta(c.fecha) + " · última edición " + fmtFecha(c.actualizado_en)),
-      c.estado === "programada" ? h("div", { style: "margin-top:12px" }, msg("info", programado(c.enviar_en) ? "Envío programado para el " + fechaEnvio(c.enviar_en) + "." : "La carta sale en el próximo minuto (dentro del horario de envío).")) : null,
+      c.estado === "programada" ? h("div", { style: "margin-top:12px" }, msg("info", ((d) => (programado(c.enviar_en) ? "Envío programado" + d + " para el " + fechaEnvio(c.enviar_en) : "La carta sale" + d + " en el próximo minuto (dentro del horario de envío)").replace(/([^.])$/, "$1."))(c.soy_autor ? " desde " + desdeLabel(c.remitente) : ""))) : null,
       c.estado === "enviada" ? h("div", { style: "margin-top:12px" }, msg("ok", "Enviada el " + fmtFecha(c.enviada_en) + " a " + (c.destinatarios ? c.destinatarios.filter(d => d.enviado_en).length + " destinatario(s)" : "sus destinatarios"))) : null,
       c.soy_autor && c.estado === "en_firma" && !todas ? h("div", { style: "margin-top:12px" }, msg("info", "Esperando firmas: " + c.firmantes.filter(x => x.estado === "aprobada").length + " de " + c.firmantes.length + " aprobadas. A cada firmante le llega un aviso por correo.")) : null,
       acciones, $msg, $mia, $envio, $vis,
