@@ -10,9 +10,11 @@
  *  - cartas: avisa a cada firmante que tiene una carta por aprobar, avisa a quien la redactó
  *    cuando todas las firmas están aprobadas o alguien pide cambios, y envía la carta (correo
  *    HTML con la identidad del SIMI y el PDF adjunto), un correo por destinatario.
- *    Remitente: si en esta cuenta de Gmail está configurado el alias cartas@simiudea.com
- *    («Enviar como»), las cartas salen desde ese alias; si no, desde esta cuenta. Las
- *    respuestas siempre llegan a grupo.simi@udea.edu.co.
+ *  - remitente: quien envía una carta, tarea o comunicado elige «Enviar desde». Por defecto
+ *    sale desde esta cuenta (grupo.simi@udea.edu.co). Si eligió una dirección @simiudea.com,
+ *    sale por Resend (servicio de envío con el dominio verificado); si Resend falla, no hay
+ *    clave o se acabó el cupo del día, sale desde esta cuenta. Las respuestas siempre llegan a
+ *    grupo.simi@udea.edu.co (las de @simiudea.com por el reenvío de ImprovMX).
  *
  * Horario: revisa cada minuto, pero solo envía entre 6:30 a. m. y 7:30 p. m. (hora de
  * Colombia). Lo que llegue fuera de esa franja espera a las 6:30 a. m. A esta cuenta
@@ -23,6 +25,9 @@
  *     clave secreta de Supabase (Project Settings > API Keys > Secret keys).
  *  2. Servicios (+) > Google Calendar API > Agregar (identificador: Calendar).
  *  3. Elegir la función «instalar» y darle Ejecutar. Autorizar los permisos.
+ *  4. (Opcional, remitentes @simiudea.com) Propiedades del script > agregar RESEND_API_KEY con
+ *     la clave de Resend (permiso «Sending access»). La función «probarResend» manda un
+ *     correo de prueba desde cartas@simiudea.com a esta cuenta.
  */
 
 var SUPABASE_URL = 'https://rxtptnjesbvxnqnulgqo.supabase.co';
@@ -32,7 +37,8 @@ var ZONA = 'America/Bogota';
 var FRANJA = ['06:30', '19:30']; // horario de envío
 var SITIO = 'https://simiudea.com/';
 var CORREO_SIMI = 'grupo.simi@udea.edu.co';
-var ALIAS_CARTAS = 'cartas@simiudea.com'; // se usa solo si existe como «Enviar como» en esta cuenta
+var DOMINIO_PROPIO = '@simiudea.com';      // remitentes que salen por Resend
+var RESEND_TOPE_DIA = 95, RESEND_TOPE_MES = 2900; // plan gratis: 100/día y 3.000/mes (deja margen)
 
 var DESTINOS = {
   'todos': 'Todos los integrantes', 'rol:coord-general': 'Coordinación General', 'rol:vice-general': 'Vicecoordinación General',
@@ -65,6 +71,92 @@ function rpc_(nombre, cuerpo) {
   if (r.getResponseCode() >= 300) throw new Error(nombre + ': ' + r.getResponseCode() + ' ' + r.getContentText().slice(0, 300));
   var t = r.getContentText();
   return t ? JSON.parse(t) : null;
+}
+
+// ---------------------------------------------------------------------
+// Envío con remitente elegible (grupo.simi por Gmail, @simiudea.com por Resend)
+// ---------------------------------------------------------------------
+function resendClave_() {
+  var k = PropertiesService.getScriptProperties().getProperty('RESEND_API_KEY');
+  return k ? k.trim() : null;
+}
+
+/** Uso de Resend en el día (UTC, como lo cuenta Resend) y en el mes. */
+function usoResend_() {
+  var p = PropertiesService.getScriptProperties(), dia = Utilities.formatDate(new Date(), 'UTC', 'yyyyMMdd');
+  var u = {}; try { u = JSON.parse(p.getProperty('RESEND_USO') || '{}'); } catch (e) { }
+  if (u.dia !== dia) { u.nd = 0; u.dia = dia; }
+  if (u.mes !== dia.slice(0, 6)) { u.nm = 0; u.mes = dia.slice(0, 6); }
+  return u;
+}
+function sumarResend_(n) {
+  var u = usoResend_(); u.nd += n; u.nm += n;
+  PropertiesService.getScriptProperties().setProperty('RESEND_USO', JSON.stringify(u));
+}
+function cabeResend_(n) { var u = usoResend_(); return u.nd + n <= RESEND_TOPE_DIA && u.nm + n <= RESEND_TOPE_MES; }
+
+function enviarResend_(clave, desde, para, bcc, o) {
+  var cuerpo = {
+    from: '"' + REMITENTE + '" <' + desde + '>', to: para, subject: o.asunto, html: o.html, text: o.texto,
+    reply_to: [o.responderA || desde]
+  };
+  if (bcc && bcc.length) cuerpo.bcc = bcc;
+  if (o.adjunto) cuerpo.attachments = [{ filename: o.adjunto.getName(), content: Utilities.base64Encode(o.adjunto.getBytes()) }];
+  var headers = { Authorization: 'Bearer ' + clave };
+  var r = UrlFetchApp.fetch('https://api.resend.com/emails', {
+    method: 'post', contentType: 'application/json', payload: JSON.stringify(cuerpo), headers: headers, muteHttpExceptions: true
+  });
+  if (r.getResponseCode() >= 300) throw new Error('Resend ' + r.getResponseCode() + ': ' + r.getContentText().slice(0, 200));
+}
+
+function enviarGmail_(para, bcc, o) {
+  var op = { htmlBody: o.html, name: REMITENTE };
+  if (bcc && bcc.length) op.bcc = bcc.join(',');
+  if (o.adjunto) op.attachments = [o.adjunto];
+  if (o.responderGmail) op.replyTo = o.responderGmail;
+  GmailApp.sendEmail(para.join(','), o.asunto, o.texto, op);
+}
+
+/**
+ * Envía un correo. o = { desde, para: [..], bcc: [..], asunto, texto, html, adjunto, responderGmail }.
+ * Devuelve la dirección desde la que salió de verdad.
+ */
+function enviar_(o) {
+  var para = o.para || [], bcc = o.bcc || [], desde = String(o.desde || '').trim().toLowerCase();
+  var propio = desde && desde.slice(-DOMINIO_PROPIO.length) === DOMINIO_PROPIO;
+  if (propio) {
+    var clave = resendClave_();
+    if (!clave) console.warn('Falta RESEND_API_KEY: sale desde ' + CORREO_SIMI + ' en vez de ' + desde + '.');
+    else {
+      // Resend admite hasta 50 destinatarios por correo: se parte en grupos
+      var grupos = [], i;
+      if (!bcc.length) grupos.push({ para: para, bcc: [] });
+      for (i = 0; i < bcc.length; i += 45) grupos.push({ para: para, bcc: bcc.slice(i, i + 45) });
+      for (i = 0; i < grupos.length; i++) {
+        var g = grupos[i], n = g.para.length + g.bcc.length;
+        if (!cabeResend_(n)) { console.warn('Cupo diario de Resend lleno: el resto sale desde ' + CORREO_SIMI + '.'); break; }
+        try { enviarResend_(clave, desde, g.para, g.bcc, o); sumarResend_(n); }
+        catch (e) { console.error(e.message + ' · el resto sale desde ' + CORREO_SIMI + '.'); break; }
+      }
+      if (i === grupos.length) return desde;
+      // lo que no salió por Resend sale por Gmail
+      var resto = grupos.slice(i);
+      resto.forEach(function (g, k) { if (k === 0 || g.bcc.length) enviarGmail_(g.para, g.bcc, o); });
+      return CORREO_SIMI;
+    }
+  }
+  enviarGmail_(para, bcc, o);
+  return CORREO_SIMI;
+}
+
+/** Ejecutar a mano: correo de prueba desde cartas@simiudea.com (por Resend) a esta cuenta. */
+function probarResend() {
+  var clave = resendClave_();
+  if (!clave) { console.log('Falta la propiedad RESEND_API_KEY en Propiedades del script.'); return; }
+  var html = '<p>Prueba de envío desde <b>cartas@simiudea.com</b> por Resend.</p><p>Responde este correo: la respuesta debe llegar a ' + CORREO_SIMI + '.</p>';
+  enviarResend_(clave, 'cartas@simiudea.com', [CORREO_SIMI], [], { asunto: '[SIMI] Prueba de remitente cartas@simiudea.com', html: html, texto: html.replace(/<[^>]+>/g, '') });
+  sumarResend_(1);
+  console.log('Enviado. Revisa la bandeja de ' + CORREO_SIMI + ' (y spam). Uso de Resend hoy: ' + usoResend_().nd + '/' + RESEND_TOPE_DIA + '.');
 }
 
 function esc_(s) {
@@ -154,9 +246,9 @@ function enviarPendientes() {
       if (correos.length) {
         if (correos.length > cupo) return; // sin cupo hoy: queda para mañana
         var m = armar_(x);
-        GmailApp.sendEmail(Session.getEffectiveUser().getEmail(), m.asunto, m.texto,
-          { bcc: correos.join(','), htmlBody: m.html, name: REMITENTE, noReply: false });
-        cupo -= correos.length;
+        var desde = enviar_({ desde: x.remitente, para: [CORREO_SIMI], bcc: correos, asunto: m.asunto, texto: m.texto, html: m.html });
+        if (desde === CORREO_SIMI) cupo -= correos.length;
+        if (x.remitente && desde !== x.remitente) console.warn('Aviso «' + x.titulo + '» salió desde ' + desde + ' (pedido: ' + x.remitente + ').');
       }
       hechos[x.clase].push(x.ref);
     });
@@ -198,8 +290,11 @@ function estado_() {
   }
   try { rpc_('reunion_pendientes'); } catch (e) { ok = false; lineas.push('Reuniones: falta correr «SIMI - reuniones.sql» en Supabase.'); }
   try { rpc_('servicio_resumen'); } catch (e) { ok = false; lineas.push('Horario: falta correr «SIMI - horario de envio.sql» en Supabase.'); }
-  try { rpc_('carta_avisos'); lineas.push('Cartas: conectadas. Remitente: ' + (aliasCartas_() || Session.getEffectiveUser().getEmail()) + ' (respuestas a ' + CORREO_SIMI + ').'); }
+  try { rpc_('carta_avisos'); lineas.push('Cartas: conectadas.'); }
   catch (e) { ok = false; lineas.push('Cartas: falta correr «SIMI - cartas.sql» en Supabase.'); }
+  var u = usoResend_();
+  lineas.push(resendClave_() ? 'Remitentes @simiudea.com (Resend): clave configurada · usados hoy ' + u.nd + '/' + RESEND_TOPE_DIA + ', este mes ' + u.nm + '/' + RESEND_TOPE_MES + '.'
+    : 'Remitentes @simiudea.com: sin clave de Resend (todo sale desde ' + CORREO_SIMI + ').');
   lineas.push('Cupo de correos que quedan hoy: ' + MailApp.getRemainingDailyQuota() + '.');
   return { ok: ok, lineas: lineas };
 }
@@ -365,14 +460,6 @@ function enviarRecordatorios_() {
 var LOGO_MEMBRETE = SITIO + 'assets/cartas/membrete-correo.png';
 var LOGO_FRANJA = SITIO + 'assets/cartas/franja-logos-correo.png';
 
-/** El alias cartas@simiudea.com solo se usa si Gmail lo tiene verificado en «Enviar como». */
-function aliasCartas_() {
-  try {
-    var a = GmailApp.getAliases().map(function (x) { return String(x).toLowerCase(); });
-    return a.indexOf(ALIAS_CARTAS) >= 0 ? ALIAS_CARTAS : null;
-  } catch (e) { return null; }
-}
-
 function cajaSimi_(titulo, cuerpo) {
   return '<div style="font-family:Arial,Helvetica,sans-serif;color:#1d241f;max-width:560px">' +
     '<div style="background:#066533;color:#fff;padding:14px 18px;border-radius:10px 10px 0 0;font-weight:bold;letter-spacing:.04em">' + titulo + '</div>' +
@@ -451,7 +538,7 @@ function procesarCartas_() {
   // 2. cartas por enviar: un correo por destinatario, con el PDF adjunto
   var envios = rpc_('carta_envios_pendientes') || [];
   if (!envios.length) return;
-  var alias = aliasCartas_(), pdfs = {};
+  var pdfs = {};
   envios.forEach(function (d) {
     if (cupo < 1) return; // sin cupo hoy: sigue mañana
     try {
@@ -460,12 +547,12 @@ function procesarCartas_() {
         if (!b64) throw new Error('La carta no tiene PDF.');
         pdfs[d.carta_id] = Utilities.newBlob(Utilities.base64Decode(b64), 'application/pdf', d.pdf_nombre || 'Carta SIMI.pdf');
       }
-      var m = armarCarta_(d), op = { htmlBody: m.html, attachments: [pdfs[d.carta_id]], name: REMITENTE, replyTo: CORREO_SIMI };
-      if (alias) op.from = alias;
-      GmailApp.sendEmail(d.correo, m.asunto, m.texto, op);
-      cupo--;
-      rpc_('carta_envio_marcar', { p_dest: d.id, p_error: null });
-      console.log('Carta enviada: ' + d.asunto + ' -> ' + d.correo);
+      var m = armarCarta_(d);
+      var desde = enviar_({ desde: d.remitente, para: [d.correo], asunto: m.asunto, texto: m.texto, html: m.html,
+                            adjunto: pdfs[d.carta_id], responderGmail: CORREO_SIMI });
+      if (desde === CORREO_SIMI) cupo--;
+      rpc_('carta_envio_marcar', { p_dest: d.id, p_error: null, p_desde: desde });
+      console.log('Carta enviada: ' + d.asunto + ' -> ' + d.correo + ' (desde ' + desde + ')');
     } catch (e) {
       console.error('Carta ' + d.asunto + ' -> ' + d.correo + ': ' + e.message);
       rpc_('carta_envio_marcar', { p_dest: d.id, p_error: String(e.message).slice(0, 300) });
