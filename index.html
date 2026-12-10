@@ -56,6 +56,7 @@ a{color:inherit}
 :focus-visible{outline:3px solid var(--oro);outline-offset:3px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
 </style>
+<script src="/i18n.js?v=1"></script>
 </head>
 <body>
 
@@ -77,6 +78,7 @@ a{color:inherit}
 </style>
 <nav class="nav" aria-label="Principal"><div class="in">
   <a class="brand" href="#inicio"><img src="assets/simi-logo.png" alt="" width="44" height="44"><b>SIMI</b></a>
+  <simi-idioma></simi-idioma>
   <button class="menu" id="menu" type="button" aria-expanded="false" aria-controls="links">Menú</button>
   <div class="links" id="links">
     <a href="#historia">El simposio</a><a href="#ponentes">Ponentes</a><a href="#aliados">Aliados</a><a href="ckm/">Programa</a><a href="#simi">El SIMI</a><a href="#contacto">Contacto</a><a class="cta" href="ckm/certificados/">Certificados</a><a class="cta login" href="miembros/">Iniciar sesión</a>
@@ -667,6 +669,6 @@ a{color:inherit}
   l.addEventListener('click', (e) => { if (e.target.closest('a')) { l.classList.remove('open'); m.setAttribute('aria-expanded', 'false'); } });
 }
 </script>
-<script src="/editor.js?v=6" defer></script>
+<script src="/editor.js?v=7" defer></script>
 </body>
 </html>

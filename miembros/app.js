@@ -399,6 +399,7 @@
     const G = "#066533", L = "#E8F1EB", O = "#F2C94C", I = "#1d241f", Y = "#5a625c", N = "#1F2A44", NAR = "#D9661A";
     const esc = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;");
     const txt = (cx, cy, lines, size, color, weight) => {
+      if (window.SIMI_I18N) lines = window.SIMI_I18N.lineas(lines); // en inglés, el rótulo completo se traduce junto
       const lh = size * 1.22, y0 = cy - (lines.length - 1) * lh / 2;
       return `<text x="${cx}" y="${y0}" text-anchor="middle" dominant-baseline="middle" font-size="${size}" font-weight="${weight || 800}" fill="${color}">` +
         lines.map((l, i) => `<tspan x="${cx}" dy="${i ? lh : 0}">${esc(l)}</tspan>`).join("") + `</text>`;
@@ -1457,8 +1458,8 @@
         h("div", { class: "row", style: "justify-content:space-between" },
           h("div", {}, h("b", {}, (i + 1) + ". " + f.nombre), f.tiene_firma ? null : h("span", { class: "badge nar", style: "margin-left:8px" }, "Aún no sube su firma")),
           h("div", { class: "row", style: "gap:6px" },
-            i > 0 ? h("button", { type: "button", class: "btn sm line", title: "Subir", onclick: () => { firm.splice(i - 1, 0, firm.splice(i, 1)[0]); pintarFirm(); } }, "↑") : null,
-            i < firm.length - 1 ? h("button", { type: "button", class: "btn sm line", title: "Bajar", onclick: () => { firm.splice(i + 1, 0, firm.splice(i, 1)[0]); pintarFirm(); } }, "↓") : null,
+            i > 0 ? h("button", { type: "button", class: "btn sm line", title: "Mover arriba", onclick: () => { firm.splice(i - 1, 0, firm.splice(i, 1)[0]); pintarFirm(); } }, "↑") : null,
+            i < firm.length - 1 ? h("button", { type: "button", class: "btn sm line", title: "Mover abajo", onclick: () => { firm.splice(i + 1, 0, firm.splice(i, 1)[0]); pintarFirm(); } }, "↓") : null,
             h("button", { type: "button", class: "btn sm danger", onclick: () => { firm.splice(i, 1); pintarFirm(); } }, "Quitar"))),
         h("div", { class: "cols2" },
           h("div", {}, h("label", {}, "Cargo que aparece bajo el nombre"), h("input", { type: "text", maxlength: "120", value: f.cargo, oninput: (ev) => { f.cargo = ev.target.value; } })),

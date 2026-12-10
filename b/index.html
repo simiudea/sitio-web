@@ -209,6 +209,7 @@ body:has(#simi-ed) .asis{bottom:84px}
 .asis .av{width:46px;height:46px;border-radius:50%;background:var(--g);display:grid;place-items:center;position:relative}
 .asis .av svg{width:30px;height:30px;fill:#fff}
 .asis .av::after{content:"IA";position:absolute;right:-3px;top:-3px;background:var(--oro);color:#1E2A24;font:900 9.5px/1 Montserrat,sans-serif;border-radius:999px;padding:4px 5px;border:2px solid #fff}
+html.simi-en .asis .av::after{content:"AI"}
 .asis .burbuja{max-width:260px;background:#fff;border:1.5px solid var(--line);border-radius:18px 18px 4px 18px;padding:12px 14px;font:600 13px/1.4 Montserrat,sans-serif;color:var(--ink);box-shadow:0 10px 28px -14px rgba(0,0,0,.35);position:relative}
 .asis .burbuja button{position:absolute;right:6px;top:4px;border:0;background:none;font-size:18px;line-height:1;color:var(--gris);cursor:pointer;padding:4px}
 .asis .panel{width:min(360px,calc(100vw - 28px));max-height:min(70vh,560px);overflow:auto;background:#fff;border-radius:22px;box-shadow:0 22px 50px -16px rgba(0,0,0,.45);border:1.5px solid var(--line)}
@@ -322,6 +323,7 @@ body:has(#simi-ed) .asis{bottom:84px}
 }
 
 </style>
+<script src="/i18n.js?v=1"></script>
 </head>
 <body>
 <script>document.body.className = /^#[\w-]+/.test(location.hash) ? "vista-sec" : "vista-menu";</script>
@@ -332,6 +334,7 @@ body:has(#simi-ed) .asis{bottom:84px}
     <a class="brand" href="#" aria-label="SIMI, ir al menú"><img src="/assets/simi-logo.png" alt="" width="34" height="34"><b>SIMI</b></a>
     <a class="cert-mini" href="/ckm/certificados/">Certificados</a>
     <a class="login" href="/miembros/">Intranet</a>
+    <simi-idioma></simi-idioma>
   </div>
   <nav class="chips" id="chips" aria-label="Secciones">
     <a href="#inicio"><i>1</i>Inicio</a><a href="#miembros"><i>2</i>Miembros</a><a href="#proyectos"><i>3</i>Proyectos</a><a href="#alianzas"><i>4</i>Alianzas</a><a href="#recursos" class="pend"><i>5</i>Recursos</a><a href="#intranet"><i>6</i>Intranet</a><a href="#contacto"><i>@</i>Contacto</a>
@@ -622,6 +625,6 @@ body:has(#simi-ed) .asis{bottom:84px}
   if (!visto && innerWidth >= 640) setTimeout(() => { if (panel.hidden) bub.hidden = false; }, 2500);
 })();
 </script>
-<script src="/editor.js?v=6" defer></script>
+<script src="/editor.js?v=7" defer></script>
 </body>
 </html>

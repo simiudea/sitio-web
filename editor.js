@@ -14,6 +14,9 @@
    - clave «seccion:#id» con estilo {h:true}: sección completa oculta (igual que antes).
    - Filas antiguas, una por texto con su huella del texto original: se siguen aplicando; al guardar con
      este editor pasan al JSON «diseno» y se borran.
+   Idiomas (10 dic 2026): la página se escribe en español; i18n.js la traduce al inglés con su diccionario.
+   En el editor, el botón ES | EN elige qué idioma se edita. Lo escrito en inglés va en «en» (misma forma que «tx»);
+   estilos, imágenes, orden y lo demás son los mismos en los dos idiomas.
    El editor abre la misma página dentro de un marco con «?simi-lienzo=1»: este archivo hace de lienzo
    dentro del marco (selección, escritura, arrastre) y de panel fuera de él (estado, deshacer, guardar). */
 (function () {
@@ -33,9 +36,10 @@
   var LIENZO = false;
   try { LIENZO = new URLSearchParams(location.search).get("simi-lienzo") === "1" && window.parent !== window && !!window.parent.SIMI_EDITOR; } catch (e) { LIENZO = false; }
 
+  var I18N = window.SIMI_I18N || null, EN = !!(I18N && I18N.lang === "en"); // idioma en que se ve esta página
   var INLINE = { B: 1, STRONG: 1, I: 1, EM: 1, U: 1, S: 1, BR: 1, A: 1, SPAN: 1, SMALL: 1, SUP: 1, SUB: 1, MARK: 1 };
   // Lo que el editor nunca toca. #stage, #who y las tarjetas de #grid (versión A) las cambia la página sola.
-  var NOEDIT = "script,style,noscript,template,link,meta,iframe,object,embed,video,audio,canvas,select,textarea,input,button,form,br,wbr,[data-no-edit],simi-editor,simi-lienzo,#simi-ed,#simi-sec,#stage,#who,#grid>*";
+  var NOEDIT = "script,style,noscript,template,link,meta,iframe,object,embed,video,audio,canvas,select,textarea,input,button,form,br,wbr,[data-no-edit],simi-editor,simi-lienzo,simi-idioma,#simi-ed,#simi-sec,#stage,#who,#grid>*";
   var DINAMICO = "[data-no-edit],#stage,#who,#grid>*"; // zonas que arma el código de la página
   var COLORES = { v: "#066533", o: "#9a7400", n: "#1d241f", g: "#5a625c", b: "#ffffff", r: "#D9661A" }; // editor anterior
   var ALIN = { l: "left", c: "center", r: "right", j: "justify" };
@@ -145,6 +149,7 @@
   }
   K2E["@"] = document.body; E2K.set(document.body, "@");
   registrar(document.body, "@");
+  if (I18N) I18N.onBloque = function (el) { if (E2K.has(el)) reRegistrar(el); }; // un bloque traducido entero cambia sus hijos
 
   function ubicarEn(raiz, rel) {
     var el = raiz, ps = rel.split(">");
@@ -265,7 +270,7 @@
     for (var p in PROPS) if (Object.prototype.hasOwnProperty.call(o, p)) { var v = PROPS[p](o[p]); if (v !== undefined) r[p] = v; }
     return r;
   }
-  function modeloVacio() { return { v: 1, tx: {}, st: {}, img: {}, lnk: {}, dup: {}, nuevo: {}, orden: {}, del: {}, fp: {}, sec: {} }; }
+  function modeloVacio() { return { v: 1, tx: {}, en: {}, st: {}, img: {}, lnk: {}, dup: {}, nuevo: {}, orden: {}, del: {}, fp: {}, sec: {} }; }
   function limpiarModelo(m) {
     var r = modeloVacio(), k, o;
     if (!m || typeof m !== "object") return r;
@@ -273,6 +278,11 @@
     for (k in tx) if (okK(k) && obj(tx[k]) && typeof tx[k].h === "string" && tx[k].h.length <= 40000) {
       r.tx[k] = { h: limpiar(tx[k].h) };
       if (typeof tx[k].o === "string" && /^[0-9a-f]{8}$/.test(tx[k].o)) r.tx[k].o = tx[k].o;
+    }
+    var en = obj(m.en);
+    for (k in en) if (okK(k) && obj(en[k]) && typeof en[k].h === "string" && en[k].h.length <= 40000) {
+      r.en[k] = { h: limpiar(en[k].h) };
+      if (typeof en[k].o === "string" && /^[0-9a-f]{8}$/.test(en[k].o)) r.en[k].o = en[k].o;
     }
     for (k in st) if (okK(k)) {
       o = {};
@@ -437,22 +447,35 @@
   }
   function profundidad(k) { return (k.match(/[>|]/g) || []).length; }
   function porProf(a, b) { return profundidad(a) - profundidad(b); }
+  // Texto en inglés de una clave: lo escrito en inglés en el editor; si no hay, el texto editado en español
+  // traducido con el diccionario (o, si el diccionario no lo tiene, en español y marcado como «falta»).
+  function vigente(k, t) { return t && (generado(k) || !t.o || t.o === hashOrig(k)); }
+  function textoEn(k, m) {
+    if (vigente(k, m.en[k])) return { h: m.en[k].h };
+    var t = m.tx[k];
+    if (!vigente(k, t)) return null;
+    var v = I18N.html(t.h);
+    return v != null ? { h: v } : { h: t.h, falta: true };
+  }
   function aplicarTextos(m, op) {
-    var activo = op.editando && !op.forzarTexto ? document.activeElement : null;
-    Object.keys(R.tx).filter(function (k) { return !m.tx[k]; }).sort(porProf).forEach(function (k) {
+    var activo = op.editando && !op.forzarTexto ? document.activeElement : null, quiere = {};
+    if (EN) Object.keys(m.tx).concat(Object.keys(m.en)).forEach(function (k) { if (!quiere[k] && vale(k, m)) { var x = textoEn(k, m); if (x) quiere[k] = x; } });
+    else Object.keys(m.tx).forEach(function (k) { if (vale(k, m) && vigente(k, m.tx[k])) quiere[k] = { h: m.tx[k].h }; });
+    Object.keys(R.tx).filter(function (k) { return !quiere[k]; }).sort(porProf).forEach(function (k) {
       var e = K2E[k], p = pristineOf(k, m, 0);
       if (!e || !p || e === activo) return;
       if (e.innerHTML !== p.innerHTML) { e.innerHTML = p.innerHTML; reRegistrar(e); }
+      if (EN) I18N.traducir(e);
+      e.removeAttribute("data-simi-falta-en");
     });
     R.tx = {};
-    Object.keys(m.tx).sort(porProf).forEach(function (k) {
-      if (!vale(k, m)) return;
-      var t = m.tx[k], e = K2E[k];
+    Object.keys(quiere).sort(porProf).forEach(function (k) {
+      var e = K2E[k];
       if (!e) return;
-      if (!generado(k) && t.o && t.o !== hashOrig(k)) return;
       R.tx[k] = 1;
+      if (LIENZO && EN && quiere[k].falta && op.editando) e.setAttribute("data-simi-falta-en", ""); else e.removeAttribute("data-simi-falta-en");
       if (e === activo) return;
-      if (e.innerHTML !== t.h) { e.innerHTML = t.h; reRegistrar(e); }
+      if (e.innerHTML !== quiere[k].h) { e.innerHTML = quiere[k].h; reRegistrar(e); }
     });
   }
   var VACIA = "data:image/svg+xml;charset=utf-8," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="640" height="400" viewBox="0 0 640 400"><rect width="640" height="400" fill="#f3f8f4"/><path d="M230 270l60-70 45 50 32-32 63 52z" fill="#b9d3bf"/><circle cx="268" cy="160" r="24" fill="#b9d3bf"/><text x="320" y="335" text-anchor="middle" font-family="Montserrat,Arial,sans-serif" font-size="24" font-weight="700" fill="#3b864e">Elige una imagen</text></svg>');
@@ -675,6 +698,7 @@
     var B = podar(limpiarModelo(GUARDADO));
     var guardadoJSON = estable(B), viejas = VIEJAS.slice(), secGuardadas = clonar(B.sec);
     var hist = [], fut = [], ultimo = { clave: null, t: 0 };
+    var lengua = EN ? "en" : "es"; // idioma que se edita en el lienzo
     var disp = "pc", vista = false, sel = null, info = null, lienzo = null, tab = "diseno", firma = null, CTRL = [], plegado = {};
     var guardando = false, aviso0 = "";
 
@@ -692,6 +716,7 @@
       '<header class="top">' +
       '<div class="marca"><span class="logo">✎</span><span><b>Editor de la página</b><small>' + escHTML(PAGE === "/" ? "simiudea.com" : "simiudea.com" + PAGE) + '</small></span></div>' +
       '<div class="seg disp" role="group" aria-label="Pantalla"><button data-disp="pc" class="on" title="Ver y editar como en un computador">' + ICO.pc + '<span>PC</span></button><button data-disp="cel" title="Ver y editar como en un celular">' + ICO.cel + '<span>Celular</span></button></div>' +
+      '<div class="seg lengua" role="group" aria-label="Idioma que editas"><button data-lang="es" title="Editar el texto en español">ES</button><button data-lang="en" title="Editar el texto en inglés (estilos, imágenes y orden son los mismos en los dos idiomas)">EN</button></div>' +
       '<label class="ir"><span>Ir a</span><select aria-label="Ir a una sección"></select></label>' +
       '<div class="seg"><button data-a="deshacer" title="Deshacer (Ctrl+Z)">' + ICO.deshacer + '</button><button data-a="rehacer" title="Rehacer (Ctrl+Y)">' + ICO.rehacer + '</button></div>' +
       '<button class="tg" data-a="vista" title="Ver la página como la verá un visitante">' + ICO.ojo + '<span>Vista previa</span></button>' +
@@ -721,16 +746,21 @@
       evento: function (tipo, datos) {
         var d = {}; try { d = JSON.parse(datos || "{}"); } catch (e) { }
         if (tipo === "sel") { sel = d.k || null; info = d.info || null; pintarPanel(true); }
-        else if (tipo === "texto") textoDesdeLienzo(d.k, d.h);
+        else if (tipo === "texto") textoDesdeLienzo(d.k, d.h, d.lang, d.igual);
         else if (tipo === "mover") mover(d.k, d.ref, d.pos);
         else if (tipo === "tam") tamano(d);
         else if (tipo === "nudge") empujar(d.k, d.dx, d.dy);
         else if (tipo === "atajo") atajo(d.a);
       }
     };
-    var u = new URL(location.href);
-    u.searchParams.set("simi-lienzo", "1");
-    iframe.src = u.pathname + u.search + location.hash;
+    function cargarLienzo() {
+      var u = new URL(location.href);
+      u.searchParams.set("simi-lienzo", "1");
+      u.searchParams.set("lang", lengua);
+      lienzo = null; $(".cargando").hidden = false;
+      iframe.src = u.pathname + u.search + location.hash;
+    }
+    cargarLienzo();
 
     // ---------- tamaño del lienzo ----------
     function ajustar() {
@@ -755,7 +785,7 @@
     // ---------- modelo, deshacer y rehacer ----------
     function podar(m) { // quita lo que ya no corresponde a la página (huella distinta)
       R.valido = {};
-      ["tx", "st", "img", "lnk", "del"].forEach(function (map) { Object.keys(m[map]).forEach(function (k) { if (!vale(k, m) || (map === "tx" && !generado(k) && m.tx[k].o && m.tx[k].o !== hashOrig(k))) delete m[map][k]; }); });
+      ["tx", "en", "st", "img", "lnk", "del"].forEach(function (map) { Object.keys(m[map]).forEach(function (k) { if (!vale(k, m) || ((map === "tx" || map === "en") && !generado(k) && m[map][k].o && m[map][k].o !== hashOrig(k))) delete m[map][k]; }); });
       Object.keys(m.orden).forEach(function (p) { if (!vale(p, m)) { delete m.orden[p]; return; } m.orden[p] = m.orden[p].filter(function (k) { return vale(k, m); }); });
       Object.keys(m.dup).forEach(function (d) { if (!vale(d, m)) delete m.dup[d]; });
       R.valido = {};
@@ -821,8 +851,12 @@
     function hijosEf(m, p) { return m.orden[p] ? m.orden[p].slice() : hijosPristinos(m, p); }
     function quitarDeListas(m, k) { for (var p in m.orden) m.orden[p] = m.orden[p].filter(function (x) { return x !== k; }); }
 
-    function textoDesdeLienzo(k, h) {
+    function textoDesdeLienzo(k, h, lengua, igual) {
       if (!k || typeof h !== "string") return;
+      if (lengua === "en") return cambiar(function (m) { // texto en inglés: «igual» = no difiere de la traducción automática
+        if (igual) delete m.en[k];
+        else m.en[k] = generado(k) ? { h: h } : { h: h, o: hashOrig(k) };
+      }, "en:" + k, { sinRender: true, sinFlush: true, sinPanel: true });
       cambiar(function (m) {
         var p = pristineOf(k, m, 0), orig = p ? limpiar(p.innerHTML) : null;
         if (orig !== null && norm(h) === norm(orig)) delete m.tx[k];
@@ -830,10 +864,10 @@
       }, "tx:" + k, { sinRender: true, sinFlush: true, sinPanel: true });
     }
     function copiar(m, de, a) {
-      ["tx", "st", "img", "lnk", "del"].forEach(function (map) {
+      ["tx", "en", "st", "img", "lnk", "del"].forEach(function (map) {
         Object.keys(m[map]).forEach(function (x) {
           if (!esDesc(x, de)) return;
-          var v = clonar(m[map][x]); if (map === "tx" && v && typeof v === "object") delete v.o;
+          var v = clonar(m[map][x]); if ((map === "tx" || map === "en") && v && typeof v === "object") delete v.o;
           m[map][remap(x, de, a)] = v;
         });
       });
@@ -852,7 +886,7 @@
     }
     function purgar(m, g) {
       delete m.dup[g]; delete m.nuevo[g];
-      ["tx", "st", "img", "lnk", "del", "fp"].forEach(function (map) { for (var x in m[map]) if (esDesc(x, g)) delete m[map][x]; });
+      ["tx", "en", "st", "img", "lnk", "del", "fp"].forEach(function (map) { for (var x in m[map]) if (esDesc(x, g)) delete m[map][x]; });
       var internos = [];
       for (var p in m.orden) {
         if (esDesc(p, g)) { m.orden[p].forEach(function (x) { if (generado(x) && raizGen(x) === x) internos.push(x); }); delete m.orden[p]; }
@@ -922,7 +956,7 @@
       if (ok) { tab = "diseno"; seleccionar(nk); toast(t === "img" ? "Imagen agregada: súbela desde el panel." : "Agregado. Escribe sobre él o arrástralo con ⠿."); }
     }
     function quitarCambios(k) {
-      cambiar(function (m) { delete m.st[k]; delete m.tx[k]; delete m.img[k]; delete m.lnk[k]; delete m.del[k]; });
+      cambiar(function (m) { delete m.st[k]; delete m.tx[k]; delete m.en[k]; delete m.img[k]; delete m.lnk[k]; delete m.del[k]; });
       toast("Este elemento volvió a como era originalmente.");
     }
     function tamano(d) {
@@ -983,12 +1017,12 @@
       if (!sucio()) return toast("No hay cambios por guardar.");
       var m = limpiarModelo(B), usadas = {};
       m.fp = {};
-      ["tx", "st", "img", "lnk", "del", "orden"].forEach(function (map) { Object.keys(m[map]).forEach(function (k) { usadas[k] = 1; }); });
+      ["tx", "en", "st", "img", "lnk", "del", "orden"].forEach(function (map) { Object.keys(m[map]).forEach(function (k) { usadas[k] = 1; }); });
       Object.keys(m.orden).forEach(function (p) { m.orden[p].forEach(function (k) { usadas[k] = 1; }); });
       Object.keys(m.dup).forEach(function (d) { usadas[m.dup[d].de] = 1; });
       Object.keys(usadas).forEach(function (k) { if (k !== "@" && !generado(k)) { var f = fpDe(k); if (f) m.fp[k] = f; } });
       var diseno = clonar(m); delete diseno.sec;
-      var vacio = ["tx", "st", "img", "lnk", "dup", "nuevo", "orden", "del"].every(function (x) { return vacioObj(diseno[x]); });
+      var vacio = ["tx", "en", "st", "img", "lnk", "dup", "nuevo", "orden", "del"].every(function (x) { return vacioObj(diseno[x]); });
       var upserts = [], borrar = viejas.slice();
       if (!vacio) upserts.push({ pagina: PAGE, clave: "diseno", html: "Diseño visual de la página (editor)", orig_hash: "diseno", estilo: diseno });
       else borrar.push("diseno");
@@ -1122,6 +1156,7 @@
       estado.className = "estado" + (s && !aviso0 ? " sucio" : "");
       raiz.querySelector('[data-a="guardar"]').disabled = guardando;
       raiz.querySelectorAll("[data-disp]").forEach(function (b) { b.classList.toggle("on", b.getAttribute("data-disp") === disp); });
+      raiz.querySelectorAll("[data-lang]").forEach(function (b) { b.classList.toggle("on", b.getAttribute("data-lang") === lengua); });
       raiz.querySelector('[data-a="vista"]').classList.toggle("on", vista);
       raiz.querySelectorAll("[data-tab]").forEach(function (b) { b.classList.toggle("on", b.getAttribute("data-tab") === tab); });
     }
@@ -1500,7 +1535,8 @@
     // ---------- barra superior y teclado ----------
     raiz.querySelector(".top").addEventListener("click", function (e) {
       var b = e.target.closest("button"); if (!b) return;
-      var a = b.getAttribute("data-a"), d = b.getAttribute("data-disp");
+      var a = b.getAttribute("data-a"), d = b.getAttribute("data-disp"), lg = b.getAttribute("data-lang");
+      if (lg) { if (lg !== lengua && lienzo) { flush(); lengua = lg; sel = null; info = null; cargarLienzo(); pintarPanel(true); toast(lg === "en" ? "Editas el inglés: escribe sobre los textos para corregir la traducción." : "Editas el español."); } return; }
       if (d && d !== disp) { flush(); disp = d; ajustar(); setTimeout(function () { refrescar({}); pintarPanel(true); }, 60); }
       else if (a === "deshacer") deshacer();
       else if (a === "rehacer") rehacer();
@@ -1550,6 +1586,8 @@
       "[data-simi-txt]{cursor:text}[data-simi-txt]:focus{outline:none}:where([data-simi-txt]){overflow-wrap:inherit}" +
       "html.simi-arrastre,html.simi-arrastre *{cursor:grabbing!important;user-select:none!important}" +
       ".simi-arrastrando{opacity:.35!important}" +
+      // en inglés: texto editado en español que el diccionario no sabe traducir (escríbelo en inglés)
+      "[data-simi-falta-en]{outline:2px dashed #2b6cb0!important;outline-offset:2px}" +
       // vista Celular: los teléfonos no reservan espacio para la barra de desplazamiento
       "@media (max-width:1023.98px){html{scrollbar-width:none}html::-webkit-scrollbar{display:none}}";
     document.head.appendChild(css);
@@ -1717,7 +1755,12 @@
       var k = E2K.get(b); if (!k) return;
       reRegistrar(b);
       R.tx[k] = 1; // el texto cambió aquí: si luego se deshace, el próximo dibujo debe restaurarlo
-      P.evento("texto", JSON.stringify({ k: k, h: limpiar(b.innerHTML) }));
+      var h = limpiar(b.innerHTML), igual = false;
+      if (EN) { // en inglés: «igual» si coincide con lo que ya daría la traducción automática (no se guarda nada)
+        var t = M.tx[k], p = pristineOf(k, M, 0), es = vigente(k, t) ? t.h : (p ? limpiar(p.innerHTML) : null);
+        if (es != null) { var auto = I18N.html(es); igual = norm(h) === norm(auto != null ? auto : es); }
+      }
+      P.evento("texto", JSON.stringify({ k: k, h: h, lang: EN ? "en" : "es", igual: igual }));
     }
     function atajo(a) { enviarTexto(); P.evento("atajo", JSON.stringify({ a: a })); }
 

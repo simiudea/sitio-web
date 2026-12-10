@@ -1,0 +1,804 @@
+# Traducciones al inglés del espacio de miembros (interfaz). La descripción de los cargos está en miembros-roles.tsv.
+# Formato: español<TAB>inglés. {0}, {1}… = parte variable. Las líneas con # se ignoran.
+
+# ---------- Generales ----------
+Espacio de miembros · SIMI UdeA	Members' area · SIMI UdeA
+Espacio de miembros	Members' area
+Salir	Log out
+SIMI	SIMI
+Cargando…	Loading…
+Informes de gestión 2026-2	2026-2 Management reports
+El informe de gestión del semestre de cada coordinación.	Each coordination's management report for the semester.
+Propuestas 2027-1	2027-1 Proposals
+Las propuestas de cada coordinación para el próximo semestre.	Each coordination's proposals for next semester.
+{0} Todos los miembros pueden ver y descargar; cada coordinación sube solo a su carpeta.	{0} All members can view and download; each coordination uploads only to its own folder.
+Correo o contraseña incorrectos. Si es tu primera vez, usa la pestaña «Primer ingreso».	Incorrect email or password. If this is your first time, use the “First login” tab.
+Tu cuenta aún no está confirmada. Escríbele a la coordinación.	Your account has not been confirmed yet. Please write to the coordination team.
+Esta cuenta ya fue activada. Inicia sesión con tu contraseña o recupérala.	This account has already been activated. Log in with your password or recover it.
+No pudimos activar la cuenta. Revisa que el correo sea el que tiene registrado el SIMI y que la cédula esté bien escrita (solo números). Si ya la activaste, inicia sesión.	We could not activate the account. Check that the email is the one SIMI has on record and that your ID number is typed correctly (numbers only). If you already activated it, log in.
+La contraseña es muy débil: usa al menos 8 caracteres, con letras y números.	The password is too weak: use at least 8 characters, with letters and numbers.
+Demasiados intentos seguidos. Espera unos minutos y vuelve a intentar.	Too many attempts in a row. Wait a few minutes and try again.
+No hay conexión con el servidor. Revisa tu internet e intenta de nuevo.	No connection to the server. Check your internet connection and try again.
+Ya existe un archivo con ese nombre en la carpeta. Cámbiale el nombre o borra el anterior.	A file with that name already exists in the folder. Rename it or delete the previous one.
+Estamos terminando de configurar este espacio. Muy pronto podrás iniciar sesión con el correo que tienes registrado en el SIMI.	We are finishing setting up this area. Very soon you will be able to log in with the email you have registered with SIMI.
+Volver a simiudea.com	Back to simiudea.com
+Iniciar sesión	Log in
+Primer ingreso	First login
+Correo	Email
+Contraseña	Password
+Entrar	Log in
+¿Olvidaste tu contraseña?	Forgot your password?
+La contraseña debe tener al menos 8 caracteres.	The password must have at least 8 characters.
+Las dos contraseñas no coinciden.	The two passwords do not match.
+Por seguridad, tu contraseña no puede ser tu cédula.	For security reasons, your password cannot be your ID number.
+Cuenta activada. Ya puedes iniciar sesión.	Account activated. You can now log in.
+Si es tu primera vez, valida tu identidad con el correo que tienes registrado en el SIMI y tu número de cédula. Luego crea tu contraseña personal.	If this is your first time, verify your identity with the email you have registered with SIMI and your ID number. Then create your personal password.
+Correo registrado en el SIMI	Email registered with SIMI
+Número de cédula	ID number
+Solo se usa para comprobar que eres tú. No se guarda en tu cuenta.	It is only used to confirm it is you. It is not stored in your account.
+Crea tu contraseña	Create your password
+Repite la contraseña	Repeat the password
+Activar mi cuenta	Activate my account
+Solo para personas vinculadas al Semillero de Investigación en Medicina Interna.	Only for people registered with the Internal Medicine Student Research Group.
+¿Problemas para entrar? Escribe a	Trouble logging in? Write to
+Si el correo tiene una cuenta activa, te llegará un enlace para crear una nueva contraseña. Revisa también la carpeta de spam.	If the email has an active account, you will receive a link to create a new password. Check your spam folder too.
+Correo de tu cuenta	Your account email
+Enviar enlace	Send link
+Volver	Back
+← Volver	← Back
+Recuperar contraseña	Recover password
+Si nunca has entrado, no necesitas recuperarla: usa «Primer ingreso» con tu cédula.	If you have never logged in, you do not need to recover it: use “First login” with your ID number.
+Mínimo 8 caracteres.	At least 8 characters.
+Las contraseñas no coinciden.	The passwords do not match.
+Nueva contraseña	New password
+Repítela	Repeat it
+Guardar contraseña	Save password
+Tu cuenta no está vinculada a un perfil del SIMI. Escríbele a la coordinación.	Your account is not linked to a SIMI profile. Please write to the coordination team.
+Votación abierta	Voting open
+Resultados publicados	Results published
+Votación cerrada	Voting closed
+Aún no abre	Not open yet
+Hola, {0}	Hi, {0}
+Tus cargos: {0}	Your positions: {0}
+
+# ---------- Inicio ----------
+Administración	Administration
+Herramientas de tu perfil	Tools for your profile
+Estadísticas	Statistics
+Panel de coordinación	Coordination dashboard
+Inscritos, cuentas activadas, certificados CKM, postulaciones y tareas.	Members, activated accounts, CKM certificates, applications and tasks.
+Personas	People
+Miembros, cargos y permisos	Members, positions and permissions
+Agrega miembros, asigna cargos y da permisos.	Add members, assign positions and grant permissions.
+Elecciones	Elections
+Postulaciones, votación y designaciones	Applications, voting and appointments
+Abrir o cerrar, publicar resultados y designar oficinas.	Open or close, publish results and appoint offices.
+Comunicación	Communication
+Enviar tarea o comunicado	Send a task or announcement
+A una oficina, un comité, la Vicecoordinación, el Consejo Superior o una persona.	To an office, a committee, the Vice-Coordination, the Senior Council or a person.
+Cartas	Letters
+Redactar carta	Write a letter
+Con membrete, firmas aprobadas por cada firmante y envío por correo con el PDF.	On letterhead, with signatures approved by each signatory, sent by email with the PDF.
+Sitio web	Website
+Editar el sitio	Edit the website
+En simiudea.com aparece el botón «✎ Editar página»: textos, formato y ocultar o mostrar secciones.	On simiudea.com you will see the “✎ Edit page” button: texts, formatting and hiding or showing sections.
+Semillero	Group
+Mi bandeja	My inbox
+Tareas, comunicados y puntos para el Consejo Superior dirigidos a ti o a tus cargos.	Tasks, announcements and items for the Senior Council addressed to you or your positions.
+Cartas del SIMI	SIMI letters
+Las que redactas, las que firmas y las que recibes.	The ones you write, the ones you sign and the ones you receive.
+las que firmas y las que recibes.	The ones you sign and the ones you receive.
+Google Meet	Google Meet
+Reuniones	Meetings
+Programa videollamadas desde la cuenta del semillero.	Schedule video calls from the group's account.
+Las videollamadas a las que te invitan.	The video calls you are invited to.
+Directorio interno	Internal directory
+Quién ocupa cada cargo y cómo contactarlo.	Who holds each position and how to contact them.
+Carpetas	Folders
+Estructura organizacional	Organizational structure
+Postulaciones	Applications
+Abiertas: postúlate a los cargos del semillero.	Open: apply for positions in the group.
+Cerradas. Consulta quiénes se postularon.	Closed. See who applied.
+Voto secreto	Secret ballot
+Elige entre los postulados de cada cargo.	Choose among the candidates for each position.
+Semillero de Investigación en Medicina Interna · Facultad de Medicina, Universidad de Antioquia	Internal Medicine Student Research Group · Faculty of Medicine, Universidad de Antioquia
+Disponible al activarlas	Available once activated
+Al día	Up to date
+Tienes {0} carta(s) esperando tu firma: «{1}». Revisar →	You have {0} letter(s) awaiting your signature: “{1}”. Review →
+Próxima: {0}	Next: {0}
+Sin reuniones próximas	No upcoming meetings
+Disponible al activar el panel	Available once the dashboard is activated
+{0} pendiente(s)	{0} pending
+Tienes {0} pendiente(s) en tu bandeja, la más reciente de {1}. Ver →	You have {0} pending item(s) in your inbox, the most recent from {1}. View →
+Tienes {0} pendiente(s) en tu bandeja. Ver →	You have {0} pending item(s) in your inbox. View →
+Inicio	Home
+
+# ---------- Carpetas ----------
+Tu carpeta	Your folder
+Aún no hay carpetas.	There are no folders yet.
+No encontramos esa carpeta.	We could not find that folder.
+Cargando archivos…	Loading files…
+Tu carpeta está vacía. Sube tu primer archivo.	Your folder is empty. Upload your first file.
+Esta carpeta aún no tiene archivos.	This folder has no files yet.
+Archivo	File
+Tamaño	Size
+Subido	Uploaded
+Descargar	Download
+¿Borrar «{0}»? No se puede deshacer.	Delete “{0}”? This cannot be undone.
+Borrar	Delete
+Subiendo…	Uploading…
+«{0}» pesa más de 50 MB.	“{0}” is larger than 50 MB.
+Listo, archivo(s) subido(s).	Done, file(s) uploaded.
+Subir archivos a tu carpeta	Upload files to your folder
+PDF, Word, Excel, PowerPoint o imágenes. Máximo 50 MB por archivo.	PDF, Word, Excel, PowerPoint or images. Maximum 50 MB per file.
+Subir	Upload
+Acceso de coordinación	Coordination access
+Solo lectura	Read only
+
+# ---------- Postulaciones y organigrama ----------
+¿Retirar tu postulación a {0}?	Withdraw your application for {0}?
+Retirar mi postulación	Withdraw my application
+¿Por qué te postulas? (opcional, máximo 1500 caracteres)	Why are you applying? (optional, maximum 1500 characters)
+Confirmar postulación	Confirm application
+Cancelar	Cancel
+Postularme a este cargo	Apply for this position
+Te postulaste	You applied
+Este cargo no se vota: la coordinación designa a quien lo ocupa entre los postulados.	This position is not elected: the coordination appoints its holder from among the candidates.
+Designado(a)	Appointed
+✓ Designado(a)	✓ Appointed
+Nadie se ha postulado todavía.	No one has applied yet.
+Tu perfil es de invitado: puedes consultar, pero no postularte.	Your profile is a guest profile: you can browse, but you cannot apply.
+Sin postulados	No candidates
+{0} postulado	{0} candidate
+{0} postulados	{0} candidates
+DEPARTAMENTO DE | TRANSPARENCIA Y TRAZABILIDAD	DEPARTMENT OF | TRANSPARENCY AND TRACEABILITY
+DEPARTAMENTO DE | CRECIMIENTO SEMILLERISTA	DEPARTMENT OF | MEMBER GROWTH
+ASAMBLEA GENERAL | DE INTEGRANTES	GENERAL ASSEMBLY | OF MEMBERS
+Docente tutor | (asesoría)	Faculty advisor | (guidance)
+COORDINACIÓN | GENERAL	GENERAL | COORDINATION
+VICECOORDINACIÓN | GENERAL	GENERAL VICE- | COORDINATION
+CONSEJO | SUPERIOR	SENIOR | COUNCIL
+Oficina de | Asuntos Generales	Office of | General Affairs
+Oficina de | Informes a la | Vicecoordinación	Office of | Reports to the | Vice-Coordination
+Oficina de | Tesorería	Treasury | Office
+Oficina de | Relaciones | Externas	Office of | External | Relations
+Oficina de | Permanencia	Office of | Member Retention
+Oficina de | Gestión | Documental	Office of | Records | Management
+Oficina de | Asuntos de | Comités	Office of | Committee | Affairs
+Oficina de | Perlas | Clínicas	Clinical | Pearls | Office
+COMITÉ ACADÉMICO	ACADEMIC COMMITTEE
+COMITÉ DE INVESTIGACIÓN	RESEARCH COMMITTEE
+COMITÉ DE COMUNICACIONES	COMMUNICATIONS COMMITTEE
+Coordinador(a) anterior y al menos dos personas	Previous coordinator and at least two members
+vinculadas, por sorteo o elección	chosen by lot or election
+Coordinador(a)	Coordinator
+Vicecoordinador(a)	Vice-coordinator
+Delegados (×3)	Delegates (×3)
+Autoridad y reporte	Authority and reporting
+Asesoría (sin línea de mando)	Guidance (no line of authority)
+Eje operativo de la Vicecoordinación	Vice-Coordination operational axis
+Organigrama del SIMI	SIMI organization chart
+Dirección	Leadership
+Departamento	Department
+Comité	Committee
+Oficina	Office
+Esta es la estructura organizacional propuesta para el SIMI. Toca cualquier caja para ver su justificación, objetivos, funciones y responsabilidades y, si es un cargo, postularte.	This is the proposed organizational structure for SIMI. Tap any box to see its rationale, objectives, duties and responsibilities and, if it is a position, to apply.
+Postulaciones abiertas	Applications open
+Postulaciones cerradas	Applications closed
+Te postulaste a: {0}	You applied for: {0}
+Ver postulaciones	View applications
+Justificación	Rationale
+Objetivos	Objectives
+Depende de	Reports to
+Composición y periodo	Composition and term
+Funciones	Duties
+Responsabilidades y obligaciones	Responsibilities and obligations
+Entregables	Deliverables
+Líneas de trabajo	Workstreams
+Líneas de trabajo del comité	Committee workstreams
+Trabaja con	Works with
+Requisitos	Requirements
+Cómo se asigna	How it is assigned
+Quién ocupa este cargo	Who holds this position
+Sin asignar todavía.	Not assigned yet.
+Cargos del comité	Committee positions
+Oficinas del departamento	Department offices
+
+# ---------- Elecciones ----------
+Se votan la Coordinación General, la Vicecoordinación General y los cargos de los comités. Las oficinas no se votan: la coordinación las designa entre los postulados. El voto es secreto: el sistema registra que votaste, pero no guarda por quién. En los cargos de delegados puedes elegir hasta 3 personas.	The General Coordination, the General Vice-Coordination and the committee positions are elected. Offices are not elected: the coordination appoints them from among the candidates. Voting is secret: the system records that you voted, but not for whom. For delegate positions you may choose up to 3 people.
+La votación todavía no está abierta. Cuando la coordinación la abra, aquí aparecerán los postulados de cada cargo. Mientras tanto puedes revisar o hacer tu postulación.	Voting is not open yet. When the coordination opens it, the candidates for each position will appear here. In the meantime you can review or submit your application.
+Ir a postulaciones	Go to applications
+La votación cerró. Los resultados se publicarán aquí cuando la coordinación los confirme.	Voting has closed. The results will be published here once the coordination confirms them.
+Vista previa de coordinación: los resultados aún no están publicados para los demás miembros.	Coordination preview: the results have not yet been published to other members.
+{0} de {1} miembros con cuenta activa han votado	{0} of {1} members with an active account have voted
+✓ Ya votaste	✓ You have voted
+{0} postulado(s)	{0} candidate(s)
+En «{0}» marca una opción (o voto en blanco).	In “{0}”, choose an option (or a blank vote).
+El voto en blanco no se puede combinar con otros nombres.	A blank vote cannot be combined with other names.
+En «{0}» puedes elegir máximo {1}.	In “{0}” you can choose up to {1}.
+voto en blanco	blank vote
+Confirmas tu voto para {0} · {1}: {2}. No se puede cambiar después.	Do you confirm your vote for {0} · {1}: {2}? It cannot be changed afterwards.
+Tu voto para «{0}» quedó registrado.	Your vote for “{0}” has been recorded.
+No hubo postulados para este cargo.	There were no candidates for this position.
+Voto en blanco	Blank vote
+Votar	Vote
+Elige hasta {0}	Choose up to {0}
+Elige una opción	Choose one option
+Tu perfil es de invitado: puedes ver la votación, pero no votar.	Your profile is a guest profile: you can see the vote, but you cannot vote.
+{0} voto(s)	{0} vote(s)
+Sin votos.	No votes.
+Elecciones y designaciones	Elections and appointments
+Abiertas.	Open.
+Cerradas.	Closed.
+Cerrar postulaciones	Close applications
+Abrir postulaciones	Open applications
+Votación	Voting
+Abierta.	Open.
+Cerrada.	Closed.
+En preparación.	In preparation.
+Al abrir la votación se cierran las postulaciones: se vota por los postulados hasta este momento. ¿Abrir?	Opening the vote closes applications: votes will be cast for the candidates registered so far. Open it?
+Abrir votación	Open voting
+¿Cerrar la votación? Nadie más podrá votar.	Close voting? No one else will be able to vote.
+Cerrar votación	Close voting
+Volver a preparación	Back to preparation
+Resultados	Results
+Publicados para todos los miembros.	Published to all members.
+Ocultos para los miembros (tú sí los ves).	Hidden from members (you can see them).
+Ocultar	Hide
+Publicar resultados	Publish results
+Ver resultados	View results
+Designar oficinas	Appoint offices
+Las oficinas no se votan. Elige entre los postulados de cada una y guarda. La designación se ve en el organigrama y en la página de la oficina.	Offices are not elected. Choose among the candidates for each one and save. The appointment appears in the organization chart and on the office page.
+Falta correr en Supabase el archivo «SIMI - activar edicion de textos.sql».	The file “SIMI - activar edicion de textos.sql” still needs to be run in Supabase.
+Designación de «{0}» guardada.	Appointment for “{0}” saved.
+Sin postulados todavía.	No candidates yet.
+Sin designar	Not appointed
+Guardar designación	Save appointment
+
+# ---------- Miembros y permisos ----------
+Miembros · {0} de {1} con cuenta activa	Members · {0} of {1} with an active account
+Nombre	Name
+Tipo	Type
+Cuenta	Account
+Vota	Votes
+— falta correo —	— email missing —
+Activa	Active
+Pendiente	Pending
+pendiente	pending
+Sí	Yes
+No	No
+Para agregar miembros o completar correos se usa la tabla «miembros» en Supabase (Table Editor).	To add members or complete emails, use the “miembros” table in Supabase (Table Editor).
+Falta activar el panel en Supabase: corre una vez el archivo «SIMI - activar panel y edicion.sql» en el SQL Editor.	The dashboard still needs to be activated in Supabase: run the file “SIMI - activar panel y edicion.sql” once in the SQL Editor.
+Puede cambiar textos y formato, y ocultar o mostrar secciones de las páginas públicas.	Can change texts and formatting, and hide or show sections of the public pages.
+Enviar tareas y comunicados	Send tasks and announcements
+Puede asignar tareas y enviar comunicados o puntos al Consejo Superior.	Can assign tasks and send announcements or items to the Senior Council.
+Ver el panel de estadísticas	View the statistics dashboard
+Ve inscritos, cuentas, certificados, postulaciones y bandeja.	Sees members, accounts, certificates, applications and inbox.
+Gestionar miembros y cargos	Manage members and positions
+Agrega o edita miembros y les asigna cargos en el directorio.	Adds or edits members and assigns them positions in the directory.
+Manejar postulaciones y votaciones	Manage applications and voting
+Abre o cierra postulaciones y votación, publica resultados y designa oficinas.	Opens or closes applications and voting, publishes results and appoints offices.
+Programar reuniones	Schedule meetings
+Para quien no tiene cargo. Quien tiene cualquier cargo en el directorio ya puede programar reuniones.	For people without a position. Anyone holding a position in the directory can already schedule meetings.
+Redactar y enviar cartas	Write and send letters
+Redacta cartas con membrete y las envía cuando los firmantes aprueban. La Coordinación General ya puede.	Writes letters on letterhead and sends them once the signatories approve. The General Coordination can already do this.
+Of. {0}	{0} Office
+Asuntos Generales	General Affairs
+Informes a la Vicecoordinación	Reports to the Vice-Coordination
+Tesorería	Treasury
+Relaciones Externas	External Relations
+Permanencia	Member Retention
+Gestión Documental	Records Management
+Asuntos de Comités	Committee Affairs
+Perlas Clínicas	Clinical Pearls
+{0} · Comunicaciones	{0} · Communications
+{0} · Investigación	{0} · Research
+{0} · Académico	{0} · Academic
+Dirección y asesoría	Leadership and guidance
+Oficinas	Offices
+Comités	Committees
+Comité Académico	Academic Committee
+Comité de Investigación	Research Committee
+Comité de Comunicaciones	Communications Committee
+Todo el semillero	The whole group
+Todos los integrantes	All members
+Coordinación General	General Coordination
+Vicecoordinación General	General Vice-Coordination
+Consejo Superior	Senior Council
+Todas las oficinas	All offices
+Departamento de Transparencia y Trazabilidad	Department of Transparency and Traceability
+Departamento de Crecimiento Semillerista	Department of Member Growth
+Oficina de Asuntos Generales	Office of General Affairs
+Oficina de Informes a la Vicecoordinación	Office of Reports to the Vice-Coordination
+Oficina de Tesorería	Treasury Office
+Oficina de Relaciones Externas	Office of External Relations
+Oficina de Permanencia	Office of Member Retention
+Oficina de Gestión Documental	Office of Records Management
+Oficina de Asuntos de Comités	Office of Committee Affairs
+Oficina de Perlas Clínicas	Clinical Pearls Office
+Todos los comités	All committees
+Comité Académico (todo)	Academic Committee (all)
+Coordinación · Académico	Coordination · Academic
+Comité de Investigación (todo)	Research Committee (all)
+Coordinación · Investigación	Coordination · Research
+Comité de Comunicaciones (todo)	Communications Committee (all)
+Coordinación · Comunicaciones	Coordination · Communications
+Persona	Person
+Tarea	Task
+Comunicado	Announcement
+Para el Consejo Superior	For the Senior Council
+En curso	In progress
+Hecha	Done
+Aprobado	Approved
+Rechazado	Rejected
+Aplazado	Postponed
+Archivada	Archived
+Integrante	Member
+Invitado	Guest
+Coordinación	Coordination
+Semillero de Investigación en Medicina Interna (SIMI)	Internal Medicine Student Research Group (SIMI)
+Facultad de Medicina, Universidad de Antioquia	Faculty of Medicine, Universidad de Antioquia
+
+# ---------- Firmas de correo ----------
+Falta correr en Supabase el archivo «SIMI - firmas.sql».	The file “SIMI - firmas.sql” still needs to be run in Supabase.
+Nombre de la firma (solo para ti)	Signature name (only for you)
+Firma SIMI	SIMI signature
+Usar plantilla del SIMI	Use the SIMI template
+Texto de la firma (una línea por renglón; la primera sale en negrita)	Signature text (one line per row; the first one appears in bold)
+Usarla por defecto en mis envíos	Use it by default when I send
+Vista previa	Preview
+Guardar firma	Save signature
+Escribe tu firma…	Write your signature…
+
+# ---------- Panel de estadísticas ----------
+Todo lo que está pasando en el semillero, en un solo lugar.	Everything happening in the group, in one place.
+Miembros y permisos	Members and permissions
+Inscritos al semillero	Registered members
+{0} integrantes · {1} coordinación · {2} invitados	{0} members · {1} coordination · {2} guests
+{0} integrantes · {1} coordinación · {2} invitado(s)	{0} members · {1} coordination · {2} guest(s)
+Cuentas activadas	Activated accounts
+Certificados CKM obtenidos	CKM certificates obtained
+Con cargo asignado	With an assigned position
+Ver directorio	View directory
+{0} personas · {1} cargos sin postulados	{0} people · {1} positions without candidates
+Bandeja	Inbox
+{0} abiertas	{0} open
+{0} vencidas · {1} para el Consejo Superior	{0} overdue · {1} for the Senior Council
+Pendientes de activar su cuenta ({0})	Pending account activation ({0})
+Listo	Ready
+Falta cédula	ID number missing
+Falta correo	Email missing
+Todos activaron su cuenta.	Everyone has activated their account.
+Ver los {0} →	See all {0} →
+Certificados CKM recientes	Recent CKM certificates
+Rol	Role
+Fecha	Date
+Descargó	Downloaded
+Vio	Viewed
+Aún no hay registros. Se cuentan desde que se activó el panel.	No records yet. They are counted from when the dashboard was activated.
+Ver todos ({0}) →	See all ({0}) →
+Tareas vencidas ({0})	Overdue tasks ({0})
+Nada vencido.	Nothing overdue.
+Para la próxima sesión del Consejo Superior ({0})	For the next Senior Council session ({0})
+Sin puntos pendientes.	No pending items.
+Accesos de administración	Administration shortcuts
+Agregar miembros, asignar cargos y dar permisos.	Add members, assign positions and grant permissions.
+Abre simiudea.com y usa el botón «✎ Editar página» (textos y secciones).	Open simiudea.com and use the “✎ Edit page” button (texts and sections).
+Cuentas	Accounts
+Cuentas del espacio de miembros	Members' area accounts
+{0} de {1} activaron su cuenta. «Falta correo» o «Falta cédula» significa que esa persona todavía no puede hacer el primer ingreso: complétalo en Miembros y permisos.	{0} of {1} have activated their account. “Email missing” or “ID number missing” means that person cannot do the first login yet: complete it in Members and permissions.
+Certificados CKM	CKM certificates
+Certificados del Simposio CKM	CKM Symposium certificates
+{0} personas obtuvieron su certificado · {1} descargas o aperturas. {2}	{0} people obtained their certificate · {1} downloads or views. {2}
+Solo vio	Only viewed
+Código	Code
+Primera vez	First time
+Veces	Times
+Buscar por nombre…	Search by name…
+
+# ---------- Buzones ----------
+Falta enviar invitación de Gmail	Gmail invitation not sent yet
+Invitación enviada	Invitation sent
+Con acceso	Has access
+Buzones	Mailboxes
+Buzones de las dependencias	Unit mailboxes
+Falta correr en Supabase el archivo «SIMI - buzones.sql».	The file “SIMI - buzones.sql” still needs to be run in Supabase.
+Elige a la persona…	Choose the person…
+Encargados de {0}	Managers of {0}
+Otros miembros	Other members
+Gmail con el que abrirá el buzón	Gmail account they will use to open the mailbox
+Gmail de la persona	The person's Gmail
+Debe ser una cuenta de Gmail. Le llega un comunicado a su bandeja con las instrucciones.	It must be a Gmail account. They will receive an announcement in their inbox with the instructions.
+Elige a la persona.	Choose the person.
+Dar acceso y avisar	Grant access and notify
+Gmail por crear	Gmail to be created
+Gmail creado y funcionando	Gmail created and working
+Correo base (Gmail del buzón)	Base email (mailbox Gmail)
+Estado	Status
+Ofrecer {0} en «Enviar desde» (Cartas y avisos)	Offer {0} under “Send from” (Letters and notices)
+Guardar	Save
+Marcar invitación enviada	Mark invitation as sent
+Marcar con acceso	Mark as having access
+¿Quitar a {0} del buzón {1}? Recuerda quitarlo también en Gmail (Cuentas e importación → Conceder acceso).	Remove {0} from the mailbox {1}? Remember to remove them in Gmail as well (Accounts and Import → Grant access).
+Quitar	Remove
+Correo público:	Public email:
+Correo base: {0}	Base email: {0}
+Funcionando	Working
+En «Enviar desde»	Under “Send from”
+Nadie tiene acceso todavía.	No one has access yet.
++ Dar acceso	+ Grant access
+Editar	Edit
+Mi perfil	My profile
+Cada dependencia tiene su correo público @simiudea.com. Lo que llega se reenvía a su correo base (Gmail del buzón) y queda archivado en grupo.simi@udea.edu.co. El equipo entra por delegación de Gmail, sin contraseña; las contraseñas van en el gestor de contraseñas, nunca aquí.	Each unit has its own public @simiudea.com email. Incoming mail is forwarded to its base email (the mailbox Gmail) and archived in grupo.simi@udea.edu.co. The team signs in through Gmail delegation, without a password; passwords go in the password manager, never here.
+Mis buzones	My mailboxes
+Correo:	Email:
+Entra a Gmail con {0}, toca tu foto de perfil y elige {1}.	Sign in to Gmail with {0}, tap your profile picture and choose {1}.
+Acepta la invitación de Google que llega a {0}; luego entra a Gmail, toca tu foto de perfil y elige {1}.	Accept the Google invitation sent to {0}; then sign in to Gmail, tap your profile picture and choose {1}.
+Correo @simiudea.com	@simiudea.com email
+Correo público, correo base y quién tiene acceso. Da acceso a cada encargado y le llega el aviso a su bandeja.	Public email, base email and who has access. Grant access to each manager and they get a notice in their inbox.
+
+# ---------- Editar miembros ----------
+Buscar por nombre, correo o cargo…	Search by name, email or position…
+Administrador	Administrator
+{0} permiso(s)	{0} permission(s)
+Cuenta activa	Active account
+Sin activar	Not activated
+Miembro agregado: {0}	Member added: {0}
+Cambios guardados: {0}	Changes saved: {0}
+Nombre completo	Full name
+Correo (con el que entra)	Email (used to log in)
+Teléfono / WhatsApp	Phone / WhatsApp
+Invitado (no vota ni se postula)	Guest (does not vote or apply)
+Descripción visible (opcional)	Visible description (optional)
+p. ej. Integrante desde 2026-2	e.g. Member since 2026-2
+Cédula (para el primer ingreso)	ID number (for the first login)
+Cédula para el primer ingreso (ya cargada; escribe solo si quieres cambiarla)	ID number for the first login (already loaded; type only if you want to change it)
+Cédula para el primer ingreso (falta)	ID number for the first login (missing)
+Solo números	Numbers only
+Se guarda cifrada y se borra cuando la persona activa su cuenta.	It is stored encrypted and deleted when the person activates their account.
+Puede votar	Can vote
+Puede postularse	Can apply
+Cargos en el directorio	Positions in the directory
+«Coordinación General anterior» deja a la persona también en el Consejo Superior.	“Previous General Coordination” also places the person on the Senior Council.
+Permisos	Permissions
+Es administrador: tiene todos los permisos.	Is an administrator: has all permissions.
+Agregar miembro	Add member
+Guardar cambios	Save changes
+{0} miembros · {1} con cuenta activa. Toca un miembro para editar sus datos, cargos y permisos.	{0} members · {1} with an active account. Tap a member to edit their details, positions and permissions.
++ Agregar miembro	+ Add member
+Directorio	Directory
+· sin cuenta	· no account
+Sin asignar	Unassigned
+Quién ocupa cada cargo del semillero y cómo contactarlo.	Who holds each position in the group and how to contact them.
+Asignar cargos	Assign positions
+Integrantes sin cargo ({0})	Members without a position ({0})
+
+# ---------- Mi perfil ----------
+Falta correr en Supabase el archivo «SIMI - ajustes telefono y correo.sql».	The file “SIMI - ajustes telefono y correo.sql” still needs to be run in Supabase.
+Teléfono guardado.	Phone saved.
+Teléfono / WhatsApp (lo ven los demás miembros en el directorio)	Phone / WhatsApp (other members see it in the directory)
+Permisos: {0}	Permissions: {0}
+Para cambiar tu nombre o correo, escríbele a la coordinación.	To change your name or email, write to the coordination team.
+Publicada	Published
+Ver ↗	View ↗
+Esa versión ya está publicada.	That version is already published.
+Para cambiar la versión necesitas el permiso «Editar el sitio».	To change the version you need the “Edit the website” permission.
+Elige qué versión ve el público en simiudea.com. El cambio es inmediato y se puede revertir cuando quieras.	Choose which version the public sees on simiudea.com. The change is immediate and can be reverted at any time.
+Versión A · la actual	Version A · current
+Portada del Simposio CKM, ponentes, aliados y el SIMI.	CKM Symposium front page, speakers, partners and SIMI.
+Versión B · nueva	Version B · new
+Identidad del SIMI, botón naranja de certificados, secciones numeradas y asistente orientador. Pensada para celular.	SIMI identity, orange certificates button, numbered sections and guide assistant. Designed for mobile.
+Publicar versión elegida	Publish the selected version
+Último cambio: {0}	Last change: {0}
+Versión de la página pública	Public page version
+Mis firmas	My signatures
+Mis firmas para los correos	My email signatures
+Elige una firma al enviar una tarea o comunicado; sale al final del correo y de la tarea.	Choose a signature when sending a task or announcement; it appears at the end of the email and the task.
+Por defecto	Default
+¿Borrar la firma «{0}»?	Delete the signature “{0}”?
+Aún no tienes firmas.	You have no signatures yet.
++ Agregar firma	+ Add signature
+
+# ---------- Horario de envío ----------
+Día de envío	Sending date
+Hora de envío (6:30 a. m. – 7:30 p. m.)	Sending time (6:30 a.m. – 7:30 p.m.)
+Fuera del horario de envío.	Outside sending hours.
+Los correos del semillero solo salen entre 6:30 a. m. y 7:30 p. m. Elige la hora exacta a la que deben salir {0}.	The group's emails are only sent between 6:30 a.m. and 7:30 p.m. Choose the exact time {0} should go out.
+Programar el envío	Schedule sending
+Si no lo marcas, {0} salen de inmediato.	If you leave it unchecked, {0} go out immediately.
+el aviso y el correo	the notice and the email
+la carta	the letter
+las invitaciones	the invitations
+Elige el día y la hora de envío.	Choose the sending date and time.
+La hora de envío debe estar entre 6:30 a. m. y 7:30 p. m.	The sending time must be between 6:30 a.m. and 7:30 p.m.
+La hora de envío ya pasó.	The sending time has already passed.
+Enviar desde	Send from
+Sale con el nombre «Semillero de Investigación en Medicina Interna, Universidad de Antioquia». Las respuestas llegan siempre a {0}.	It goes out under the name “Semillero de Investigación en Medicina Interna, Universidad de Antioquia”. Replies always go to {0}.
+Prioridad alta	High priority
+Programada · {0}	Scheduled · {0}
+Venció {0}	Overdue since {0}
+Para el {0}	Due {0}
+Para: {0}	To: {0}
+De: {0} · para {1}	From: {0} · to {1}
+De: {0} · para {1} · {2} comentario(s)	From: {0} · to {1} · {2} comment(s)
+Para: {0} · {1} comentario(s)	To: {0} · {1} comment(s)
+
+# ---------- Bandeja ----------
+Recibidas	Received
+Enviadas	Sent
+Todas	All
++ Nueva	+ New
+No hay nada pendiente aquí.	Nothing pending here.
+Cerradas ({0})	Closed ({0})
+Persona específica	Specific person
+Tarea (alguien debe hacer algo)	Task (someone must do something)
+Comunicado (informativo)	Announcement (for information)
+Punto para el Consejo Superior (para su próxima sesión)	Item for the Senior Council (for its next session)
+Sin firma	No signature
+(por defecto)	(default)
++ Agregar nueva firma…	+ Add a new signature…
+Firma	Signature
+Administrar mis firmas	Manage my signatures
+Para	To
+Asunto	Subject
+Detalle	Details
+Prioridad	Priority
+Normal	Normal
+Alta	High
+Baja	Low
+Fecha límite (opcional)	Deadline (optional)
+Lo verán al iniciar sesión (desde la hora de envío) las personas que tengan ese cargo en el directorio, y les llega por correo.	People holding that position in the directory will see it when they log in (from the sending time), and they will receive it by email.
+Programar envío	Schedule sending
+Enviar	Send
+Nueva	New
+Nueva tarea o comunicado	New task or announcement
+No encontramos esa tarea o no tienes acceso.	We could not find that task or you do not have access.
+Aprobar	Approve
+Rechazar	Reject
+Aplazar	Postpone
+En discusión	Under discussion
+Marcar como leído	Mark as read
+Marcar como hecha	Mark as done
+Volver a pendiente	Back to pending
+Decisión del Consejo Superior (opcional: escribe la resolución)	Senior Council decision (optional: write the resolution)
+Respuesta o resultado (opcional)	Reply or outcome (optional)
+Archivar	Archive
+Escribe un comentario…	Write a comment…
+Comentar	Comment
+Fuera del horario de envío: el aviso por correo saldrá a las 6:30 a. m.	Outside sending hours: the email notice will go out at 6:30 a.m.
+De {0} para {1} · {2}	From {0} to {1} · {2}
+De {0} para {1} · {2} · fecha límite: {3}	From {0} to {1} · {2} · deadline: {3}
+Envío programado para el {0} (hasta entonces solo la ves tú).	Sending scheduled for {0} (until then only you can see it).
+Invitaciones programadas para el {0} (hasta entonces solo la ves tú).	Invitations scheduled for {0} (until then only you can see it).
+De	From
+Para · {0} ({1})	To · {0} ({1})
+Nadie tiene este cargo asignado todavía en el directorio, así que no le llega a nadie.	No one holds this position in the directory yet, so it does not reach anyone.
+Sin detalle.	No details.
+Respuesta / resolución	Reply / resolution
+Comentarios ({0})	Comments ({0})
+¿Borrar esta tarea y sus comentarios?	Delete this task and its comments?
+
+# ---------- Cartas ----------
+Falta activar las cartas en Supabase: corre una vez el archivo «SIMI - cartas.sql» en el SQL Editor.	Letters still need to be activated in Supabase: run the file “SIMI - cartas.sql” once in the SQL Editor.
+Borrador	Draft
+Esperando firmas	Awaiting signatures
+Envío programado	Sending scheduled
+Enviada	Sent
+Anulada	Voided
+Aprobada	Approved
+aprobada	approved
+Pidió cambios	Requested changes
+pidió cambios	requested changes
+Mi firma: {0}	My signature: {0}
+Mostrando la carta…	Showing the letter…
+Vista de la carta	Letter view
+Abrir en otra pestaña	Open in a new tab
+Sale {0}	Goes out {0}
+Cartas del SIMI con membrete. Cada firmante aprueba su firma antes del envío.	SIMI letters on letterhead. Each signatory approves their signature before sending.
++ Redactar carta	+ Write a letter
+Por aprobar	To approve
+Redactadas	Written
+Donde firmo	Where I sign
+No tienes cartas esperando tu firma.	You have no letters awaiting your signature.
+Aún no has redactado cartas.	You have not written any letters yet.
+Todavía no apareces como firmante de ninguna carta.	You do not appear as a signatory on any letter yet.
+No te han llegado cartas por este medio.	You have not received any letters this way.
+Redactada por ti	Written by you
+Redactada por ti · {0}	Written by you · {0}
+De {0} · {1}	From {0} · {1}
+· enviada {0}	· sent {0}
+· {0} destinatario(s)	· {0} recipient(s)
+Redactar	Write
+Esta carta ya no se puede editar.	This letter can no longer be edited.
+Máximo 6 firmantes.	Maximum 6 signatories.
+Agregar firmante…	Add signatory…
+(sin firma subida)	(no signature uploaded)
+Aún no sube su firma	Has not uploaded a signature yet
+Mover arriba	Move up
+Mover abajo	Move down
+Cargo que aparece bajo el nombre	Title shown under the name
+Entidad (una línea por renglón)	Organization (one line per row)
+Agrega al menos un firmante.	Add at least one signatory.
+decano@udea.edu.co, Dra. Ana Gómez <ana@ejemplo.com>	dean@udea.edu.co, Dr. Ana Gómez <ana@example.com>
+Agregar integrante del directorio…	Add a member from the directory…
+La carta saldrá a {0} correo(s), uno por destinatario (nadie ve los correos de los demás).	The letter will go to {0} email address(es), one per recipient (no one sees the others' addresses).
+Puedes agregarlos ahora o antes de enviar.	You can add them now or before sending.
+Revisa: {0}	Check: {0}
+Negrita	Bold
+Centrar renglón	Center line
+Viñeta	Bullet
+Encabezado	Header
+Fecha de la carta	Letter date
+Ciudad	City
+Medellín, Antioquia	Medellín, Antioquia
+Destinatario de la carta (como va escrito en el papel)	Letter recipient (as written on the letter)
+La primera línea sale en negrita. Usa una línea por renglón.	The first line appears in bold. Use one line per row.
+Texto	Text
+Saludo	Greeting
+Cordial saludo:	Cordial saludo:
+Cuerpo de la carta	Body of the letter
+Deja una línea en blanco entre párrafos. **texto** sale en negrita; un renglón que empieza con «> » va centrado; con «- » es una viñeta. El texto se justifica como en las cartas del SIMI.	Leave a blank line between paragraphs. **text** appears in bold; a line starting with “> ” is centered; with “- ” it becomes a bullet. The text is justified as in SIMI letters.
+Despedida	Closing
+Atentamente,	Atentamente,
+Firmantes	Signatories
+Cada firmante recibe un aviso y aprueba su firma desde su perfil. Su firma solo aparece cuando la aprueba. Si después cambias el texto o los firmantes, las aprobaciones se reinician.	Each signatory receives a notice and approves their signature from their profile. The signature only appears once approved. If you later change the text or the signatories, the approvals are reset.
+Envío por correo	Email delivery
+Correos externos	External emails
+Integrantes del SIMI	SIMI members
+Mensaje del correo (opcional)	Email message (optional)
+Si lo dejas vacío: «Reciba un cordial saludo. En nombre del Semillero de Investigación en Medicina Interna (SIMI) de la Universidad de Antioquia, adjuntamos la carta: <asunto>.»	If you leave it empty: “Reciba un cordial saludo. En nombre del Semillero de Investigación en Medicina Interna (SIMI) de la Universidad de Antioquia, adjuntamos la carta: <subject>.” (emails are sent in Spanish)
+El correo sale de grupo.simi@udea.edu.co con la identidad del SIMI y la carta en PDF adjunta, siempre entre 6:30 a. m. y 7:30 p. m.	The email is sent from grupo.simi@udea.edu.co with the SIMI identity and the letter attached as a PDF, always between 6:30 a.m. and 7:30 p.m.
+Si cambiaste el texto o los firmantes, las aprobaciones de firma se reinician y cada firmante debe aprobar de nuevo. ¿Guardar?	If you changed the text or the signatories, signature approvals are reset and each signatory must approve again. Save?
+Vista previa en PDF	PDF preview
+Guardar borrador	Save draft
+Guardar y pedir firmas	Save and request signatures
+Editar carta	Edit letter
+Ya hay firmas aprobadas. Puedes cambiar los destinatarios y el mensaje del correo sin afectarlas; si cambias el texto, la fecha o los firmantes, se reinician.	There are already approved signatures. You can change the recipients and the email message without affecting them; if you change the text, the date or the signatories, they are reset.
+Carta	Letter
+Vista previa - {0}	Preview - {0}
+Qué hay que cambiar (le llega a quien redactó la carta)	What needs to change (sent to the author of the letter)
+Enviar solicitud de cambios	Send change request
+Tu firma en esta carta	Your signature on this letter
+Aprobaste tu firma el	You approved your signature on
+(versión {0}). Si la carta cambia, tendrás que aprobarla de nuevo.	(version {0}). If the letter changes, you will have to approve it again.
+¿Retirar tu firma de esta carta?	Withdraw your signature from this letter?
+Retirar mi firma	Withdraw my signature
+Pediste cambios: «{0}». Si ya está bien así, puedes aprobar.	You requested changes: “{0}”. If it is fine now, you can approve.
+Para aprobar, primero sube tu firma en Mi perfil.	To approve, first upload your signature in My profile.
+Subir mi firma	Upload my signature
+Revisa la vista previa (allí ves tu firma en su lugar). Al aprobar, tu firma queda puesta en esta versión de la carta y se registra la fecha y hora.	Check the preview (it shows your signature in place). When you approve, your signature is placed on this version of the letter and the date and time are recorded.
+Ver vista previa	View preview
+¿Aprobar que tu firma aparezca en la carta «{0}»?	Approve your signature appearing on the letter “{0}”?
+Aprobar mi firma	Approve my signature
+Pedir cambios	Request changes
+Listo para enviar	Ready to send
+Todas las firmas están aprobadas. Al enviar se arma el PDF final con las firmas y sale por correo, uno por destinatario.	All signatures are approved. When you send it, the final PDF is assembled with the signatures and emailed, one per recipient.
+{0} destinatario(s).	{0} recipient(s).
+Cambiar destinatarios	Change recipients
+Aún no hay destinatarios. Agrégalos en «Editar» (no reinicia las firmas).	No recipients yet. Add them under “Edit” (this does not reset the signatures).
+Armando el PDF con las firmas…	Assembling the PDF with the signatures…
+No se pudo leer la firma de {0}. Pídele que la vuelva a aprobar.	Could not read the signature of {0}. Ask them to approve it again.
+Enviar carta	Send letter
+Ver PDF final	View final PDF
+Descargar PDF	Download PDF
+Pedir firmas	Request signatures
+¿Cancelar el envío? La carta vuelve a quedar lista para enviar.	Cancel sending? The letter will be ready to send again.
+Cancelar envío	Cancel sending
+¿Borrar este borrador?	Delete this draft?
+¿Anular esta carta? Queda en el registro, pero ya no se podrá enviar.	Void this letter? It stays in the record, but it can no longer be sent.
+Anular	Void
+Firmantes ({0})	Signatories ({0})
+(tú)	(you)
+Aún no se le pide	Not requested yet
+Aprobó el {0} · versión {1}	Approved on {0} · version {1}
+Aún no ha subido su firma a su perfil.	Has not uploaded a signature to their profile yet.
+Sin firmantes.	No signatories.
+Destinatarios ({0})	Recipients ({0})
+Enviado {0}	Sent {0}
+Enviado {0} · desde {1}	Sent {0} · from {1}
+No se pudo enviar: {0}	Could not be sent: {0}
+Reintentando: {0}	Retrying: {0}
+Sin destinatarios todavía.	No recipients yet.
+Registro	Log
+Servicio de correo	Email service
+Versión {0}	Version {0}
+Redactada por {0} · fecha de la carta: {1} · última edición {2}	Written by {0} · letter date: {1} · last edited {2}
+Envío programado para el {0}.	Sending scheduled for {0}.
+Envío programado desde {0} para el {1}.	Sending scheduled from {0} for {1}.
+La carta sale en el próximo minuto (dentro del horario de envío).	The letter goes out within the next minute (during sending hours).
+La carta sale desde {0} en el próximo minuto (dentro del horario de envío).	The letter goes out from {0} within the next minute (during sending hours).
+Enviada el {0} a {1} destinatario(s).	Sent on {0} to {1} recipient(s).
+Enviada el {0}	Sent on {0}
+Esperando firmas: {0} de {1} aprobadas. A cada firmante le llega un aviso por correo.	Awaiting signatures: {0} of {1} approved. Each signatory receives an email notice.
+Mi firma para cartas	My signature for letters
+Aún no has subido tu firma.	You have not uploaded your signature yet.
+Tu firma	Your signature
+No se pudo mostrar la imagen.	The image could not be displayed.
+Limpiando el fondo…	Removing the background…
+Nueva firma	New signature
+Así quedará tu firma (fondo transparente). Si se ve bien, dale «Guardar firma».	This is how your signature will look (transparent background). If it looks right, press “Save signature”.
+Primero elige la imagen de tu firma.	First choose the image of your signature.
+Firma guardada. Ya puedes aprobar las cartas que te pidan firmar.	Signature saved. You can now approve the letters you are asked to sign.
+Tu firma es privada: solo tú la ves. Aparece en una carta únicamente cuando apruebas esa carta, y queda registro de cuándo lo hiciste. Sube una foto o escaneo de tu firma en papel blanco; el fondo se quita solo.	Your signature is private: only you can see it. It appears on a letter only when you approve that letter, and the time you did so is recorded. Upload a photo or scan of your signature on white paper; the background is removed automatically.
+Cambiar imagen	Change image
+Elegir imagen de mi firma	Choose my signature image
+Identificación bajo tu nombre (opcional)	ID under your name (optional)
+Sale en negrita debajo de tu nombre, como en las cartas del SIMI. Déjalo vacío si no quieres que aparezca.	It appears in bold under your name, as in SIMI letters. Leave it empty if you do not want it to appear.
+Cargo por defecto	Default title
+Quien redacta lo puede ajustar en cada carta.	The author can adjust it on each letter.
+
+# ---------- Reuniones ----------
+Falta activar las reuniones en Supabase: corre una vez el archivo «SIMI - reuniones.sql» en el SQL Editor.	Meetings still need to be activated in Supabase: run the file “SIMI - reuniones.sql” once in the SQL Editor.
+Creando en Google Calendar…	Creating in Google Calendar…
+Actualizando invitaciones…	Updating invitations…
+Lista	Ready
+No se pudo crear	Could not be created
+Cancelando…	Canceling…
+Cancelada	Canceled
+Unirse con Google Meet	Join with Google Meet
+Invitaciones: {0}	Invitations: {0}
+Programada por ti	Scheduled by you
+Programada por ti · para {0}	Scheduled by you · for {0}
+De {0} · para {1}	From {0} · for {1}
+{0} externo(s)	{0} external
+Videollamadas de Google Meet desde la cuenta del semillero. Las invitaciones llegan de grupo.simi@udea.edu.co.	Google Meet video calls from the group's account. Invitations come from grupo.simi@udea.edu.co.
++ Programar reunión	+ Schedule a meeting
+No tienes reuniones próximas.	You have no upcoming meetings.
+Aquí verás las reuniones a las que te inviten. Programarlas es para quienes tienen un cargo en el semillero.	Here you will see the meetings you are invited to. Scheduling them is for people who hold a position in the group.
+Cada persona invitada recibe la invitación oficial de Google Calendar (Sí / No / Quizás) y un recordatorio por correo un día antes y una hora antes. Quien entra con el correo invitado pasa directo, sin que nadie tenga que aceptarlo.	Each invited person receives the official Google Calendar invitation (Yes / No / Maybe) and an email reminder one day and one hour before. Anyone joining with the invited email goes straight in, without anyone having to admit them.
+Pasadas y canceladas ({0})	Past and canceled ({0})
+Solo quien programó la reunión puede cambiarla.	Only the person who scheduled the meeting can change it.
+Elige un cargo, grupo o persona…	Choose a position, group or person…
+correo1@ejemplo.com, correo2@udea.edu.co	email1@example.com, email2@udea.edu.co
+Se invitará a {0} persona(s)	{0} person(s) will be invited
+Se invitará a {0} persona(s): {1}	{0} person(s) will be invited: {1}
+Agrega al menos un cargo, grupo, persona o correo externo.	Add at least one position, group, person or external email.
+Sin correo registrado (no les llegará): {0}	No registered email (it will not reach them): {0}
+Ej.: Reunión del Comité Académico	E.g. Academic Committee meeting
+Hora (Colombia)	Time (Colombia)
+Duración	Duration
+Para (puedes agregar varios)	To (you can add several)
+Invitados externos (opcional)	External guests (optional)
+Correos de personas que no están en el directorio, por ejemplo un docente invitado. Sepáralos con coma.	Emails of people who are not in the directory, for example a guest professor. Separate them with commas.
+Orden del día o detalle (opcional)	Agenda or details (optional)
+Al guardar, Google avisa el cambio a todos los invitados.	When you save, Google notifies all guests of the change.
+Fuera del horario de envío: Google avisará el cambio a los invitados a las 6:30 a. m.	Outside sending hours: Google will notify guests of the change at 6:30 a.m.
+A la hora de envío la cuenta del semillero crea el evento con enlace de Meet y Google manda las invitaciones (tarda menos de un minuto).	At the sending time the group's account creates the event with a Meet link and Google sends the invitations (it takes less than a minute).
+Programar reunión	Schedule meeting
+Programar	Schedule
+Editar reunión	Edit meeting
+Reunión	Meeting
+No encontramos esa reunión o no estás invitado(a).	We could not find that meeting or you are not invited.
+Como estamos fuera del horario de envío, sale a las 6:30 a. m.	Since it is outside sending hours, it will go out at 6:30 a.m.
+La cuenta del semillero está creando el evento. En menos de un minuto aparece aquí el enlace de Meet y llegan las invitaciones.	The group's account is creating the event. In less than a minute the Meet link will appear here and the invitations will be sent.
+La cuenta del semillero está creando el evento. En menos de un minuto aparece aquí el enlace de Meet y llegan las invitaciones. Como estamos fuera del horario de envío, sale a las 6:30 a. m.	The group's account is creating the event. In less than a minute the Meet link will appear here and the invitations will be sent. Since it is outside sending hours, it will go out at 6:30 a.m.
+Se están enviando los cambios a los invitados.	The changes are being sent to the guests.
+Se están enviando los cambios a los invitados. Como estamos fuera del horario de envío, sale a las 6:30 a. m.	The changes are being sent to the guests. Since it is outside sending hours, it will go out at 6:30 a.m.
+Se está cancelando el evento y avisando a los invitados.	The event is being canceled and the guests notified.
+Se está cancelando el evento y avisando a los invitados. Como estamos fuera del horario de envío, sale a las 6:30 a. m.	The event is being canceled and the guests notified. Since it is outside sending hours, it will go out at 6:30 a.m.
+Copiado ✓	Copied ✓
+Copia el enlace:	Copy the link:
+Copiar enlace	Copy link
+Hora de Colombia. Termina a las {0}	Colombia time. Ends at {0}
+No se pudo crear en Google Calendar.	Could not be created in Google Calendar.
+No se pudo crear en Google Calendar: {0}	Could not be created in Google Calendar: {0}
+No se pudo crear en Google Calendar. Puedes intentarlo de nuevo con «Editar» → «Guardar cambios».	Could not be created in Google Calendar. You can try again with “Edit” → “Save changes”.
+No se pudo crear en Google Calendar: {0} Puedes intentarlo de nuevo con «Editar» → «Guardar cambios».	Could not be created in Google Calendar: {0} You can try again with “Edit” → “Save changes”.
+Videollamada	Video call
+Abrir en Google Calendar	Open in Google Calendar
+Entra con el mismo correo al que te llegó la invitación y pasarás directo, sin esperar a que te acepten.	Join with the same email the invitation was sent to and you will go straight in, without waiting to be admitted.
+Programada por	Scheduled by
+Invitados · {0} ({1})	Guests · {0} ({1})
+y {0} más del semillero	and {0} more from the group
+Externos:	External:
+Nadie tiene esos cargos en el directorio todavía.	No one holds those positions in the directory yet.
+Orden del día	Agenda
+¿Cancelar esta reunión? Google avisará a todos los invitados.	Cancel this meeting? Google will notify all guests.
+¿Cancelar esta reunión? Google avisará a todos los invitados a las 6:30 a. m. (fuera del horario de envío).	Cancel this meeting? Google will notify all guests at 6:30 a.m. (outside sending hours).
+Cancelar reunión	Cancel meeting
+{0} h	{0} h
+{0} min	{0} min
+
+# Marcas
+✓ {0}	✓ {0}
+✕ {0}	✕ {0}

@@ -193,7 +193,7 @@
           const s = Math.min(w * 0.88 / img.width, 58 / img.height), iw = img.width * s, ih = img.height * s;
           page.drawImage(img, { x: x + (w - iw) / 2, y: H - yl + 1, width: iw, height: ih });
         } else if (f.estado === "aprobada") {
-          const t = "Firma aprobada" + (f.decidido_en ? " · " + new Date(f.decidido_en).toLocaleDateString("es-CO") : "");
+          const t = "Firma aprobada" + (f.decidido_en ? " · " + new Date(f.decidido_en).toLocaleDateString("es-CO-u-nu-latn") : "");
           texto(limpio(t), x + (w - F.i.widthOfTextAtSize(limpio(t), 9)) / 2, yl - 8, 9, F.i, rgb(0.23, 0.53, 0.31));
         } else if (opts.borrador) {
           const t = f.estado === "rechazada" ? "Pidió cambios" : "Firma pendiente de aprobación";
