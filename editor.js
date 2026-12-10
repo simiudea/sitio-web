@@ -32,6 +32,9 @@
   var CACHE = "simi-diseno:" + PAGE, LSS = "simi-secciones:" + PAGE, SEC = "seccion:";
   var LIENZO = false;
   try { LIENZO = new URLSearchParams(location.search).get("simi-lienzo") === "1" && window.parent !== window && !!window.parent.SIMI_EDITOR; } catch (e) { LIENZO = false; }
+  // Otra página del sitio que el editor abre a escondidas para «Buscar y reemplazar en todo el sitio»
+  var ESCANEO = false;
+  try { ESCANEO = !LIENZO && new URLSearchParams(location.search).get("simi-escaneo") === "1" && window.parent !== window && !!window.parent.SIMI_EDITOR; } catch (e) { ESCANEO = false; }
 
   var INLINE = { B: 1, STRONG: 1, I: 1, EM: 1, U: 1, S: 1, BR: 1, A: 1, SPAN: 1, SMALL: 1, SUP: 1, SUB: 1, MARK: 1 };
   // Lo que el editor nunca toca. #stage, #who y las tarjetas de #grid (versión A) las cambia la página sola.
@@ -314,7 +317,9 @@
         var href = c.tagName === "A" ? (c.getAttribute("href") || "") : null;
         var target = c.tagName === "A" ? c.getAttribute("target") : null;
         var color = c.tagName === "SPAN" ? colorDeEstilo(c.getAttribute("style")) : null;
+        var cls = c.getAttribute("class");
         while (c.attributes.length) c.removeAttribute(c.attributes[0].name);
+        if (cls && /^[\w -]{1,120}$/.test(cls)) c.setAttribute("class", cls); // las clases de la página dan el formato (no ejecutan nada)
         if (href !== null && HREF_OK.test(href.trim())) {
           c.setAttribute("href", href.trim());
           if (target === "_blank") { c.setAttribute("target", "_blank"); c.setAttribute("rel", "noopener"); }
@@ -326,10 +331,116 @@
     return t.innerHTML;
   }
 
+  // ---------- Bloques de texto (lo que se edita escribiendo) ----------
+  function esTextoEl(el) {
+    if (!norm(el.textContent)) return false;
+    var hijos = el.getElementsByTagName("*");
+    for (var i = 0; i < hijos.length; i++) if (!INLINE[hijos[i].tagName]) return false;
+    for (var c = el.firstChild; c; c = c.nextSibling) if (c.nodeType === 3 && norm(c.nodeValue)) return true;
+    for (c = el.firstElementChild; c; c = c.nextElementSibling) { var d = getComputedStyle(c).display; if (d !== "inline" && d !== "contents" && d !== "none") return false; }
+    return true;
+  }
+  function bloquesTexto() {
+    var S = new Set();
+    (function rec(el) {
+      for (var c = el.firstElementChild; c; c = c.nextElementSibling) {
+        if (!E2K.has(c)) continue;
+        var t = c.tagName.toLowerCase();
+        if (t === "img" || t === "svg" || t === "hr") continue;
+        if (esTextoEl(c)) S.add(c); else rec(c);
+      }
+    })(document.body);
+    return S;
+  }
+  function nombreEl(e, TXT) {
+    var t = e.tagName.toLowerCase(), c = " " + (e.getAttribute("class") || "") + " ";
+    if (/ (btn|cert-btn|login|cert-mini|simi-nbtn) /.test(c)) return "Botón";
+    if (/ simi-ncaja /.test(c)) return "Caja";
+    if (/ simi-nesp /.test(c)) return "Espacio";
+    var n = { section: "Sección", img: "Imagen", svg: "Ícono", p: "Párrafo", ul: "Lista", ol: "Lista", li: "Elemento de lista", a: "Enlace", nav: "Menú", header: "Encabezado", footer: "Pie de página", figure: "Figura", figcaption: "Pie de foto", article: "Tarjeta", aside: "Panel lateral", main: "Contenido", hr: "Línea", small: "Texto pequeño", "simi-t": "Texto", b: "Texto destacado", strong: "Texto destacado" }[t];
+    if (n) return n;
+    if (/^h[1-6]$/.test(t)) return "Título";
+    if (/ card /.test(c)) return "Tarjeta";
+    if (TXT && TXT.has(e)) return "Texto";
+    var nh = 0, solo = null;
+    for (var h = e.firstElementChild; h; h = h.nextElementSibling) if (E2K.has(h) || h.matches(DINAMICO)) { nh++; solo = h; }
+    if (nh === 1 && solo.tagName.toLowerCase() === "svg") return "Caja del ícono";
+    if (nh === 1 && solo.tagName === "IMG") return "Caja de la imagen";
+    var d = getComputedStyle(e).display;
+    if (nh > 1 && d.indexOf("grid") >= 0) return "Cuadrícula";
+    if (nh > 1 && d.indexOf("flex") >= 0) return "Grupo";
+    return "Bloque";
+  }
+
+  // ---------- Buscar y reemplazar dentro de los textos (sin tocar el formato) ----------
+  function esLetra(c) { return !!c && c.toLowerCase() !== c.toUpperCase(); }
+  function coincidencias(s, q, op) { // [inicio, fin] de cada vez que aparece q en s
+    var out = [], re = new RegExp(q.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), op.mayus ? "g" : "gi"), m;
+    while ((m = re.exec(s))) {
+      var i = m.index, f = i + m[0].length;
+      if (!op.palabra || (!esLetra(s.charAt(i - 1)) && !esLetra(s.charAt(f)))) out.push([i, f]);
+      if (!m[0].length) re.lastIndex++;
+    }
+    return out;
+  }
+  function nodosDeTexto(raiz) {
+    var out = [], w = (raiz.ownerDocument || document).createTreeWalker(raiz, 4, null), n;
+    while ((n = w.nextNode())) out.push(n);
+    return out;
+  }
+  function adaptarMayus(m, r) { // «miembros» → «integrantes», «MIEMBROS» → «INTEGRANTES»
+    if (m.length > 1 && m === m.toUpperCase() && m !== m.toLowerCase()) return r.toUpperCase();
+    if (m === m.toLowerCase() && m !== m.toUpperCase()) return r.toLowerCase();
+    if (esLetra(m.charAt(0)) && m.charAt(0) === m.charAt(0).toUpperCase() && esLetra(r.charAt(0))) return r.charAt(0).toUpperCase() + r.slice(1);
+    return r;
+  }
+  function contarEn(el, q, op) { var n = 0; nodosDeTexto(el).forEach(function (t) { n += coincidencias(t.nodeValue, q, op).length; }); return n; }
+  function reemplazarEn(el, q, r, op) { // trabaja sobre una copia: devuelve el HTML nuevo y cuántas veces cambió
+    var c = el.cloneNode(true), n = 0;
+    nodosDeTexto(c).forEach(function (t) {
+      var s = t.nodeValue, pos = coincidencias(s, q, op), out = "", ult = 0;
+      if (!pos.length) return;
+      pos.forEach(function (p) { out += s.slice(ult, p[0]) + (op.mayus ? r : adaptarMayus(s.slice(p[0], p[1]), r)); ult = p[1]; });
+      t.nodeValue = out + s.slice(ult); n += pos.length;
+    });
+    return { h: limpiar(c.innerHTML), n: n };
+  }
+  function muestraDe(el, q, op) {
+    var s = norm(el.textContent), p = coincidencias(s, q, op)[0];
+    if (!p) return s.slice(0, 70);
+    var ini = Math.max(0, p[0] - 28), fin = Math.min(s.length, p[1] + 28);
+    return (ini > 0 ? "…" : "") + s.slice(ini, fin) + (fin < s.length ? "…" : "");
+  }
+  function ponerTexto(m, k, h) { // guarda el texto de un elemento (o lo quita si volvió a ser el original)
+    var p = pristineOf(k, m, 0), orig = p ? limpiar(p.innerHTML) : null;
+    if (orig !== null && norm(h) === norm(orig)) delete m.tx[k];
+    else m.tx[k] = generado(k) ? { h: h } : { h: h, o: hashOrig(k) };
+  }
+  // Lo que se guarda en la fila «diseno»: el modelo limpio y las huellas de los elementos que usa
+  function paraGuardar(m0) {
+    var m = limpiarModelo(m0), usadas = {};
+    m.fp = {};
+    ["tx", "st", "img", "lnk", "del", "orden"].forEach(function (map) { Object.keys(m[map]).forEach(function (k) { usadas[k] = 1; }); });
+    Object.keys(m.orden).forEach(function (p) { m.orden[p].forEach(function (k) { usadas[k] = 1; }); });
+    Object.keys(m.dup).forEach(function (d) { usadas[m.dup[d].de] = 1; });
+    Object.keys(usadas).forEach(function (k) { if (k !== "@" && !generado(k)) { var f = fpDe(k); if (f) m.fp[k] = f; } });
+    var diseno = clonar(m); delete diseno.sec;
+    var vacio = ["tx", "st", "img", "lnk", "dup", "nuevo", "orden", "del"].every(function (x) { return vacioObj(diseno[x]); });
+    return { m: m, diseno: diseno, vacio: vacio };
+  }
+  // Páginas que cargan editor.js (las nuevas también se descubren solas siguiendo los enlaces)
+  var PAGINAS_SITIO = ["/", "/b/", "/ckm/", "/ckm/certificados/"].concat(["aristizabal", "bernal", "bohorquez", "builes", "calderon", "cano", "delaespriella", "garcia", "gomez", "hernandez", "jaramillo", "leal", "martinez", "morillo", "narvaez", "pacheco", "ramirez", "renteria", "sussmann", "villa", "zapata"].map(function (n) { return "/ckm/ponentes/" + n + "/"; }));
+  var NOMBRES_PAGINA = { "/": "Página principal (versión A)", "/b/": "Versión B", "/ckm/": "Simposio CKM", "/ckm/certificados/": "Certificados del simposio" };
+  function tituloPagina() {
+    if (NOMBRES_PAGINA[PAGE]) return NOMBRES_PAGINA[PAGE];
+    var h = document.querySelector("h1"), t = norm((h && h.textContent) || document.title || PAGE).slice(0, 60);
+    return /^\/ckm\/ponentes\//.test(PAGE) ? "Ponente: " + t : t;
+  }
+
   // ===================== 4. Aplicar un diseño a esta página =====================
   var SOMBRAS = ["none", "0 4px 14px -6px rgba(0,0,0,.28)", "0 14px 34px -12px rgba(0,0,0,.35)", "0 26px 60px -18px rgba(0,0,0,.5)"];
   var DESV = "opacity:.38!important;outline:2px dashed #D9661A!important;outline-offset:-2px!important";
-  function decl(p) {
+  function decl(p, inl) {
     var d = [];
     function add(a, v) { d.push(a + ":" + v + "!important"); }
     if (p.color) add("color", p.color);
@@ -376,6 +487,7 @@
     if (p.ai) add("align-items", p.ai);
     if (p.jc) add("justify-content", p.jc);
     if (p.span) add("grid-column", "span " + p.span);
+    if (inl && !lay && (p.tx || p.ty || p.rot)) add("display", "inline-block"); // sin caja, «translate» no mueve nada
     if (p.tx || p.ty) add("translate", (p.tx || 0) + "px " + (p.ty || 0) + "px");
     if (p.rot) add("rotate", p.rot + "deg");
     if (p.z != null) { add("z-index", p.z); if (p.zp) add("position", "relative"); }
@@ -491,6 +603,14 @@
     });
   }
   var HEREDA = { color: 1, ff: 1, fs: 1, fw: 1, fi: 1, tt: 1, ta: 1, lh: 1, ls: 1, oc: 1 }; // pasan al texto sin caja propia
+  var INL = window.WeakMap ? new WeakMap() : null;
+  function movido(st) { return ["b", "pc", "cel"].some(function (a) { return st[a] && (st[a].tx || st[a].ty || st[a].rot); }); }
+  function enLinea(e) { // ¿es «en línea» por naturaleza? (se mide una vez, antes de que el editor le ponga caja)
+    if (e.tagName === "SIMI-T") return true;
+    if (!INL) return getComputedStyle(e).display === "inline";
+    if (!INL.has(e)) INL.set(e, getComputedStyle(e).display === "inline");
+    return INL.get(e);
+  }
   function necesitaCaja(st) {
     return ["b", "pc", "cel"].some(function (a) { return st[a] && Object.keys(st[a]).some(function (p) { return !HEREDA[p]; }); });
   }
@@ -499,12 +619,12 @@
     for (k in m.st) {
       if (!vale(k, m) || !(e = K2E[k])) continue;
       s = sid(k); if (e.getAttribute("data-sk") !== s) e.setAttribute("data-sk", s);
-      var st = m.st[k], sel = '[data-sk="' + s + '"]', d;
+      var st = m.st[k], sel = '[data-sk="' + s + '"]', d, inl = movido(st) && enLinea(e);
       // un texto suelto (<simi-t>) con fondo, borde, márgenes o posición necesita caja propia, como en el editor
       if (e.tagName === "SIMI-T" && necesitaCaja(st)) base.push(sel + "{display:inline;min-width:auto}");
-      if (st.b && (d = decl(st.b))) base.push(sel + "{" + d + "}");
-      if (st.pc && (d = decl(mezclar(st.b, st.pc)))) pc.push(sel + "{" + d + "}");
-      if (st.cel && (d = decl(mezclar(st.b, st.cel)))) cel.push(sel + "{" + d + "}");
+      if (st.b && (d = decl(st.b, inl))) base.push(sel + "{" + d + "}");
+      if (st.pc && (d = decl(mezclar(st.b, st.pc), inl))) pc.push(sel + "{" + d + "}");
+      if (st.cel && (d = decl(mezclar(st.b, st.cel), inl))) cel.push(sel + "{" + d + "}");
       if (ocultoEn(st, "pc")) pc.push(sel + "{" + (editando ? DESV : "display:none!important") + "}");
       if (ocultoEn(st, "cel")) cel.push(sel + "{" + (editando ? DESV : "display:none!important") + "}");
     }
@@ -615,6 +735,7 @@
   var GUARDADO = modeloVacio(), ABIERTO = false, cargaLista, cargaHecha = false;
   var CARGA = new Promise(function (ok) { cargaLista = ok; });
   if (LIENZO) { iniciarLienzo(); return; }
+  if (ESCANEO) { iniciarEscaneo(); return; }
   try {
     var c0 = JSON.parse(localStorage.getItem(CACHE) || "null");
     if (c0) render(limpiarModelo(c0), {});
@@ -677,6 +798,8 @@
     var hist = [], fut = [], ultimo = { clave: null, t: 0 };
     var disp = "pc", vista = false, sel = null, info = null, lienzo = null, tab = "diseno", firma = null, CTRL = [], plegado = {};
     var guardando = false, aviso0 = "";
+    var bases = {}, sugActual = null, escaneoCb = null, pintarResActual = function () { };
+    var br = { q: "", r: "", sitio: false, palabra: true, mayus: true, res: null, ocupado: false, prog: "" };
 
     // ---------- interfaz ----------
     var host = document.createElement("simi-editor");
@@ -700,7 +823,7 @@
       '<button class="bt pri" data-a="guardar" title="Guardar (Ctrl+S)">Guardar</button>' +
       '<button class="bt sec" data-a="salir">Salir</button>' +
       '</header>' +
-      '<main class="area"><div class="marco"><iframe title="Página en edición"></iframe></div><div class="cargando">Cargando la página…</div></main>' +
+      '<main class="area"><div class="marco"><iframe title="Página en edición"></iframe></div><div class="cargando">Cargando la página…</div><div class="sug" role="status" hidden></div></main>' +
       '<aside class="panel"><nav class="tabs"><button data-tab="diseno" class="on">Diseño</button><button data-tab="agregar">Agregar</button><button data-tab="pagina">Página</button></nav><div class="cuerpo"></div></aside>' +
       '<div class="toast" role="status"></div><div class="modal" hidden></div>' +
       '<input type="file" class="archivo" accept="image/png,image/jpeg,image/webp,image/gif" hidden>' +
@@ -720,13 +843,20 @@
       },
       evento: function (tipo, datos) {
         var d = {}; try { d = JSON.parse(datos || "{}"); } catch (e) { }
-        if (tipo === "sel") { sel = d.k || null; info = d.info || null; pintarPanel(true); }
-        else if (tipo === "texto") textoDesdeLienzo(d.k, d.h);
+        if (tipo === "sel") {
+          if (sugActual && d.k !== sugActual.k) ocultarSug(); // siguió con otra cosa
+          sel = d.k || null; info = d.info || null;
+          if (sel && info && info.texto && !(sel in bases)) bases[sel] = lienzo.textoPlano(sel); // cómo estaba antes de escribir
+          pintarPanel(true);
+        }
+        else if (tipo === "texto") { textoDesdeLienzo(d.k, d.h); if (d.fin) sugerir(d.k, d.h); }
         else if (tipo === "mover") mover(d.k, d.ref, d.pos);
         else if (tipo === "tam") tamano(d);
         else if (tipo === "nudge") empujar(d.k, d.dx, d.dy);
+        else if (tipo === "libre") desplazar(d.k, d.dx, d.dy);
         else if (tipo === "atajo") atajo(d.a);
-      }
+      },
+      escaneo: function (pagina, api, error) { if (escaneoCb) escaneoCb(pagina, api, error); }
     };
     var u = new URL(location.href);
     u.searchParams.set("simi-lienzo", "1");
@@ -786,13 +916,13 @@
       pintarPanel(false);
     }
     function deshacer() {
-      flush();
+      flush(); ocultarSug();
       if (!hist.length) return toast("No hay nada que deshacer.");
       fut.push(JSON.stringify(B)); B = JSON.parse(hist.pop()); ultimo = { clave: null, t: 0 };
       refrescar({ forzar: true });
     }
     function rehacer() {
-      flush();
+      flush(); ocultarSug();
       if (!fut.length) return toast("No hay nada que rehacer.");
       hist.push(JSON.stringify(B)); B = JSON.parse(fut.pop()); ultimo = { clave: null, t: 0 };
       refrescar({ forzar: true });
@@ -823,12 +953,240 @@
 
     function textoDesdeLienzo(k, h) {
       if (!k || typeof h !== "string") return;
-      cambiar(function (m) {
-        var p = pristineOf(k, m, 0), orig = p ? limpiar(p.innerHTML) : null;
-        if (orig !== null && norm(h) === norm(orig)) delete m.tx[k];
-        else m.tx[k] = generado(k) ? { h: h } : { h: h, o: hashOrig(k) };
-      }, "tx:" + k, { sinRender: true, sinFlush: true, sinPanel: true });
+      cambiar(function (m) { ponerTexto(m, k, h); }, "tx:" + k, { sinRender: true, sinFlush: true, sinPanel: true });
     }
+    // ---------- «Cambiar también allí»: la palabra que se cambió aparece en otros textos ----------
+    function textoPlanoDe(h) { return norm(new DOMParser().parseFromString("<body>" + h, "text/html").body.textContent); }
+    function diferencia(a0, b0) { // lo que cambió, ampliado a palabras completas
+      var i = 0, j = 0;
+      while (i < a0.length && i < b0.length && a0.charAt(i) === b0.charAt(i)) i++;
+      while (j < a0.length - i && j < b0.length - i && a0.charAt(a0.length - 1 - j) === b0.charAt(b0.length - 1 - j)) j++;
+      while (i > 0 && esLetra(a0.charAt(i - 1))) i--;
+      while (j > 0 && esLetra(a0.charAt(a0.length - j))) j--;
+      return { a: a0.slice(i, a0.length - j), b: b0.slice(i, b0.length - j) };
+    }
+    function sugerir(k, h) {
+      var antes = bases[k], ahora = textoPlanoDe(h);
+      bases[k] = ahora;
+      if (antes == null || antes === ahora || !lienzo) return;
+      var d = diferencia(antes, ahora), a = d.a.trim(), b = d.b.trim();
+      if (!a || !b || a === b || a.length > 60 || !a.split("").some(esLetra)) return;
+      if (b.indexOf(a) >= 0 || a.indexOf(b) >= 0) return; // agregó o quitó algo alrededor («Académico» → «Académico 2»): no es una corrección
+      var lista = []; try { lista = JSON.parse(lienzo.buscar(a, JSON.stringify({ palabra: true, mayus: true, excluir: k }))); } catch (e) { }
+      if (lista.length) mostrarSug({ k: k, a: a, b: b, lista: lista });
+    }
+    function veces(n) { return n === 1 ? "1 vez" : n + " veces"; }
+    function mostrarSug(s) {
+      sugActual = s;
+      var c = $(".sug"), n = s.lista.reduce(function (t, x) { return t + x.n; }, 0);
+      c.innerHTML = ""; c.hidden = false;
+      var p = el("p");
+      p.innerHTML = "Cambiaste <b>«" + escHTML(s.a) + "»</b> por <b>«" + escHTML(s.b) + "»</b>. Aparece " + veces(n) + " más en esta página: " +
+        escHTML(s.lista.slice(0, 3).map(function (x) { return x.nombre.toLowerCase() + " «" + x.muestra + "»"; }).join(", ")) + (s.lista.length > 3 ? "…" : "") + ".";
+      c.appendChild(p);
+      var a = el("div", "acc");
+      a.appendChild(btn("Cambiar también allí", "bt pri", aplicarSug));
+      a.appendChild(btn("Buscar en todo el sitio", "bt sec", function () { var x = sugActual; ocultarSug(); if (x) abrirBuscar(x.a, x.b, true); }));
+      a.appendChild(btn("No, gracias", "bt sec", ocultarSug));
+      c.appendChild(a);
+    }
+    function ocultarSug() { sugActual = null; var c = $(".sug"); if (c) { c.hidden = true; c.innerHTML = ""; } }
+    function aplicarSug() {
+      var s = sugActual; ocultarSug(); if (!s) return;
+      var n = reemplazarAqui(s.a, s.b, { palabra: true, mayus: true, excluir: s.k });
+      toast(n ? "Cambiado " + veces(n) + " más. Para publicarlo oprime «Guardar»." : "Ya no había nada que cambiar.");
+    }
+    function reemplazarAqui(q, r, op) { // en esta página, como un solo paso que se puede deshacer
+      var mapa = {}; try { mapa = JSON.parse(lienzo.reemplazar(q, r, JSON.stringify(op))); } catch (e) { }
+      var ks = Object.keys(mapa), n = 0;
+      if (!ks.length) return 0;
+      ks.forEach(function (k) { n += mapa[k].n; bases[k] = textoPlanoDe(mapa[k].h); });
+      cambiar(function (m) { ks.forEach(function (k) { ponerTexto(m, k, mapa[k].h); }); }, null, { forzar: true });
+      return n;
+    }
+
+    // ---------- Buscar y reemplazar: esta página o todo el sitio ----------
+    function rutaDe(href, base) { // ruta de una página del sitio, o null
+      var u; try { u = new URL(href, location.origin + base); } catch (e) { return null; }
+      if (u.origin !== location.origin) return null;
+      var p = u.pathname.replace(/index\.html$/, "");
+      return /\/$/.test(p) && !/^\/(miembros|assets)\//.test(p) ? p : null;
+    }
+    function paginasConTexto(q, op) { // las otras páginas donde podría estar (en su HTML o en lo ya guardado)
+      var vistas = {}, cola = PAGINAS_SITIO.slice(), con = [], bd = {};
+      vistas[PAGE] = true;
+      return fetch(SB + "/rest/v1/textos?select=pagina,html,estilo", { headers: { apikey: KEY }, cache: "no-store" })
+        .then(function (r) { return r.ok ? r.json() : []; }).catch(function () { return []; })
+        .then(function (filas) {
+          (Array.isArray(filas) ? filas : []).forEach(function (f) { bd[f.pagina] = (bd[f.pagina] || "") + " " + (f.html || "") + " " + JSON.stringify(f.estilo || {}); });
+          function siguiente() {
+            if (!cola.length || con.length > 60) return Promise.resolve(con);
+            var ruta = cola.shift(); if (vistas[ruta]) return siguiente(); vistas[ruta] = true;
+            return fetch(ruta, { cache: "no-store" }).then(function (r) { return r.ok ? r.text() : ""; }).catch(function () { return ""; }).then(function (html) {
+              if (html.indexOf("editor.js") < 0) return siguiente();
+              var doc = new DOMParser().parseFromString(html, "text/html");
+              doc.querySelectorAll("a[href]").forEach(function (a) { var p = rutaDe(a.getAttribute("href"), ruta); if (p && !vistas[p] && cola.indexOf(p) < 0 && cola.length < 120) cola.push(p); });
+              doc.querySelectorAll("script,style,noscript,template").forEach(function (x) { x.remove(); });
+              var t = (doc.body ? doc.body.textContent : "") + " " + (bd[ruta] || "");
+              if (coincidencias(t, q, { palabra: false, mayus: op.mayus }).length) con.push(ruta);
+              return siguiente();
+            });
+          }
+          return siguiente();
+        });
+    }
+    function abrirPagina(ruta) { // la carga en un marco oculto con «simi-escaneo» y entrega su API
+      return new Promise(function (ok, mal) {
+        var f = document.createElement("iframe"), listo = false;
+        f.setAttribute("aria-hidden", "true"); f.tabIndex = -1; f.title = "Página revisada";
+        f.style.cssText = "position:fixed;left:-30000px;top:0;width:1280px;height:900px;border:0;visibility:hidden;pointer-events:none";
+        var u = new URL(ruta, location.origin); u.searchParams.set("simi-escaneo", "1"); if (ruta === "/") u.searchParams.set("version", "a");
+        var t = setTimeout(function () { fin(null, "no respondió a tiempo"); }, 30000);
+        function fin(api, err) {
+          if (listo) return; listo = true; clearTimeout(t); escaneoCb = null;
+          if (api) ok({ api: api, cerrar: function () { f.remove(); } });
+          else { f.remove(); mal(new Error(err || "no se pudo abrir")); }
+        }
+        escaneoCb = function (pagina, api, err) { if (pagina === ruta) fin(api, err); };
+        raiz.appendChild(f);
+        f.src = u.pathname + u.search;
+      });
+    }
+    function abrirBuscar(q, r, sitio) {
+      br.q = q || ""; br.r = r || ""; br.sitio = !!sitio; br.palabra = true; br.mayus = true; br.res = null;
+      tab = "pagina"; plegado["Buscar y reemplazar"] = false; pintarPanel(true); cuerpo.scrollTop = 0;
+      if (br.q) buscarAhora();
+    }
+    function totalDe(l) { return l.reduce(function (t, x) { return t + x.n; }, 0); }
+    function buscarAhora() {
+      var q = br.q;
+      if (!norm(q)) return toast("Escribe la palabra o frase que quieres buscar.");
+      if (br.ocupado) return;
+      var op = { palabra: br.palabra, mayus: br.mayus }, aqui = [];
+      try { aqui = JSON.parse(lienzo.buscar(q, JSON.stringify(op))); } catch (e) { }
+      var res = br.res = { q: q, op: op, sitio: br.sitio, aqui: aqui, otras: [], errores: [] };
+      if (!br.sitio) return pintarResActual();
+      br.ocupado = true; br.prog = "Buscando las páginas del sitio…"; pintarResActual();
+      paginasConTexto(q, op).then(function (rutas) {
+        var i = 0;
+        return rutas.reduce(function (pr, ruta) {
+          return pr.then(function () {
+            if (br.res !== res) return;
+            br.prog = "Revisando " + (++i) + " de " + rutas.length + (rutas.length === 1 ? " página…" : " páginas…"); pintarResActual();
+            return abrirPagina(ruta).then(function (pg) {
+              var l = []; try { l = JSON.parse(pg.api.buscar(q, JSON.stringify(op))); } catch (e) { }
+              if (l.length) res.otras.push({ ruta: ruta, titulo: pg.api.titulo, lista: l });
+              pg.cerrar();
+            }, function (e) { res.errores.push(ruta + ": " + e.message); });
+          });
+        }, Promise.resolve());
+      }).catch(function (e) { res.errores.push(e.message || String(e)); }).then(function () { br.ocupado = false; br.prog = ""; pintarResActual(); });
+    }
+    function reemplazarAhora() {
+      var res = br.res;
+      if (!res || br.ocupado) return;
+      var nAqui = totalDe(res.aqui), nOtras = res.otras.reduce(function (t, p) { return t + totalDe(p.lista); }, 0);
+      if (!nAqui && !nOtras) return toast("No hay nada que reemplazar.");
+      var r = br.r, paginas = res.otras.length + (nAqui ? 1 : 0);
+      var t = (r ? "Se cambiará «" + res.q + "» por «" + r + "» " : "Se borrará «" + res.q + "» ") + veces(nAqui + nOtras) + (paginas > 1 ? " en " + paginas + " páginas." : res.otras.length ? " en " + res.otras[0].titulo + "." : " en esta página.");
+      if (res.otras.length) t += " En las otras páginas queda publicado de una vez (para deshacerlo, reemplaza al revés).";
+      if (nAqui) t += " En esta página se publica cuando oprimas «Guardar».";
+      modal("¿Reemplazar?", t, [["Reemplazar", "pri", function () { ejecutarReemplazo(res, r); }], ["Cancelar", "sec"]]);
+    }
+    function ejecutarReemplazo(res, r) {
+      var q = res.q, op = res.op, aqui = res.aqui.length ? reemplazarAqui(q, r, op) : 0, hechos = 0, paginas = 0, errores = [];
+      function terminar() {
+        br.ocupado = false; br.prog = ""; br.res = null; pintarResActual();
+        var t = [];
+        if (hechos) t.push("Listo: " + veces(hechos) + " en " + (paginas === 1 ? "1 página más (ya publicada)" : paginas + " páginas más (ya publicadas)") + ".");
+        if (aqui) t.push((hechos ? "Y " : "Listo: ") + veces(aqui) + " en esta página: oprime «Guardar» para publicarlo.");
+        if (!t.length) t.push("No se cambió nada.");
+        toast(t.join(" "), !hechos && !aqui);
+        if (errores.length) modal("Algunas páginas no se pudieron cambiar", errores.join(" · "), [["Entendido", "pri"]]);
+      }
+      if (!res.otras.length) return terminar();
+      br.ocupado = true; br.prog = "Preparando…"; pintarResActual();
+      var i = 0;
+      sb.auth.refreshSession().then(function (rf) {
+        if (rf.error || !rf.data || !rf.data.session) throw new Error("Tu sesión se cerró o venció: entra de nuevo en simiudea.com/miembros y repite el reemplazo.");
+        return res.otras.reduce(function (pr, o) {
+          return pr.then(function () {
+            br.prog = "Cambiando " + (++i) + " de " + res.otras.length + (res.otras.length === 1 ? " página…" : " páginas…"); pintarResActual();
+            return abrirPagina(o.ruta).then(function (pg) {
+              var x = { n: 0 }; try { x = JSON.parse(pg.api.reemplazar(q, r, JSON.stringify(op))); } catch (e) { }
+              pg.cerrar();
+              if (!x.n) return;
+              var p1 = x.vacio ? Promise.resolve({}) : sb.from("textos").upsert({ pagina: o.ruta, clave: "diseno", html: "Diseño visual de la página (editor)", orig_hash: "diseno", estilo: x.diseno }, { onConflict: "pagina,clave" });
+              return p1.then(function (r1) {
+                if (r1 && r1.error) throw r1.error;
+                var borrar = (x.viejas || []).slice(); if (x.vacio) borrar.push("diseno");
+                return borrar.length ? sb.from("textos").delete().eq("pagina", o.ruta).in("clave", borrar) : {};
+              }).then(function (r2) { if (r2 && r2.error) throw r2.error; hechos += x.n; paginas++; });
+            }).catch(function (e) { errores.push(o.titulo + ": " + ((e && e.message) || e)); });
+          });
+        }, Promise.resolve());
+      }).catch(function (e) { errores.push((e && e.message) || String(e)); }).then(terminar);
+    }
+    function grupoBuscar() {
+      var q = el("input"), r = el("input");
+      q.type = r.type = "text"; q.placeholder = "Palabra o frase (p. ej. Miembros)"; r.placeholder = "Texto nuevo";
+      q.value = br.q; r.value = br.r;
+      var f1 = el("div", "fila"); f1.appendChild(etiqueta("Buscar")); f1.appendChild(q);
+      var f2 = el("div", "fila"); f2.appendChild(etiqueta("Reemplazar por")); f2.appendChild(r);
+      var amb = el("div", "seg2");
+      [[false, "Esta página"], [true, "Todo el sitio"]].forEach(function (o) {
+        var b = btn(o[1], "op", function () { if (br.ocupado) return; br.sitio = o[0]; br.res = null; pintarRes(); });
+        b.setAttribute("data-sitio", o[0] ? "1" : "0"); amb.appendChild(b);
+      });
+      var f3 = el("div", "fila"); f3.appendChild(etiqueta("Dónde")); f3.appendChild(amb);
+      var chk = el("div", "chk");
+      [["palabra", "Solo palabras completas"], ["mayus", "Respetar mayúsculas y minúsculas"]].forEach(function (o) {
+        var l = el("label"), c = el("input"); c.type = "checkbox"; c.checked = !!br[o[0]]; c.setAttribute("data-op", o[0]);
+        c.addEventListener("change", function () { br[o[0]] = c.checked; br.res = null; pintarRes(); });
+        l.appendChild(c); l.appendChild(document.createTextNode(o[1])); chk.appendChild(l);
+      });
+      var acc = el("div", "acc"), bB = btn("Buscar", "bt sec", buscarAhora), bR = btn("Reemplazar todo", "bt pri", reemplazarAhora);
+      acc.appendChild(bB); acc.appendChild(bR);
+      var res = el("div", "res");
+      q.addEventListener("input", function () { br.q = q.value; br.res = null; pintarRes(); });
+      r.addEventListener("input", function () { br.r = r.value; pintarRes(); });
+      q.addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); buscarAhora(); } });
+      r.addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); if (br.res) reemplazarAhora(); else buscarAhora(); } });
+      function pintarRes() {
+        if (!res.isConnected && res.parentNode) return;
+        amb.querySelectorAll(".op").forEach(function (b) { b.classList.toggle("on", b.getAttribute("data-sitio") === (br.sitio ? "1" : "0")); });
+        bB.disabled = br.ocupado || !norm(br.q);
+        res.innerHTML = "";
+        var x = br.res;
+        bR.disabled = br.ocupado || !x || !(totalDe(x.aqui) || x.otras.length);
+        if (br.ocupado) { res.appendChild(el("p", "prog", br.prog)); return; }
+        if (!x) return;
+        var nA = totalDe(x.aqui), nO = x.otras.reduce(function (t, p) { return t + totalDe(p.lista); }, 0);
+        if (!nA && !nO) res.appendChild(el("p", "tot", "«" + x.q + "» no aparece " + (x.sitio ? "en ningún texto editable del sitio." : "en los textos de esta página.")));
+        else res.appendChild(el("p", "tot", "«" + x.q + "» aparece " + veces(nA + nO) + (x.sitio ? " en " + (x.otras.length + (nA ? 1 : 0)) + (x.otras.length + (nA ? 1 : 0) === 1 ? " página" : " páginas") : "") + ":"));
+        function item(o, pag) {
+          var f = el("div", "it"), sp = el("span");
+          sp.appendChild(el("b", "", o.nombre + (o.n > 1 ? " (" + o.n + ")" : "")));
+          sp.appendChild(el("small", "", o.muestra));
+          f.appendChild(sp);
+          if (!pag) f.appendChild(btn("Ver", "bt sec", function () { seleccionar(o.k); }));
+          return f;
+        }
+        if (nA) { if (x.sitio) res.appendChild(el("p", "pag", "Esta página")); x.aqui.slice(0, 12).forEach(function (o) { res.appendChild(item(o)); }); if (x.aqui.length > 12) res.appendChild(nota("… y " + (x.aqui.length - 12) + " textos más.")); }
+        x.otras.forEach(function (p) {
+          var h = el("p", "pag"); h.appendChild(document.createTextNode(p.titulo + " · "));
+          var a = el("a", "", "abrir"); a.href = p.ruta === "/" ? "/?version=a" : p.ruta; a.target = "_blank"; a.rel = "noopener"; h.appendChild(a);
+          res.appendChild(h);
+          p.lista.slice(0, 6).forEach(function (o) { res.appendChild(item(o, true)); });
+          if (p.lista.length > 6) res.appendChild(nota("… y " + (p.lista.length - 6) + " textos más."));
+        });
+        if (x.errores.length) res.appendChild(nota("No se pudieron revisar: " + x.errores.join(" · ")));
+      }
+      pintarResActual = pintarRes;
+      pintarRes();
+      return grupo("Buscar y reemplazar", [f1, f2, f3, chk, acc, res, nota("«Todo el sitio» revisa también la versión A, la B, el simposio, los certificados y las páginas de ponentes. En las otras páginas el cambio se publica de una vez; en esta, cuando oprimas «Guardar».")]);
+    }
+
     function copiar(m, de, a) {
       ["tx", "st", "img", "lnk", "del"].forEach(function (map) {
         Object.keys(m[map]).forEach(function (x) {
@@ -945,6 +1303,13 @@
         ponerEn(m, k, "tx", x || undefined); ponerEn(m, k, "ty", y || undefined);
       }, "nudge:" + k);
     }
+    function desplazar(k, dx, dy) { // lo que se arrastró con el ratón: un solo paso de «deshacer»
+      if (!k || (!dx && !dy)) return;
+      cambiar(function (m) {
+        var x = Math.round((leer(k, "tx") || 0) + (dx || 0)), y = Math.round((leer(k, "ty") || 0) + (dy || 0));
+        ponerEn(m, k, "tx", x || undefined); ponerEn(m, k, "ty", y || undefined);
+      });
+    }
     function ocultoAqui(k) { var st = B.st[k] || {}; return disp === "cel" ? ocultoEn(st, "cel") : !!(st.b && st.b.oc); }
     function alternarOculto(k) {
       var nuevo = !ocultoAqui(k);
@@ -981,14 +1346,7 @@
       flush();
       if (guardando) return;
       if (!sucio()) return toast("No hay cambios por guardar.");
-      var m = limpiarModelo(B), usadas = {};
-      m.fp = {};
-      ["tx", "st", "img", "lnk", "del", "orden"].forEach(function (map) { Object.keys(m[map]).forEach(function (k) { usadas[k] = 1; }); });
-      Object.keys(m.orden).forEach(function (p) { m.orden[p].forEach(function (k) { usadas[k] = 1; }); });
-      Object.keys(m.dup).forEach(function (d) { usadas[m.dup[d].de] = 1; });
-      Object.keys(usadas).forEach(function (k) { if (k !== "@" && !generado(k)) { var f = fpDe(k); if (f) m.fp[k] = f; } });
-      var diseno = clonar(m); delete diseno.sec;
-      var vacio = ["tx", "st", "img", "lnk", "dup", "nuevo", "orden", "del"].every(function (x) { return vacioObj(diseno[x]); });
+      var pg = paraGuardar(B), m = pg.m, diseno = pg.diseno, vacio = pg.vacio;
       var upserts = [], borrar = viejas.slice();
       if (!vacio) upserts.push({ pagina: PAGE, clave: "diseno", html: "Diseño visual de la página (editor)", orig_hash: "diseno", estilo: diseno });
       else borrar.push("diseno");
@@ -1274,7 +1632,7 @@
       if (!info) {
         var v = el("div", "vacio");
         v.innerHTML = "<h3>Haz clic en cualquier parte de la página</h3><p>Puedes cambiar textos, colores, fondos, bordes, tamaños, imágenes y columnas.</p>" +
-          "<ul><li><b>Clic</b> en un texto: escribe directamente.</li><li><b>⠿</b> en la barra naranja: arrastra para mover el bloque.</li><li><b>Esquinas</b> del recuadro: cambia el tamaño.</li><li><b>Esc</b>: selecciona el bloque que lo contiene.</li><li><b>Supr</b>: elimina · <b>Ctrl+D</b>: duplica · <b>Ctrl+Z</b>: deshace · <b>Flechas</b>: mueve de a poco.</li></ul>" +
+          "<ul><li><b>Clic</b> en un texto: escribe directamente.</li><li><b>Clic sostenido</b> y arrastrar: mueve lo que quieras a donde quieras (en un texto, mantén presionado medio segundo).</li><li><b>⠿</b> en la barra naranja: cambia el bloque de lugar entre los demás.</li><li><b>Esquinas</b> del recuadro: cambia el tamaño.</li><li><b>Esc</b>: selecciona el bloque que lo contiene.</li><li><b>Supr</b>: elimina · <b>Ctrl+D</b>: duplica · <b>Ctrl+Z</b>: deshace · <b>Flechas</b>: mueve de a poco.</li></ul>" +
           "<p>Para cambiar de sección usa «Ir a», arriba.</p>";
         cuerpo.appendChild(v);
         return;
@@ -1321,6 +1679,7 @@
         lw.appendChild(li); lw.appendChild(btn("Enlazar", "bt sec", function () { if (li.value.trim()) lienzo.formato("createLink", li.value.trim()); }));
         fx.appendChild(lw);
         fx.appendChild(nota("Selecciona palabras dentro del texto y luego usa estos botones."));
+        fx.appendChild(btn("Cambiar una palabra en toda la página o el sitio…", "bt sec ancho", function () { abrirBuscar(lienzo.palabrasMarcadas(), "", true); }));
         cont.push(fx);
       }
       if (info.a) {
@@ -1424,6 +1783,9 @@
       if (info.padreGrid > 1) cuerpo.appendChild(grupo("En la cuadrícula", [filaSeg("Ocupar columnas", "span", Array.apply(null, Array(Math.min(6, info.padreGrid))).map(function (_, i) { return [i + 1, String(i + 1)]; }), { alternar: true, comp: function () { return 1; } })]));
       // Posición
       var po = [];
+      po.push(nota(info.texto ? "Para moverlo con el ratón: mantén presionado el clic sobre el texto medio segundo y arrástralo." : "Para moverlo con el ratón: haz clic sostenido sobre él y arrástralo."));
+      var vl = el("div", "fila"); vl.appendChild(btn("Volver a su lugar", "bt sec", function () { poner_multi({ tx: undefined, ty: undefined }); })); po.push(vl);
+      CTRL.push(function () { vl.style.display = valor("tx") || valor("ty") ? "" : "none"; });
       po.push(filaRango("Mover horizontal", "tx", -400, 400, 1, "px", { def: 0 }));
       po.push(filaRango("Mover vertical", "ty", -400, 400, 1, "px", { def: 0 }));
       po.push(filaRango("Girar", "rot", -180, 180, 1, "°", { def: 0 }));
@@ -1450,6 +1812,7 @@
       cuerpo.appendChild(p);
     }
     function panelPagina() {
+      cuerpo.appendChild(grupoBuscar());
       var l = []; try { l = JSON.parse(lienzo.secciones()); } catch (e) { }
       var s = el("div", "lista");
       l.forEach(function (x) {
@@ -1541,7 +1904,7 @@
   function iniciarLienzo() {
     var P = window.parent.SIMI_EDITOR;
     var M = modeloVacio(), VISTA = false, TXT = new Set();
-    var selEl = null, hovEl = null, drag = null, armado = null, rs = null, txEl = null, txTimer = null, rango0 = null;
+    var selEl = null, hovEl = null, drag = null, armado = null, rs = null, txEl = null, txTimer = null, rango0 = null, editado = null, libre = null, mant = null, tragar = 0;
     var css = document.createElement("style");
     // :where() = sin especificidad: anula el «overflow-wrap:break-word» que el navegador pone a lo editable
     // (partía palabras como «MEN-Ú» solo en el editor) sin pisar lo que defina la página
@@ -1550,6 +1913,7 @@
       "[data-simi-txt]{cursor:text}[data-simi-txt]:focus{outline:none}:where([data-simi-txt]){overflow-wrap:inherit}" +
       "html.simi-arrastre,html.simi-arrastre *{cursor:grabbing!important;user-select:none!important}" +
       ".simi-arrastrando{opacity:.35!important}" +
+      ".simi-moviendo{opacity:.92;filter:drop-shadow(0 10px 18px rgba(0,0,0,.22))}" +
       // vista Celular: los teléfonos no reservan espacio para la barra de desplazamiento
       "@media (max-width:1023.98px){html{scrollbar-width:none}html::-webkit-scrollbar{display:none}}";
     document.head.appendChild(css);
@@ -1571,41 +1935,24 @@
       ".h.e{right:-7px;top:50%;margin-top:-6px;cursor:ew-resize}.h.s{bottom:-7px;left:50%;margin-left:-6px;cursor:ns-resize}.h.se{right:-7px;bottom:-7px;cursor:nwse-resize}" +
       ".dim{position:absolute;right:0;top:100%;margin-top:6px;background:#1d241f;color:#fff;font:700 11px/1 Montserrat,system-ui,sans-serif;padding:4px 6px;border-radius:6px;display:none}" +
       ".drop{background:#D9661A;border-radius:3px;box-shadow:0 0 0 2px #fff}.drop.dentro{background:rgba(217,102,26,.12);border:2px dashed #D9661A}" +
-      ".ghost{position:fixed;display:none;pointer-events:none;background:#1d241f;color:#fff;font:700 12px/1 Montserrat,system-ui,sans-serif;padding:7px 10px;border-radius:8px;box-shadow:0 8px 20px rgba(0,0,0,.3)}" +
+      ".ghost{position:fixed;display:none;pointer-events:none;background:#1d241f;color:#fff;font:700 12px/1 Montserrat,system-ui,sans-serif;padding:7px 10px;border-radius:8px;box-shadow:0 8px 20px rgba(0,0,0,.3);white-space:nowrap}" +
+      ".guia{background:#E0457B;box-shadow:0 0 0 .5px rgba(255,255,255,.8)}" +
       "</style>" +
       '<div class="b hov"></div>' +
-      '<div class="b sel"><div class="lbl"><button class="mv" title="Arrastra para mover">' + ICO.mover + '</button><span></span>' +
+      '<div class="b sel"><div class="lbl"><button class="mv" title="Arrastra para cambiarlo de lugar entre los otros bloques">' + ICO.mover + '</button><span></span>' +
       '<button data-a="padre" title="Seleccionar el bloque que lo contiene (Esc)">' + ICO.padre + '</button>' +
       '<button data-a="duplicar" title="Duplicar (Ctrl+D)">' + ICO.duplicar + '</button>' +
       '<button data-a="eliminar" title="Eliminar (Supr)">' + ICO.basura + '</button></div>' +
       '<i class="h e" data-h="e"></i><i class="h s" data-h="s"></i><i class="h se" data-h="se"></i><span class="dim"></span></div>' +
-      '<div class="b drop"></div><div class="ghost"></div>';
+      '<div class="b drop"></div><div class="b guia gv"></div><div class="b guia gh"></div><div class="ghost"></div>';
     document.body.appendChild(host);
     var cajaHov = sr.querySelector(".hov"), cajaSel = sr.querySelector(".sel"), lbl = sr.querySelector(".lbl span"), dim = sr.querySelector(".dim"), cajaDrop = sr.querySelector(".drop"), ghost = sr.querySelector(".ghost");
 
     function editando() { return !VISTA; }
-    function esTexto(el) {
-      if (!norm(el.textContent)) return false;
-      var hijos = el.getElementsByTagName("*");
-      for (var i = 0; i < hijos.length; i++) if (!INLINE[hijos[i].tagName]) return false;
-      for (var c = el.firstChild; c; c = c.nextSibling) if (c.nodeType === 3 && norm(c.nodeValue)) return true;
-      for (c = el.firstElementChild; c; c = c.nextElementSibling) { var d = getComputedStyle(c).display; if (d !== "inline" && d !== "contents" && d !== "none") return false; }
-      return true;
-    }
     function clasificar() {
       document.querySelectorAll("[data-simi-txt]").forEach(function (e) { e.removeAttribute("data-simi-txt"); e.removeAttribute("contenteditable"); e.removeAttribute("spellcheck"); });
-      TXT = new Set();
-      (function rec(el) {
-        for (var c = el.firstElementChild; c; c = c.nextElementSibling) {
-          if (!E2K.has(c)) continue;
-          var t = c.tagName.toLowerCase();
-          if (t === "img" || t === "svg" || t === "hr") continue;
-          if (esTexto(c)) {
-            TXT.add(c);
-            if (editando()) { c.setAttribute("data-simi-txt", ""); c.setAttribute("contenteditable", "true"); c.setAttribute("spellcheck", "true"); }
-          } else rec(c);
-        }
-      })(document.body);
+      TXT = bloquesTexto();
+      if (editando()) TXT.forEach(function (c) { c.setAttribute("data-simi-txt", ""); c.setAttribute("contenteditable", "true"); c.setAttribute("spellcheck", "true"); });
     }
     function enNoEditable(t) { for (var e = t; e && e !== document.body; e = e.parentElement) if (e.nodeType === 1 && e.matches(NOEDIT)) return true; return false; }
     function seleccionable(t) {
@@ -1622,25 +1969,7 @@
     }
     function dentroDeTexto(e) { for (var a = e.parentElement; a && a !== document.body; a = a.parentElement) if (TXT.has(a)) return true; return false; }
     function seleccionableEl(e) { return E2K.has(e) && e !== document.body && !dentroDeTexto(e); }
-    function nombre(e) {
-      var t = e.tagName.toLowerCase(), c = " " + (e.getAttribute("class") || "") + " ";
-      if (/ (btn|cert-btn|login|cert-mini|simi-nbtn) /.test(c)) return "Botón";
-      if (/ simi-ncaja /.test(c)) return "Caja";
-      if (/ simi-nesp /.test(c)) return "Espacio";
-      var n = { section: "Sección", img: "Imagen", svg: "Ícono", p: "Párrafo", ul: "Lista", ol: "Lista", li: "Elemento de lista", a: "Enlace", nav: "Menú", header: "Encabezado", footer: "Pie de página", figure: "Figura", figcaption: "Pie de foto", article: "Tarjeta", aside: "Panel lateral", main: "Contenido", hr: "Línea", small: "Texto pequeño", "simi-t": "Texto", b: "Texto destacado", strong: "Texto destacado" }[t];
-      if (n) return n;
-      if (/^h[1-6]$/.test(t)) return "Título";
-      if (/ card /.test(c)) return "Tarjeta";
-      if (TXT.has(e)) return "Texto";
-      var nh = 0, solo = null;
-      for (var h = e.firstElementChild; h; h = h.nextElementSibling) if (E2K.has(h) || h.matches(DINAMICO)) { nh++; solo = h; }
-      if (nh === 1 && solo.tagName.toLowerCase() === "svg") return "Caja del ícono";
-      if (nh === 1 && solo.tagName === "IMG") return "Caja de la imagen";
-      var d = getComputedStyle(e).display;
-      if (nh > 1 && d.indexOf("grid") >= 0) return "Cuadrícula";
-      if (nh > 1 && d.indexOf("flex") >= 0) return "Grupo";
-      return "Bloque";
-    }
+    function nombre(e) { return nombreEl(e, TXT); }
     function aHex(c) {
       var m = /rgba?\(([^)]+)\)/.exec(c || ""); if (!m) return c || "";
       var p = m[1].split(/[\s,\/]+/).filter(Boolean).map(parseFloat);
@@ -1710,23 +2039,25 @@
       if (avisar !== false) P.evento("sel", JSON.stringify({ k: selEl ? E2K.get(selEl) : null, info: selEl ? info(selEl) : null }));
     }
     function bloqueTexto(t) { for (var e = t && (t.nodeType === 1 ? t : t.parentElement); e && e !== document.body; e = e.parentElement) if (TXT.has(e)) return e; return null; }
-    function enviarTexto() {
+    function enviarTexto(fin) {
       clearTimeout(txTimer);
       if (!txEl) return;
       var b = txEl; txEl = null;
       var k = E2K.get(b); if (!k) return;
       reRegistrar(b);
       R.tx[k] = 1; // el texto cambió aquí: si luego se deshace, el próximo dibujo debe restaurarlo
-      P.evento("texto", JSON.stringify({ k: k, h: limpiar(b.innerHTML) }));
+      P.evento("texto", JSON.stringify({ k: k, h: limpiar(b.innerHTML), fin: !!fin }));
     }
     function atajo(a) { enviarTexto(); P.evento("atajo", JSON.stringify({ a: a })); }
 
     // ---------- ratón y toque ----------
     function enOverlay(e) { return e.composedPath && e.composedPath().indexOf(host) >= 0; }
     document.addEventListener("pointermove", function (e) {
+      if (libre) { e.preventDefault(); return moverLibre(e.clientX, e.clientY, e); }
       if (drag) return moverArrastre(e.clientX, e.clientY);
       if (rs) return moverTam(e.clientX, e.clientY);
-      if (armado && (Math.abs(e.clientX - armado.x) > 6 || Math.abs(e.clientY - armado.y) > 6)) { var a = armado; armado = null; iniciarArrastre(a.el, e.clientX, e.clientY); return; }
+      if (mant && (Math.abs(e.clientX - mant.x) > 5 || Math.abs(e.clientY - mant.y) > 5)) { clearTimeout(mant.t); mant = null; } // se movió antes: está seleccionando texto
+      if (armado && (Math.abs(e.clientX - armado.x) > 6 || Math.abs(e.clientY - armado.y) > 6)) { var a = armado; armado = null; iniciarLibre(a.el, a.x, a.y); moverLibre(e.clientX, e.clientY, e); return; }
       if (!editando() || enOverlay(e)) return;
       var h = seleccionable(e.target);
       if (h !== hovEl) { hovEl = h; dibujar(); }
@@ -1735,15 +2066,32 @@
       if (!editando() || e.button !== 0 || enOverlay(e)) return;
       var c = seleccionable(e.target);
       if (!c) return;
-      if (TXT.has(c)) { if (c !== selEl) seleccionar(c); return; }
+      if (TXT.has(c)) { // clic = escribir; clic sostenido (sin mover) = levantarlo para moverlo
+        if (c !== selEl) seleccionar(c);
+        if (mant) clearTimeout(mant.t);
+        mant = { el: c, x: e.clientX, y: e.clientY, t: setTimeout(function () { var m = mant; mant = null; if (m && m.el.isConnected && editando()) iniciarLibre(m.el, m.x, m.y); }, 450) };
+        return;
+      }
       e.preventDefault();
       if (document.activeElement && document.activeElement.isContentEditable) { enviarTexto(); document.activeElement.blur(); }
       try { window.focus(); } catch (x) { } // que el teclado (flechas, Supr) llegue al lienzo
       if (c !== selEl) seleccionar(c);
       armado = { el: c, x: e.clientX, y: e.clientY };
     }, true);
-    document.addEventListener("pointerup", function () { armado = null; if (drag) soltar(); if (rs) finTam(); }, true);
-    document.addEventListener("pointercancel", function () { armado = null; if (drag) cancelarArrastre(); if (rs) finTam(); }, true);
+    document.addEventListener("pointerup", function () { armado = null; if (mant) { clearTimeout(mant.t); mant = null; } if (libre) soltarLibre(); if (drag) soltar(); if (rs) finTam(); }, true);
+    document.addEventListener("pointercancel", function () { armado = null; if (mant) { clearTimeout(mant.t); mant = null; } if (libre) soltarLibre(true); if (drag) cancelarArrastre(); if (rs) finTam(); }, true);
+    // después de soltar, el navegador manda un «click»: que no abra el enlace ni cambie de sección
+    window.addEventListener("click", function (e) { if (Date.now() - tragar < 450) { e.preventDefault(); e.stopImmediatePropagation(); } }, true);
+    document.addEventListener("selectstart", function (e) { if (libre) e.preventDefault(); }, true);
+    // arrastrar dentro de un enlace activaba el «arrastrar y soltar» del navegador, que pegaba el enlace dentro del texto
+    document.addEventListener("dragstart", function (e) { if (editando()) e.preventDefault(); }, true);
+    window.addEventListener("keydown", function (e) {
+      if (!libre) return;
+      if (e.key === "Escape") { e.preventDefault(); e.stopImmediatePropagation(); soltarLibre(true); }
+      else if (e.key === "Shift" || e.key === "Alt") { e.preventDefault(); moverLibre(libre.ux, libre.uy, { shiftKey: e.shiftKey, altKey: e.altKey }); }
+    }, true);
+    window.addEventListener("keyup", function (e) { if (libre && (e.key === "Shift" || e.key === "Alt")) moverLibre(libre.ux, libre.uy, { shiftKey: e.shiftKey, altKey: e.altKey }); }, true);
+    window.addEventListener("scroll", function () { if (libre) moverLibre(libre.ux, libre.uy, libre.ev); }, true);
     document.addEventListener("click", function (e) {
       if (enOverlay(e)) return;
       var a = e.target.closest && e.target.closest("a[href]");
@@ -1760,9 +2108,13 @@
     document.addEventListener("input", function (e) {
       var b = bloqueTexto(e.target); if (!b) return;
       if (txEl && txEl !== b) enviarTexto();
-      txEl = b; clearTimeout(txTimer); txTimer = setTimeout(enviarTexto, 350);
+      txEl = b; editado = b; clearTimeout(txTimer); txTimer = setTimeout(enviarTexto, 350);
     }, true);
-    document.addEventListener("focusout", function (e) { if (bloqueTexto(e.target)) enviarTexto(); }, true);
+    // al salir de un texto que se editó se avisa «fin»: el panel revisa si ese texto se repite en la página
+    document.addEventListener("focusout", function (e) {
+      var b = bloqueTexto(e.target); if (!b) return;
+      if (b === editado) { editado = null; txEl = b; enviarTexto(true); } else enviarTexto();
+    }, true);
     window.addEventListener("blur", enviarTexto);
     document.addEventListener("paste", function (e) {
       if (!editando() || !bloqueTexto(e.target)) return;
@@ -1870,10 +2222,86 @@
       ghost.style.display = "none"; cajaDrop.style.display = "none"; autoScroll = 0; drag = null;
     }
     function soltar() {
-      var d = drag; limpiarArrastre();
+      var d = drag; limpiarArrastre(); tragar = Date.now();
       if (d && d.cand) P.evento("mover", JSON.stringify({ k: d.k, ref: E2K.get(d.cand.el), pos: d.cand.pos }));
     }
     function cancelarArrastre() { limpiarArrastre(); }
+
+    // ---------- mover libremente (clic sostenido y arrastrar) ----------
+    // el elemento sigue al ratón (se guarda como «Mover horizontal/vertical»), con imanes a su lugar original,
+    // al centro y bordes del bloque que lo contiene y a los de sus vecinos. Shift: en línea recta. Alt: sin imanes. Esc: cancela.
+    var guiaV = sr.querySelector(".gv"), guiaH = sr.querySelector(".gh");
+    function lineasGuia(e) { // en coordenadas de la página
+      var xs = [], ys = [], sx = scrollX, sy = scrollY, n = 0;
+      function de(x) {
+        var r = x.getBoundingClientRect(); if (!r.width || !r.height) return;
+        [r.left, r.left + r.width / 2, r.right].forEach(function (v) { xs.push({ v: v + sx, a: r.top + sy, b: r.bottom + sy }); });
+        [r.top, r.top + r.height / 2, r.bottom].forEach(function (v) { ys.push({ v: v + sy, a: r.left + sx, b: r.right + sx }); });
+      }
+      for (var p = e.parentElement, i = 0; p && p !== document.body && p !== document.documentElement && i < 2; p = p.parentElement, i++) de(p);
+      if (e.parentElement) for (var c = e.parentElement.firstElementChild; c && n < 40; c = c.nextElementSibling) if (c !== e && E2K.has(c)) { n++; de(c); }
+      return { xs: xs, ys: ys };
+    }
+    function iniciarLibre(e, x, y) {
+      if (libre || !e || !e.isConnected) return;
+      if (document.activeElement && document.activeElement.isContentEditable) { enviarTexto(); document.activeElement.blur(); }
+      try { document.getSelection().removeAllRanges(); } catch (z) { }
+      if (e !== selEl) seleccionar(e);
+      var inl = enLinea(e), cs = getComputedStyle(e), t = cs.translate && cs.translate !== "none" ? cs.translate.split(" ") : [];
+      var L = libre = { el: e, k: E2K.get(e), x0: x + scrollX, y0: y + scrollY, tx0: parseFloat(t[0]) || 0, ty0: parseFloat(t[1]) || 0, inl: inl,
+        pd: [e.style.getPropertyValue("display"), e.style.getPropertyPriority("display")], pt: [e.style.getPropertyValue("translate"), e.style.getPropertyPriority("translate")] };
+      L.tx = L.tx0; L.ty = L.ty0; L.ux = x; L.uy = y; L.ev = {};
+      if (inl) e.style.setProperty("display", "inline-block", "important");
+      var r = e.getBoundingClientRect(); L.r = { l: r.left + scrollX, t: r.top + scrollY, w: r.width, h: r.height };
+      L.g = lineasGuia(e);
+      e.classList.add("simi-moviendo");
+      document.documentElement.classList.add("simi-arrastre");
+      cajaHov.style.display = "none";
+      ghost.textContent = "Muévelo y suelta donde quieras · Shift: en línea recta · Esc: cancelar";
+      ghost.style.display = "block"; ghost.style.left = (x + 14) + "px"; ghost.style.top = (y + 14) + "px";
+    }
+    function iman(bordes, lineas) {
+      var m = null;
+      bordes.forEach(function (v) { lineas.forEach(function (g) { var d = g.v - v; if (Math.abs(d) <= 6 && (!m || Math.abs(d) < Math.abs(m.d))) m = { d: d, g: g }; }); });
+      return m;
+    }
+    function moverLibre(x, y, ev) {
+      var L = libre; if (!L) return;
+      ev = ev || {}; L.ux = x; L.uy = y; L.ev = { shiftKey: !!ev.shiftKey, altKey: !!ev.altKey };
+      var dx = x + scrollX - L.x0, dy = y + scrollY - L.y0;
+      if (ev.shiftKey) { if (Math.abs(dx) >= Math.abs(dy)) dy = 0; else dx = 0; }
+      var tx = L.tx0 + dx, ty = L.ty0 + dy, gx = null, gy = null;
+      if (!ev.altKey) {
+        var l = L.r.l + dx, t = L.r.t + dy;
+        var mx = ev.shiftKey && !dx ? null : iman([l, l + L.r.w / 2, l + L.r.w], L.g.xs), my = ev.shiftKey && !dy ? null : iman([t, t + L.r.h / 2, t + L.r.h], L.g.ys);
+        if (Math.abs(tx) <= 6 && (!mx || Math.abs(tx) <= Math.abs(mx.d))) tx = 0; else if (mx) { tx += mx.d; gx = mx.g; }
+        if (Math.abs(ty) <= 6 && (!my || Math.abs(ty) <= Math.abs(my.d))) ty = 0; else if (my) { ty += my.d; gy = my.g; }
+      }
+      L.tx = Math.round(tx); L.ty = Math.round(ty);
+      if (L.tx !== L.tx0 || L.ty !== L.ty0) L.movido = true;
+      L.el.style.setProperty("translate", L.tx + "px " + L.ty + "px", "important");
+      var l2 = L.r.l + (L.tx - L.tx0) - scrollX, t2 = L.r.t + (L.ty - L.ty0) - scrollY;
+      if (gx) { var a = Math.min(gx.a - scrollY, t2), b = Math.max(gx.b - scrollY, t2 + L.r.h); poner(guiaV, { left: gx.v - scrollX - 0.5, top: a, width: 1, height: b - a }); } else guiaV.style.display = "none";
+      if (gy) { var a2 = Math.min(gy.a - scrollX, l2), b2 = Math.max(gy.b - scrollX, l2 + L.r.w); poner(guiaH, { left: a2, top: gy.v - scrollY - 0.5, width: b2 - a2, height: 1 }); } else guiaH.style.display = "none";
+      if (L.movido) ghost.textContent = L.tx || L.ty ? "↔ " + L.tx + " px · ↕ " + L.ty + " px" : "En su lugar original";
+      var gw = ghost.offsetWidth; // cerca del borde derecho, la etiqueta va a la izquierda del ratón
+      ghost.style.left = (x + 14 + gw > innerWidth - 4 ? Math.max(4, x - 14 - gw) : x + 14) + "px"; ghost.style.top = (y + 14) + "px";
+      dibujar();
+      L.as = y < 50 ? -12 : y > innerHeight - 50 ? 12 : 0;
+      if (L.as && !L.timer) L.timer = setInterval(function () { if (libre !== L || !L.as) { clearInterval(L.timer); L.timer = null; return; } scrollBy(0, L.as); }, 30);
+    }
+    function soltarLibre(cancelar) {
+      var L = libre; if (!L) return;
+      libre = null; clearInterval(L.timer); tragar = Date.now();
+      L.el.classList.remove("simi-moviendo");
+      document.documentElement.classList.remove("simi-arrastre");
+      ghost.style.display = guiaV.style.display = guiaH.style.display = "none";
+      var dx = L.tx - L.tx0, dy = L.ty - L.ty0;
+      if (!cancelar && (dx || dy)) P.evento("libre", JSON.stringify({ k: L.k, dx: dx, dy: dy })); // el panel lo guarda y vuelve a dibujar
+      function volver(prop, v) { if (v[0]) L.el.style.setProperty(prop, v[0], v[1]); else L.el.style.removeProperty(prop); }
+      volver("translate", L.pt); if (L.inl) volver("display", L.pd);
+      dibujar();
+    }
 
     // ---------- redimensionar ----------
     function iniciarTam(modo, x, y) {
@@ -1947,9 +2375,60 @@
       imagenes: function () {
         var s = {}; document.querySelectorAll("img").forEach(function (i) { var u = i.getAttribute("src") || ""; if (/^\/assets\//.test(u) || u.indexOf(PUB) === 0) s[u] = 1; });
         return JSON.stringify(Object.keys(s));
+      },
+      buscar: function (q, opJson) {
+        var op = JSON.parse(opJson || "{}"), out = [];
+        TXT.forEach(function (e) {
+          var k = E2K.get(e); if (!k || k === op.excluir || !e.isConnected) return;
+          var n = contarEn(e, q, op); if (n) out.push({ k: k, n: n, nombre: nombre(e), muestra: muestraDe(e, q, op) });
+        });
+        return JSON.stringify(out);
+      },
+      reemplazar: function (q, r, opJson) {
+        var op = JSON.parse(opJson || "{}"), out = {};
+        TXT.forEach(function (e) {
+          var k = E2K.get(e); if (!k || k === op.excluir || !e.isConnected) return;
+          var x = reemplazarEn(e, q, r, op); if (x.n) out[k] = x;
+        });
+        return JSON.stringify(out);
+      },
+      textoPlano: function (k) { var e = k ? K2E[k] : null; return e ? norm(e.textContent) : ""; },
+      palabrasMarcadas: function () {
+        try { var s = document.getSelection(), t = s && s.rangeCount && !s.isCollapsed ? s.toString() : (rango0 ? rango0.toString() : ""); return norm(t).slice(0, 80); } catch (e) { return ""; }
       }
     };
     P.listo(window.SIMI_LIENZO, PAGE);
+  }
+
+  // ===================== 8b. Otra página del sitio abierta a escondidas (buscar y reemplazar en todo el sitio) =====================
+  // La abre el editor de otra página en un marco oculto. Lee lo guardado de ESTA página, lo aplica igual que para
+  // un visitante y responde búsquedas; para reemplazar devuelve el diseño completo listo para guardar (no guarda nada).
+  function iniciarEscaneo() {
+    var P = window.parent.SIMI_EDITOR;
+    fetch(SB + "/rest/v1/textos?select=clave,html,orig_hash,estilo&pagina=eq." + encodeURIComponent(PAGE), { headers: { apikey: KEY }, cache: "no-store" })
+      .then(function (r) { if (!r.ok) throw new Error("no se pudo leer lo guardado (" + r.status + ")"); return r.json(); })
+      .then(function (filas) {
+        if (!Array.isArray(filas)) throw new Error("respuesta inesperada de la base");
+        var m = desdeFilas(filas), viejas = VIEJAS.slice();
+        render(m, {});
+        var TX = bloquesTexto();
+        function cada(fn) { TX.forEach(function (e) { var k = E2K.get(e); if (k && e.isConnected) fn(e, k); }); }
+        P.escaneo(PAGE, {
+          titulo: tituloPagina(),
+          buscar: function (q, opJson) {
+            var op = JSON.parse(opJson || "{}"), out = [];
+            cada(function (e, k) { var n = contarEn(e, q, op); if (n) out.push({ k: k, n: n, nombre: nombreEl(e, TX), muestra: muestraDe(e, q, op) }); });
+            return JSON.stringify(out);
+          },
+          reemplazar: function (q, r, opJson) {
+            var op = JSON.parse(opJson || "{}"), n = 0, m2 = clonar(m);
+            cada(function (e, k) { var x = reemplazarEn(e, q, r, op); if (x.n) { n += x.n; ponerTexto(m2, k, x.h); } });
+            var pg = paraGuardar(m2);
+            return JSON.stringify({ n: n, diseno: pg.diseno, vacio: pg.vacio, viejas: viejas });
+          }
+        }, null);
+      })
+      .catch(function (e) { P.escaneo(PAGE, null, (e && e.message) || String(e)); });
   }
 
   // ===================== 9. Estilos del panel =====================
@@ -1977,6 +2456,10 @@
       ".marco.cel::before{content:'';position:absolute;top:9px;left:50%;width:84px;height:10px;margin-left:-42px;border-radius:6px;background:#3a433d}" +
       ".marco iframe{display:block;border:0;background:#fff;transform-origin:0 0}.marco.cel iframe{border-radius:4px 4px 26px 26px}" +
       ".cargando{position:absolute;inset:0;display:grid;place-items:center;font-weight:700;color:#5a625c}.cargando[hidden]{display:none}" +
+      ".sug{position:absolute;left:50%;bottom:18px;transform:translateX(-50%);z-index:6;width:min(640px,calc(100% - 32px));background:#1d241f;color:#fff;border-radius:14px;padding:12px 14px;box-shadow:0 16px 40px rgba(0,0,0,.35);display:grid;gap:10px;font-size:12.5px;line-height:1.45}.sug[hidden]{display:none}.sug p{margin:0}.sug b{color:#F2C94C}" +
+      ".sug .acc{display:flex;gap:6px;flex-wrap:wrap}.sug .bt.sec{background:transparent;color:#fff;border:1.5px solid #5a625c}.sug .bt.sec:hover{border-color:#F2C94C}" +
+      ".chk{display:grid;gap:6px;font-size:12px;font-weight:600}.chk label{display:flex;align-items:center;gap:7px;cursor:pointer}.chk input{accent-color:#D9661A;width:15px;height:15px;margin:0}" +
+      ".res{display:grid;gap:6px}.res .tot{margin:2px 0;font-weight:800;font-size:12.5px}.res .pag{margin:6px 0 0;font-weight:800;font-size:11.5px;color:#2a6a3b}.res .pag a{color:#D9661A}.res .it b{display:block;font-size:11.5px}.res .it small{display:block;color:#5a625c;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.prog{margin:4px 0;font-weight:700;color:#D9661A;font-size:12px}" +
       ".panel{grid-row:2;grid-column:2;background:#fff;border-left:1px solid #dfe8e1;display:flex;flex-direction:column;min-height:0}" +
       ".tabs{display:flex;border-bottom:1px solid #dfe8e1}.tabs button{flex:1;border:0;background:#fff;padding:12px 6px;font-weight:800;font-size:12.5px;cursor:pointer;color:#5a625c;border-bottom:3px solid transparent}.tabs button.on{color:#D9661A;border-bottom-color:#D9661A}" +
       ".cuerpo{flex:1;overflow:auto;padding:12px 14px 40px}" +
