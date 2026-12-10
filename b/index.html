@@ -107,6 +107,7 @@ img{max-width:100%;height:auto}
 .mapa .t{display:flex;align-items:center;gap:8px;font:900 15px/1.1 Montserrat,sans-serif;color:var(--gd);text-transform:uppercase}
 .mapa .t i{font-style:normal;display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--g);color:#fff;font-size:13px}
 .mapa small{font:600 12px/1.35 Montserrat,sans-serif;color:var(--gris)}
+.mapa li:has(>a.simi-sec-off){display:none}
 .mapa li.pend a{border-style:dashed;border-color:#e9b99a}
 .mapa li.pend .t{color:#a3381a}.mapa li.pend .t i{background:#a3381a}
 .mapa li.intranet-t a{background:var(--g);border-color:var(--g)}
@@ -321,6 +322,11 @@ body:has(#simi-ed) .asis{bottom:84px}
   footer{grid-column:2}
 }
 
+
+/* Sin números en las secciones (pedido 10 dic 2026): solo el nombre. Se ocultan por estilo para no mover la estructura del editor. */
+.chips a i,.mapa .t i,.blk>header .num{display:none}
+.chips a{padding:0 16px}
+.blk>header{justify-content:center;text-align:center}
 </style>
 </head>
 <body>
@@ -589,6 +595,10 @@ body:has(#simi-ed) .asis{bottom:84px}
     } else { scrollTo(0, 0); document.title = 'SIMI · Semillero de Investigación en Medicina Interna · UdeA'; }
   }
   addEventListener('hashchange', mostrar);
+  // Si una sección se oculta desde el panel (llega después de cargar), se rehacen «Anterior / Siguiente»
+  new MutationObserver(() => { const on = blks.find((b) => b.classList.contains('on')); if (!on) return; const v = visibles(), k = v.indexOf(on), prev = v[k - 1], next = v[k + 1];
+    on.querySelector('.sigue').innerHTML = (prev ? '<a href="#' + prev.id + '"><small>‹ Anterior</small>' + nombre(prev) + '</a>' : '<a href="#"><small>‹ Volver</small>Menú</a>') + (next ? '<a class="nx" href="#' + next.id + '"><small>Siguiente ›</small>' + nombre(next) + '</a>' : ''); })
+    .observe(document.getElementById('contenido'), { subtree: true, attributes: true, attributeFilter: ['class'] });
   // Menú y «Volver» limpian el ancla sin dejar «#» en la dirección
   document.addEventListener('click', (e) => { const a = e.target.closest('a[href="#"]'); if (!a) return; e.preventDefault(); history.pushState(null, '', location.pathname + location.search); mostrar(); });
   addEventListener('popstate', mostrar);
