@@ -382,17 +382,28 @@
         else borrar.push(k);
       });
       dibujar("Guardando…");
-      var tareas = [];
-      if (upserts.length) tareas.push(sb.from("textos").upsert(upserts, { onConflict: "pagina,clave" }));
-      if (borrar.length) tareas.push(sb.from("textos").delete().eq("pagina", PAGE).in("clave", borrar));
-      Promise.all(tareas).then(function (rs) {
+      var SESION = "Tu sesión se cerró o venció. Entra de nuevo en simiudea.com/miembros (puede ser en otra pestaña) y vuelve a oprimir «Guardar»: tus cambios siguen aquí.";
+      // Antes de guardar se renueva la sesión: si la pestaña estuvo abierta mucho tiempo, el permiso pudo vencer.
+      sb.auth.refreshSession().then(function (rf) {
+        if (rf.error || !rf.data || !rf.data.session) return dibujar(SESION);
+        var tareas = [];
+        if (upserts.length) tareas.push(sb.from("textos").upsert(upserts, { onConflict: "pagina,clave" }));
+        if (borrar.length) tareas.push(sb.from("textos").delete().eq("pagina", PAGE).in("clave", borrar));
+        return Promise.all(tareas).then(fin);
+      }, function () { dibujar(SESION); });
+      function fin(rs) {
         var err = rs.filter(function (x) { return x && x.error; })[0];
-        if (err) return dibujar(/schema cache|textos|estilo/i.test(err.error.message) ? "No se pudo guardar: falta activar el panel en Supabase (archivo «SIMI - activar panel y edicion.sql»)." : "No se pudo guardar: " + err.error.message);
+        if (err) {
+          var m = err.error.message || "";
+          if (/row-level security|permission denied|jwt|not authenticated/i.test(m)) return dibujar(SESION);
+          if (/schema cache|column .*estilo|relation .*textos/i.test(m)) return dibujar("No se pudo guardar: falta activar el panel en Supabase (archivo «SIMI - activar panel y edicion.sql»).");
+          return dibujar("No se pudo guardar: " + m);
+        }
         Object.keys(cambios).forEach(function (r) { cambios[r].classList.remove("simi-cambio"); });
         cambios = {}; previo = {}; estPrevio = {}; secPrevio = {};
         recordarSecciones(); pintarSecciones();
         dibujar("Guardado. Ya lo ven todos los visitantes.");
-      });
+      }
     }
     dibujar();
   }
