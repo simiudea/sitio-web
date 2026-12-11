@@ -152,6 +152,7 @@
     ":host([tono=oscuro]) .s{background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.55);box-shadow:none}" +
     ":host([tono=oscuro]) .s svg{stroke:#fff}:host([tono=oscuro]) button{color:#fff}:host([tono=oscuro]) button:hover{background:rgba(255,255,255,.18)}" +
     ":host([tono=oscuro]) button[aria-pressed=true]{background:#fff;color:#066533}" +
+    ":host([compacto]) .s svg{display:none}:host([compacto]) button{min-width:26px;height:24px;padding:0 6px}:host([compacto]) .s{font-size:11px}" +
     ":host([flotante]){position:fixed;top:calc(10px + env(safe-area-inset-top,0px));right:12px;z-index:9990}" +
     "@media print{:host{display:none}}";
   function montar(host) {
