@@ -162,7 +162,7 @@ Oficina de | Asuntos Generales	Office of | General Affairs
 Oficina de | Informes a la | Vicecoordinación	Office of | Reports to the | Vice-Coordination
 Oficina de | Tesorería	Treasury | Office
 Oficina de | Relaciones | Externas	Office of | External | Relations
-Oficina de | Permanencia	Office of | Member Retention
+Oficina de | Permanencia	Member | Retention | Office
 Oficina de | Gestión | Documental	Office of | Records | Management
 Oficina de | Asuntos de | Comités	Office of | Committee | Affairs
 Oficina de | Perlas | Clínicas	Clinical | Pearls | Office
@@ -802,3 +802,4 @@ Cancelar reunión	Cancel meeting
 # Marcas
 ✓ {0}	✓ {0}
 ✕ {0}	✕ {0}
+Asamblea General de Integrantes	General Assembly of Members
