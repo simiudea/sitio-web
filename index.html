@@ -16,7 +16,7 @@
 (function(){
   if (/[?&]version=a\b/i.test(location.search)) return;
   var K = 'simi-version-publica', d = document.documentElement, v = null, t;
-  function irB(){ try{ sessionStorage.setItem('simi-desde-raiz','1'); }catch(e){} location.replace('/b/' + location.hash); }
+  function irB(){ try{var q=/[?&]lang=(en|es)\b/.exec(location.search); if(q && !/simi-(lienzo|escaneo)=1/.test(location.search)) localStorage.setItem('simi-lang',q[1]);}catch(e){} try{ sessionStorage.setItem('simi-desde-raiz','1'); }catch(e){} location.replace('/b/' + location.hash); }
   try { v = localStorage.getItem(K); } catch(e){}
   if (v === 'B') return irB();
   if (!v) { d.style.visibility = 'hidden'; t = setTimeout(function(){ d.style.visibility = ''; }, 1200); }
@@ -669,6 +669,6 @@ a{color:inherit}
   l.addEventListener('click', (e) => { if (e.target.closest('a')) { l.classList.remove('open'); m.setAttribute('aria-expanded', 'false'); } });
 }
 </script>
-<script src="/editor.js?v=8" defer></script>
+<script src="/editor.js?v=9" defer></script>
 </body>
 </html>

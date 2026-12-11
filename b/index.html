@@ -14,6 +14,7 @@
 /* Si la B es la versión pública (o se llegó desde simiudea.com), la dirección se muestra como simiudea.com.
    El editor sigue guardando los cambios de esta página bajo «/b/». */
 window.SIMI_PAGINA = '/b/';
+/* ?lang=en se guarda antes de quitar la dirección */ try{var q=/[?&]lang=(en|es)\b/.exec(location.search); if(q && !/simi-(lienzo|escaneo)=1/.test(location.search)) localStorage.setItem('simi-lang',q[1]);}catch(e){} 
 try { if (sessionStorage.getItem('simi-desde-raiz') || localStorage.getItem('simi-version-publica') === 'B') { sessionStorage.removeItem('simi-desde-raiz'); window.SIMI_EN_RAIZ = true; history.replaceState(null, '', '/' + location.hash); } } catch (e) {}
 </script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -680,6 +681,6 @@ html.simi-en .asis .av::after{content:"AI"}
   if (!visto && innerWidth >= 640) setTimeout(() => { if (panel.hidden) bub.hidden = false; }, 2500);
 })();
 </script>
-<script src="/editor.js?v=8" defer></script>
+<script src="/editor.js?v=9" defer></script>
 </body>
 </html>
