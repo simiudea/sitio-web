@@ -28,7 +28,7 @@
   var CDN = "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2";
   var BUCKET = "sitio";
   var PUB = SB + "/storage/v1/object/public/" + BUCKET + "/";
-  var PAGE = (location.pathname.replace(/index\.html$/, "") || "/");
+  var PAGE = window.SIMI_PAGINA || (location.pathname.replace(/index\.html$/, "") || "/"); // la versión B fija «/b/» aunque se muestre como simiudea.com
   var CACHE = "simi-diseno:" + PAGE, LSS = "simi-secciones:" + PAGE, SEC = "seccion:";
   var LIENZO = false;
   try { LIENZO = new URLSearchParams(location.search).get("simi-lienzo") === "1" && window.parent !== window && !!window.parent.SIMI_EDITOR; } catch (e) { LIENZO = false; }

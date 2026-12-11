@@ -10,7 +10,12 @@
 <meta property="og:image" content="https://simiudea.com/assets/simi-membrete.png">
 <meta name="theme-color" content="#066533">
 <link rel="icon" href="/favicon.png">
-<script>document.documentElement.classList.add('js')</script>
+<script>document.documentElement.classList.add('js');
+/* Si la B es la versión pública (o se llegó desde simiudea.com), la dirección se muestra como simiudea.com.
+   El editor sigue guardando los cambios de esta página bajo «/b/». */
+window.SIMI_PAGINA = '/b/';
+try { if (sessionStorage.getItem('simi-desde-raiz') || localStorage.getItem('simi-version-publica') === 'B') { sessionStorage.removeItem('simi-desde-raiz'); window.SIMI_EN_RAIZ = true; history.replaceState(null, '', '/' + location.hash); } } catch (e) {}
+</script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700;800;900&family=Tinos:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
 <style>
@@ -352,6 +357,16 @@ body:has(#simi-ed) .asis{bottom:84px}
   .nombre p{font-size:clamp(13.5px,1.7vh,17px);margin-top:clamp(4px,.8vh,8px)}
   .nombre .sello{margin-top:clamp(6px,1vh,10px);padding:clamp(6px,.8vh,8px) 12px;font-size:clamp(10.5px,1.2vh,11.5px)}
 }
+
+/* 11 dic 2026 (2): columna izquierda repartida en toda la altura; el logo vuelve a la portada */
+.orbit,.orbit .core{pointer-events:auto}
+.orbit .core{cursor:pointer;z-index:2}
+.orbit .core:hover{box-shadow:0 14px 34px -10px rgba(6,101,51,.6)}
+@media(min-width:1024px){
+  .idn{justify-content:space-evenly;padding-top:clamp(10px,2vh,28px);padding-bottom:clamp(10px,2vh,28px)}
+  .orbit{--o:min(23vw,38vh,360px);margin:calc(var(--o)*.12) auto calc(var(--o)*.1)}
+  .nombre{margin-top:0}
+}
 </style>
 </head>
 <body>
@@ -587,9 +602,7 @@ body:has(#simi-ed) .asis{bottom:84px}
 
   // Si se llegó desde simiudea.com (versión B elegida), la dirección vuelve a mostrarse como simiudea.com
   try {
-    if (sessionStorage.getItem('simi-desde-raiz')) {
-      sessionStorage.removeItem('simi-desde-raiz');
-      addEventListener('load', () => history.replaceState(null, '', '/' + location.hash));
+    if (window.SIMI_EN_RAIZ) {
       // Si la Coordinación volvió a la versión A, se corrige la copia guardada en este navegador y se regresa
       fetch('https://rxtptnjesbvxnqnulgqo.supabase.co/rest/v1/textos?select=html&pagina=eq./_config/&clave=eq.version-publica', { headers: { apikey: 'sb_publishable_wiGxtkGgCsDMos9mDTIQgQ_9xCEAM0V' } })
         .then((r) => r.ok ? r.json() : null)
@@ -628,6 +641,8 @@ body:has(#simi-ed) .asis{bottom:84px}
   // Menú y «Volver» limpian el ancla sin dejar «#» en la dirección
   document.addEventListener('click', (e) => { const a = e.target.closest('a[href="#"]'); if (!a) return; e.preventDefault(); history.pushState(null, '', location.pathname + location.search); mostrar(); });
   addEventListener('popstate', mostrar);
+  // El logo del semillero (columna izquierda) vuelve a la portada «¿A dónde quieres ir?»
+  document.querySelector('.orbit .core').addEventListener('click', () => { history.pushState(null, '', location.pathname + location.search); mostrar(); });
   mostrar();
 
   // Asistente orientador: respuestas guiadas (sin servidor ni claves)
@@ -658,6 +673,6 @@ body:has(#simi-ed) .asis{bottom:84px}
   if (!visto && innerWidth >= 640) setTimeout(() => { if (panel.hidden) bub.hidden = false; }, 2500);
 })();
 </script>
-<script src="/editor.js?v=7" defer></script>
+<script src="/editor.js?v=8" defer></script>
 </body>
 </html>
