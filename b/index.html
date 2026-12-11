@@ -314,7 +314,7 @@ html.simi-en .asis .av::after{content:"AI"}
 }
 /* ---------- PC: identidad fija a la izquierda, mapa y contenido a la derecha ---------- */
 @media(min-width:1024px){
-  body{display:grid;grid-template-columns:minmax(360px,32vw) minmax(0,1fr)}
+  body{display:grid;grid-template-columns:minmax(360px,32vw) minmax(0,1fr);grid-template-rows:auto 1fr auto;align-content:start}
   .top{grid-column:2;grid-row:1}
   .top .in{display:none}
   .chips{padding:12px 32px;overflow:visible;flex-wrap:wrap}
@@ -350,7 +350,7 @@ html.simi-en .asis .av::after{content:"AI"}
 .blk>header{justify-content:center;text-align:center}
 
 /* 11 dic 2026: barra de arriba centrada con «Login» en la esquina; columna izquierda cabe en la pantalla sin desplazarse */
-#chips a[href="#intranet"]{display:none}
+
 .top .login svg,.login-pc svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round}
 .login-pc{display:none}
 .top .idioma-pc{display:none}
