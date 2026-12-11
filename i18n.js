@@ -18,7 +18,7 @@
   if (window.SIMI_I18N) return;
 
   var LS = "simi-lang", lang = "es", q = null, lienzo = false;
-  try { var sp = new URLSearchParams(location.search); q = sp.get("lang"); lienzo = sp.get("simi-lienzo") === "1"; } catch (e) { }
+  try { var sp = new URLSearchParams(location.search); q = sp.get("lang"); lienzo = sp.get("simi-lienzo") === "1" || sp.get("simi-escaneo") === "1"; } catch (e) { }
   try {
     if (q === "en" || q === "es") { lang = q; if (!lienzo) localStorage.setItem(LS, q); }
     else lang = localStorage.getItem(LS) === "en" ? "en" : "es";
