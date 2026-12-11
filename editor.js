@@ -286,6 +286,8 @@
     for (k in en) if (okK(k) && obj(en[k]) && typeof en[k].h === "string" && en[k].h.length <= 40000) {
       r.en[k] = { h: limpiar(en[k].h) };
       if (typeof en[k].o === "string" && /^[0-9a-f]{8}$/.test(en[k].o)) r.en[k].o = en[k].o;
+      if (en[k].a === 1) r.en[k].a = 1;
+      if (typeof en[k].de === "string" && /^[0-9a-f]{8}$/.test(en[k].de)) r.en[k].de = en[k].de;
     }
     for (k in st) if (okK(k)) {
       o = {};
@@ -562,8 +564,67 @@
   // Texto en inglés de una clave: lo escrito en inglés en el editor; si no hay, el texto editado en español
   // traducido con el diccionario (o, si el diccionario no lo tiene, en español y marcado como «falta»).
   function vigente(k, t) { return t && (generado(k) || !t.o || t.o === hashOrig(k)); }
+  function planoDe(h) { return new DOMParser().parseFromString("<body>" + h, "text/html").body.textContent; }
+  // huella del español vigente de una clave (el editado o el original): dice si el inglés quedó desactualizado
+  function huellaEs(k, m) {
+    var t = m.tx[k]; if (vigente(k, t)) return huella(planoDe(t.h));
+    var p = pristineOf(k, m, 0); return p ? huella(p.textContent) : null;
+  }
+  function enDesact(k, m) { var e = m.en[k]; return !!(e && e.de && e.de !== huellaEs(k, m)); }
+  // ---------- Traducción automática del español editado ----------
+  // Usa el traductor que Chrome trae integrado en computador (gratis, sin claves, traduce en el propio equipo).
+  // Lo traducido se marca con a:1; lo que se escribe a mano en EN no lleva «a» y nunca se pisa solo.
+  var TRAD = null;
+  function conPlazo(p, ms) { return Promise.race([Promise.resolve(p), new Promise(function (ok) { setTimeout(function () { ok(null); }, ms); })]); }
+  function traductor() {
+    if (TRAD) return TRAD;
+    var o = { sourceLanguage: "es", targetLanguage: "en" };
+    if (!window.Translator || !window.Translator.create) return (TRAD = Promise.resolve(null));
+    TRAD = conPlazo(window.Translator.availability ? window.Translator.availability(o) : "available", 5000).then(function (a) {
+      return !a || a === "unavailable" ? null : window.Translator.create(o); // la primera vez Chrome descarga el paquete es→en
+    }).catch(function () { TRAD = null; return null; });
+    return TRAD;
+  }
+  function traducirHtml(tr, h) { // traduce cada trozo de texto y conserva negritas, enlaces, etc.
+    var d = new DOMParser().parseFromString("<body>" + h, "text/html"), w = d.createTreeWalker(d.body, 4), n, nodos = [];
+    while ((n = w.nextNode())) if (/[A-Za-zÁÉÍÓÚÜÑáéíóúüñ]/.test(n.nodeValue)) nodos.push(n);
+    return Promise.all(nodos.map(function (n) {
+      var x = /^(\s*)([\s\S]*?)(\s*)$/.exec(n.nodeValue);
+      return conPlazo(tr.translate(x[2]), 15000).then(function (t) { if (typeof t !== "string") throw new Error("sin respuesta"); n.nodeValue = x[1] + t + x[3]; });
+    })).then(function () { return limpiar(d.body.innerHTML); });
+  }
+  // Qué textos necesitan inglés nuevo: español editado sin inglés, o con inglés automático de un español anterior.
+  // «solo» = una clave a la fuerza (botón «Traducir de nuevo»), aunque su inglés sea a mano.
+  function pendientesEn(m, solo) {
+    var out = [];
+    if (!solo) Object.keys(m.en).forEach(function (k) { if (m.en[k].a && !m.tx[k]) out.push({ k: k, quitar: true }); });
+    Object.keys(m.tx).forEach(function (k) {
+      if (solo && k !== solo) return;
+      var e = m.en[k], t = m.tx[k], hs = huella(planoDe(t.h));
+      if (!solo && e && (!e.a || e.de === hs)) return;
+      out.push({ k: k, es: t.h, de: hs, o: t.o });
+    });
+    return out;
+  }
+  function traducirModelo(m, solo) { // → Promise<{cambios, n, falta}>
+    var lista = pendientesEn(m, solo), trad = lista.filter(function (x) { return !x.quitar; });
+    if (!lista.length) return Promise.resolve({ cambios: [], n: 0, falta: 0 });
+    return (trad.length ? conPlazo(traductor(), 30000) : Promise.resolve(null)).then(function (tr) {
+      return Promise.all(trad.map(function (x) { return tr ? traducirHtml(tr, x.es).then(function (h) { x.h = h; return x; }, function () { return null; }) : null; }));
+    }).then(function (res) {
+      var hechos = res.filter(Boolean);
+      return { cambios: lista.filter(function (x) { return x.quitar; }).concat(hechos), n: hechos.length, falta: trad.length - hechos.length };
+    });
+  }
+  function ponerCambiosEn(m, cambios) { // solo si el español no volvió a cambiar mientras se traducía
+    cambios.forEach(function (x) {
+      if (x.quitar) { if (m.en[x.k] && m.en[x.k].a && !m.tx[x.k]) delete m.en[x.k]; return; }
+      if (!m.tx[x.k] || huella(planoDe(m.tx[x.k].h)) !== x.de) return;
+      var e = { h: x.h, a: 1, de: x.de }; if (x.o) e.o = x.o; m.en[x.k] = e;
+    });
+  }
   function textoEn(k, m) {
-    if (vigente(k, m.en[k])) return { h: m.en[k].h };
+    if (vigente(k, m.en[k])) return { h: m.en[k].h, desact: enDesact(k, m) };
     var t = m.tx[k];
     if (!vigente(k, t)) return null;
     var v = I18N.html(t.h);
@@ -578,7 +639,7 @@
       if (!e || !p || e === activo) return;
       if (e.innerHTML !== p.innerHTML) { e.innerHTML = p.innerHTML; reRegistrar(e); }
       if (EN) I18N.traducir(e);
-      e.removeAttribute("data-simi-falta-en");
+      e.removeAttribute("data-simi-falta-en"); e.removeAttribute("data-simi-desact-en");
     });
     R.tx = {};
     Object.keys(quiere).sort(porProf).forEach(function (k) {
@@ -586,6 +647,7 @@
       if (!e) return;
       R.tx[k] = 1;
       if (LIENZO && EN && quiere[k].falta && op.editando) e.setAttribute("data-simi-falta-en", ""); else e.removeAttribute("data-simi-falta-en");
+      if (LIENZO && EN && quiere[k].desact && op.editando) e.setAttribute("data-simi-desact-en", ""); else e.removeAttribute("data-simi-desact-en");
       if (e === activo) return;
       if (e.innerHTML !== quiere[k].h) { e.innerHTML = quiere[k].h; reRegistrar(e); }
     });
@@ -984,8 +1046,10 @@
     function textoDesdeLienzo(k, h, lengua, igual) {
       if (!k || typeof h !== "string") return;
       if (lengua === "en") return cambiar(function (m) { // texto en inglés: «igual» = no difiere de la traducción automática
-        if (igual) delete m.en[k];
-        else m.en[k] = generado(k) ? { h: h } : { h: h, o: hashOrig(k) };
+        if (igual) { delete m.en[k]; return; }
+        var e = { h: h, de: huellaEs(k, m) }; if (!generado(k)) e.o = hashOrig(k);
+        if (!e.de) delete e.de;
+        m.en[k] = e;
       }, "en:" + k, { sinRender: true, sinFlush: true, sinPanel: true });
       cambiar(function (m) { ponerTexto(m, k, h); }, "tx:" + k, { sinRender: true, sinFlush: true, sinPanel: true });
     }
@@ -1152,12 +1216,14 @@
               var x = { n: 0 }; try { x = JSON.parse(pg.api.reemplazar(q, r, JSON.stringify(op))); } catch (e) { }
               pg.cerrar();
               if (!x.n) return;
+              return traducirModelo(x.diseno).then(function (rt) { ponerCambiosEn(x.diseno, rt.cambios); avisarFalta(rt); }, function () { }).then(function () {
               var p1 = x.vacio ? Promise.resolve({}) : sb.from("textos").upsert({ pagina: o.ruta, clave: "diseno", html: "Diseño visual de la página (editor)", orig_hash: "diseno", estilo: x.diseno }, { onConflict: "pagina,clave" });
               return p1.then(function (r1) {
                 if (r1 && r1.error) throw r1.error;
                 var borrar = (x.viejas || []).slice(); if (x.vacio) borrar.push("diseno");
                 return borrar.length ? sb.from("textos").delete().eq("pagina", o.ruta).in("clave", borrar) : {};
               }).then(function (r2) { if (r2 && r2.error) throw r2.error; hechos += x.n; paginas++; });
+              });
             }).catch(function (e) { errores.push(o.titulo + ": " + ((e && e.message) || e)); });
           });
         }, Promise.resolve());
@@ -1378,10 +1444,31 @@
     }
 
     // ---------- guardar, descartar, salir ----------
+    var avisoSinTraductor = false, faltaR = null;
+    function avisarFalta(r) {
+      if (!r.falta || avisoSinTraductor) return;
+      avisoSinTraductor = true;
+      toast("El inglés de " + (r.falta === 1 ? "un texto que cambiaste" : r.falta + " textos que cambiaste") + " no se tradujo solo: este navegador no trae el traductor (funciona en Chrome de computador). Puedes escribirlo tú en EN.", true);
+    }
+    function actualizarIngles(solo) { // traduce lo pendiente y lo pone en el modelo (un paso que se puede deshacer)
+      return traducirModelo(B, solo).then(function (r) {
+        if (r.cambios.length) cambiar(function (m) { ponerCambiosEn(m, r.cambios); }, null, { forzar: true });
+        return r;
+      });
+    }
     function guardar() {
       flush();
       if (guardando) return;
       if (!sucio()) return toast("No hay cambios por guardar.");
+      if (pendientesEn(B).length) {
+        guardando = true; aviso0 = "Traduciendo al inglés…"; pintarBarra();
+        var seguir = function (r) { guardando = false; aviso0 = ""; faltaR = r && r.falta ? r : null; guardarYa(); };
+        return actualizarIngles().then(seguir, function () { seguir(null); });
+      }
+      guardarYa();
+    }
+    function guardarYa() {
+      if (guardando || !sucio()) return;
       var pg = paraGuardar(B), m = pg.m, diseno = pg.diseno, vacio = pg.vacio;
       var upserts = [], borrar = viejas.slice();
       if (!vacio) upserts.push({ pagina: PAGE, clave: "diseno", html: "Diseño visual de la página (editor)", orig_hash: "diseno", estilo: diseno });
@@ -1412,6 +1499,7 @@
           GUARDADO = clonar(m); guardadoJSON = estable(B); viejas = []; VIEJAS = []; secGuardadas = clonar(m.sec);
           try { localStorage.setItem(CACHE, JSON.stringify(GUARDADO)); } catch (e) { }
           pintarBarra(); toast("Guardado. Ya lo ven todos los visitantes.");
+          if (faltaR) { var fr = faltaR; faltaR = null; setTimeout(function () { avisarFalta(fr); }, 2600); }
         });
       }, function () { fallo(SESION); }).catch(function (e) { fallo("No se pudo guardar: " + (e && e.message || e)); });
     }
@@ -1647,9 +1735,33 @@
     }
     function nota(t) { return el("p", "nota", t); }
 
+    // Estado del inglés del texto elegido (solo en EN)
+    function estadoEn(k) {
+      var e = B.en[k];
+      if (!e) return vigente(k, B.tx[k]) ? "falta" : "dicc";
+      if (enDesact(k, B)) return "desact";
+      return e.a ? "auto" : "mano";
+    }
+    function grupoIngles() {
+      var k = sel, st = estadoEn(k), hay = vigente(k, B.tx[k]);
+      var txt = {
+        dicc: "Traducción propia del sitio. Si escribes encima, queda tu versión.",
+        falta: "Cambiaste el español y este texto aún no tiene inglés. Se traduce solo al guardar (en Chrome de computador).",
+        auto: "Traducido automáticamente del español. Si vuelves a cambiar el español, se traduce de nuevo solo.",
+        mano: "Escrito por ti. Si luego cambias el español, no se pisa: queda marcado como desactualizado (borde amarillo).",
+        desact: "Desactualizado: el español cambió después de que escribiste este inglés."
+      }[st];
+      var hijos = [nota(txt)];
+      if (hay && st !== "auto") hijos.push(btn(st === "falta" ? "Traducir ahora" : "Traducir de nuevo desde el español", "bt sec", function () {
+        aviso0 = "Traduciendo…"; pintarBarra();
+        actualizarIngles(k).then(function (r) { aviso0 = ""; pintarBarra(); if (r.falta) toast("Este navegador no trae el traductor (funciona en Chrome de computador). Escribe el inglés sobre el texto.", true); pintarPanel(true); }, function () { aviso0 = ""; pintarBarra(); });
+      }));
+      if (!hay && B.en[k]) hijos.push(btn("Volver a la traducción del sitio", "bt sec", function () { cambiar(function (m) { delete m.en[k]; }, null, { forzar: true }); pintarPanel(true); }));
+      return grupo("Inglés", hijos);
+    }
     function pintarPanel(reconstruirTodo) {
       pintarBarra();
-      var f = tab + "|" + disp + "|" + (info ? [info.k, info.texto, info.img, info.svg, info.a, info.hijos > 0, info.padreGrid, info.sec, info.oculta].join(",") : "-");
+      var f = tab + "|" + disp + "|" + lengua + ":" + (sel && lengua === "en" ? estadoEn(sel) : "") + "|" + (info ? [info.k, info.texto, info.img, info.svg, info.a, info.hijos > 0, info.padreGrid, info.sec, info.oculta].join(",") : "-");
       if (!reconstruirTodo && f === firma) { CTRL.forEach(function (fn) { fn(); }); return; }
       firma = f; CTRL = [];
       var scroll = cuerpo.scrollTop;
@@ -1748,6 +1860,7 @@
         cont.push(filaSeg("Proporción", "ar", [["auto", "Libre"], ["1/1", "1:1"], ["4/3", "4:3"], ["3/4", "3:4"], ["16/9", "16:9"], ["9/16", "9:16"]], { alternar: true }));
       }
       if (cont.length) cuerpo.appendChild(grupo(info.img ? "Imagen" : "Contenido", cont));
+      if (info.texto && lengua === "en") cuerpo.appendChild(grupoIngles());
       // Texto
       if (info.conTexto && !info.img) {
         var ff = el("div", "fila"), sf = el("select");
@@ -1901,7 +2014,15 @@
     raiz.querySelector(".top").addEventListener("click", function (e) {
       var b = e.target.closest("button"); if (!b) return;
       var a = b.getAttribute("data-a"), d = b.getAttribute("data-disp"), lg = b.getAttribute("data-lang");
-      if (lg) { if (lg !== lengua && lienzo) { flush(); lengua = lg; sel = null; info = null; cargarLienzo(); pintarPanel(true); toast(lg === "en" ? "Editas el inglés: escribe sobre los textos para corregir la traducción." : "Editas el español."); } return; }
+      if (lg) {
+        if (lg !== lengua && lienzo) {
+          flush(); lengua = lg; sel = null; info = null;
+          var ir = function (r) { cargarLienzo(); pintarPanel(true); toast(lg === "en" ? "Editas el inglés: escribe sobre los textos para corregir la traducción." : "Editas el español."); if (r) setTimeout(function () { avisarFalta(r); }, 1600); };
+          if (lg === "en" && pendientesEn(B).length) { lienzo = null; $(".cargando").hidden = false; actualizarIngles().then(ir, function () { ir(null); }); }
+          else ir(null);
+        }
+        return;
+      }
       if (d && d !== disp) { flush(); disp = d; ajustar(); setTimeout(function () { refrescar({}); pintarPanel(true); }, 60); }
       else if (a === "deshacer") deshacer();
       else if (a === "rehacer") rehacer();
@@ -1953,6 +2074,8 @@
       ".simi-arrastrando{opacity:.35!important}" +
       // en inglés: texto editado en español que el diccionario no sabe traducir (escríbelo en inglés)
       "[data-simi-falta-en]{outline:2px dashed #2b6cb0!important;outline-offset:2px}" +
+      // en inglés: escrito a mano y luego cambió el español (no se pisa solo)
+      "[data-simi-desact-en]{outline:2px dashed #c58a00!important;outline-offset:2px}" +
       ".simi-moviendo{opacity:.92;filter:drop-shadow(0 10px 18px rgba(0,0,0,.22))}" +
       // vista Celular: los teléfonos no reservan espacio para la barra de desplazamiento
       "@media (max-width:1023.98px){html{scrollbar-width:none}html::-webkit-scrollbar{display:none}}";
@@ -2087,6 +2210,7 @@
       reRegistrar(b);
       R.tx[k] = 1; // el texto cambió aquí: si luego se deshace, el próximo dibujo debe restaurarlo
       var h = limpiar(b.innerHTML), igual = false;
+      if (EN && M.en[k] && norm(h) === norm(M.en[k].h)) return; // no cambió nada
       if (EN) { // en inglés: «igual» si coincide con lo que ya daría la traducción automática (no se guarda nada)
         var t = M.tx[k], p = pristineOf(k, M, 0), es = vigente(k, t) ? t.h : (p ? limpiar(p.innerHTML) : null);
         if (es != null) { var auto = I18N.html(es); igual = norm(h) === norm(auto != null ? auto : es); }
