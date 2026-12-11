@@ -409,13 +409,13 @@ html.simi-en .asis .av::after{content:"AI"}
 /* Portada (menú): tarjetas centradas y compactas; el título de cada tarjeta se puede alinear desde el editor; deja ver la foto de fondo */
 .mapa h2{text-align:center}
 .mapa li a{text-align:center}
-.mapa .t{display:block}
+.mapa .t{display:block;text-align:center!important}
 @media(min-width:1024px){
   .vista-menu .main{justify-content:flex-start;padding-top:clamp(72px,10vh,120px)}
-  .vista-menu .mapa h2{display:table;margin:0 auto 18px;padding:11px 22px;border-radius:99px;background:rgba(255,255,255,.93);color:var(--gd);line-height:1.45;box-shadow:0 10px 30px -14px rgba(0,0,0,.35)}
+  .vista-menu .mapa h2{display:table;margin:0 auto 18px;padding:11px 22px;border-radius:99px;background:rgba(6,60,32,.86);color:#fff;line-height:1.45;box-shadow:0 10px 30px -14px rgba(0,0,0,.5)}
   .vista-menu .mapa ol{max-width:940px;margin:0 auto;gap:12px}
-  .vista-menu .mapa li a{min-height:0;padding:18px 20px;justify-content:center;border-radius:20px;background:rgba(255,255,255,.9);border-color:rgba(255,255,255,.7);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
-  .vista-menu .mapa li.intranet-t a{background:rgba(59,134,78,.93);border-color:transparent}
+  .vista-menu .mapa li a{min-height:0;padding:18px 20px;justify-content:center;border-radius:20px;background:#fff;border-color:#fff;box-shadow:0 12px 30px -16px rgba(0,0,0,.45)}
+  .vista-menu .mapa li.intranet-t a{background:var(--g);border-color:var(--g)}
   .vista-menu .mapa .t{font-size:20px}
   .vista-menu .mapa small{font-size:13px}
 }
