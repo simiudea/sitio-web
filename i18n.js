@@ -244,6 +244,8 @@
   addEventListener("load", fl);
   addEventListener("resize", function () { clearTimeout(fl.t); fl.t = setTimeout(fl, 150); });
   addEventListener("hashchange", function () { setTimeout(fl, 50); });
+  addEventListener("popstate", function () { setTimeout(fl, 50); });
+  addEventListener("simi-vista", function () { setTimeout(fl, 50); });
   var pend = false;
   addEventListener("scroll", function () { if (pend) return; pend = true; setTimeout(function () { pend = false; fl(); }, 500); }, { passive: true });
 })();

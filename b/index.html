@@ -14,8 +14,23 @@
 /* Si la B es la versión pública (o se llegó desde simiudea.com), la dirección se muestra como simiudea.com.
    El editor sigue guardando los cambios de esta página bajo «/b/». */
 window.SIMI_PAGINA = '/b/';
-/* ?lang=en se guarda antes de quitar la dirección */ try{var q=/[?&]lang=(en|es)\b/.exec(location.search); if(q && !/simi-(lienzo|escaneo)=1/.test(location.search)) localStorage.setItem('simi-lang',q[1]);}catch(e){} 
-try { if (sessionStorage.getItem('simi-desde-raiz') || localStorage.getItem('simi-version-publica') === 'B') { sessionStorage.removeItem('simi-desde-raiz'); window.SIMI_EN_RAIZ = true; history.replaceState(null, '', '/' + location.hash); } } catch (e) {}
+/* Rutas limpias, nunca «#»: simiudea.com/alianzas (o /b/alianzas en la vista previa). Los enlaces viejos con «#» se convierten.
+   Dentro del editor (simi-lienzo / simi-escaneo) no se toca la dirección del marco. */
+(function () {
+  var q = location.search, marco = /simi-(lienzo|escaneo)=1/.test(q);
+  try { var m = /[?&]lang=(en|es)\b/.exec(q); if (m && !marco) localStorage.setItem('simi-lang', m[1]); } catch (e) {}
+  var raiz = false;
+  try { if (!marco && (sessionStorage.getItem('simi-desde-raiz') || localStorage.getItem('simi-version-publica') === 'B')) raiz = true; sessionStorage.removeItem('simi-desde-raiz'); } catch (e) {}
+  window.SIMI_EN_RAIZ = raiz;
+  var SLUG = { miembros: 'integrantes' }, slug = '';
+  try { var j = JSON.parse(sessionStorage.getItem('simi-ruta') || 'null'); if (j && (j.base === '/' || j.base === '/b/') && Date.now() - j.t < 30000) { slug = j.ruta; sessionStorage.removeItem('simi-ruta'); } } catch (e) {}
+  if (!slug && location.hash.length > 1) { var h = decodeURIComponent(location.hash.slice(1)); slug = SLUG[h] || h; }
+  if (!slug && location.pathname.indexOf('/b/') === 0) slug = decodeURIComponent(location.pathname.slice(3));
+  slug = String(slug).replace(/^\/+|\/+$/g, '').split('/')[0];
+  slug = SLUG[slug] || slug;
+  window.SIMI_SLUG = slug;
+  history.replaceState(null, '', (raiz ? '/' : '/b/') + (slug ? encodeURIComponent(slug) : '') + (raiz ? '' : q));
+})();
 </script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700;800;900&family=Tinos:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
@@ -394,7 +409,7 @@ html.simi-en .asis .av::after{content:"AI"}
 <script src="/i18n.js?v=3"></script>
 </head>
 <body>
-<script>document.body.className = /^#[\w-]+/.test(location.hash) ? "vista-sec" : "vista-menu";</script>
+<script>document.body.className = window.SIMI_SLUG ? "vista-sec" : "vista-menu";</script>
 
 <div class="top" id="top">
   <div class="in">
@@ -535,7 +550,7 @@ html.simi-en .asis .av::after{content:"AI"}
         <h3>Convocatorias</h3>
         <p>¿Quieres hacer parte del SIMI? Escríbenos o síguenos para enterarte de convocatorias, charlas y actividades. Si eres docente o haces parte de un grupo de investigación y quieres trabajar con nosotros, también queremos saber de ti.</p>
         <p>Los integrantes se postulan a los cargos del semillero desde el espacio de miembros.</p>
-        <div class="acts"><a class="btn" href="mailto:grupo.simi@udea.edu.co">Escríbenos</a><a class="btn line" href="/miembros/#/postulaciones">Postulaciones (miembros)</a></div>
+        <div class="acts"><a class="btn" href="mailto:grupo.simi@udea.edu.co">Escríbenos</a><a class="btn line" href="/miembros/postulaciones">Postulaciones (miembros)</a></div>
       </div>
     </div>
   </section>
@@ -646,19 +661,35 @@ html.simi-en .asis .av::after{content:"AI"}
       // Si la Coordinación volvió a la versión A, se corrige la copia guardada en este navegador y se regresa
       fetch('https://rxtptnjesbvxnqnulgqo.supabase.co/rest/v1/textos?select=html&pagina=eq./_config/&clave=eq.version-publica', { headers: { apikey: 'sb_publishable_wiGxtkGgCsDMos9mDTIQgQ_9xCEAM0V' } })
         .then((r) => r.ok ? r.json() : null)
-        .then((f) => { if (Array.isArray(f) && !(f[0] && f[0].html === 'B')) { localStorage.setItem('simi-version-publica', 'A'); location.replace('/' + location.hash); } })
+        .then((f) => { if (Array.isArray(f) && !(f[0] && f[0].html === 'B')) { localStorage.setItem('simi-version-publica', 'A'); try { sessionStorage.setItem('simi-ruta', JSON.stringify({ base: '/', ruta: location.pathname.slice(1), t: Date.now() })); } catch (e) {} location.replace('/'); } })
         .catch(() => {});
     }
   } catch (e) {}
 
-  // Vistas: sin ancla se ve el menú; con ancla (#inicio, #miembros…) solo esa sección.
+  // Vistas: en «/» (o «/b/») se ve el menú; en «/alianzas», «/integrantes»… solo esa sección. Nunca «#» en la dirección.
   const blks = [...document.querySelectorAll('section.blk')];
   const nombre = (b) => (b.querySelector('h2') || {}).textContent || '';
   const visibles = () => blks.filter((b) => !b.classList.contains('simi-sec-off'));
   blks.forEach((b) => { const d = document.createElement('div'); d.className = 'sigue'; d.setAttribute('data-no-edit', ''); b.append(d); });
   const chips = [...document.querySelectorAll('#chips a[href^="#"]')];
+  const SLUG = { miembros: 'integrantes' }, ALIAS = { integrantes: 'miembros', aliados: 'alianzas' };
+  const BASE = () => (location.pathname.indexOf('/b/') === 0 ? '/b/' : '/');
+  const slugDe = (id) => SLUG[id] || id;
+  function idActual() {
+    const s = decodeURIComponent(location.pathname.slice(BASE().length)).replace(/\/+$/, '').split('/')[0];
+    if (!s) return '';
+    const id = ALIAS[s] && document.getElementById(ALIAS[s]) ? ALIAS[s] : s;
+    return document.getElementById(id) ? id : null;
+  }
+  function ir(id, reemplazar) {
+    const u = BASE() + (id ? encodeURIComponent(slugDe(id)) : '') + (BASE() === '/b/' ? location.search : '');
+    if (u !== location.pathname + location.search) history[reemplazar ? 'replaceState' : 'pushState'](null, '', u);
+    mostrar(); dispatchEvent(new Event('simi-vista'));
+  }
+  window.SIMI_IR = (id) => ir(id, true); // lo usa el editor para saltar a una sección
   function mostrar() {
-    const id = decodeURIComponent(location.hash.slice(1));
+    let id = idActual();
+    if (id === null) { history.replaceState(null, '', BASE() + (BASE() === '/b/' ? location.search : '')); id = ''; }
     const el = id && document.getElementById(id);
     const blk = el && el.closest('section.blk');
     document.body.className = blk ? 'vista-sec' : 'vista-menu';
@@ -673,16 +704,25 @@ html.simi-en .asis .av::after{content:"AI"}
       document.title = nombre(blk).trim() + ' · SIMI';
     } else { scrollTo(0, 0); document.title = 'SIMI · Semillero de Investigación en Medicina Interna · UdeA'; }
   }
-  addEventListener('hashchange', mostrar);
+  // Enlaces viejos o escritos con «#»: se pasan a la ruta limpia
+  addEventListener('hashchange', () => { const h = decodeURIComponent(location.hash.slice(1)); ir(h && document.getElementById(h) ? h : '', true); });
   // Si una sección se oculta desde el panel (llega después de cargar), se rehacen «Anterior / Siguiente»
   new MutationObserver(() => { const on = blks.find((b) => b.classList.contains('on')); if (!on) return; const v = visibles(), k = v.indexOf(on), prev = v[k - 1], next = v[k + 1];
     on.querySelector('.sigue').innerHTML = (prev ? '<a href="#' + prev.id + '"><small>‹ Anterior</small>' + nombre(prev) + '</a>' : '<a href="#"><small>‹ Volver</small>Menú</a>') + (next ? '<a class="nx" href="#' + next.id + '"><small>Siguiente ›</small>' + nombre(next) + '</a>' : ''); })
     .observe(document.getElementById('contenido'), { subtree: true, attributes: true, attributeFilter: ['class'] });
-  // Menú y «Volver» limpian el ancla sin dejar «#» en la dirección
-  document.addEventListener('click', (e) => { const a = e.target.closest('a[href="#"]'); if (!a) return; e.preventDefault(); history.pushState(null, '', location.pathname + location.search); mostrar(); });
+  // Cualquier enlace interno («#alianzas», «#», «/alianzas») cambia de vista sin recargar y sin «#»
+  document.addEventListener('click', (e) => {
+    if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    const a = e.target.closest && e.target.closest('a[href]'); if (!a || a.target === '_blank') return;
+    const href = a.getAttribute('href') || '';
+    let id = null;
+    if (href[0] === '#') { id = decodeURIComponent(href.slice(1)); if (id && !document.getElementById(id)) return; }
+    else return;
+    e.preventDefault(); ir(id);
+  });
   addEventListener('popstate', mostrar);
   // El logo del semillero (columna izquierda) vuelve a la portada «¿A dónde quieres ir?»
-  document.querySelector('.orbit .core').addEventListener('click', () => { history.pushState(null, '', location.pathname + location.search); mostrar(); });
+  document.querySelector('.orbit .core').addEventListener('click', () => ir(''));
   mostrar();
 
   // Asistente orientador: respuestas guiadas (sin servidor ni claves)

@@ -950,7 +950,7 @@
       u.searchParams.set("simi-lienzo", "1");
       u.searchParams.set("lang", lengua);
       lienzo = null; $(".cargando").hidden = false;
-      iframe.src = u.pathname + u.search + location.hash;
+      iframe.src = (window.SIMI_PAGINA || u.pathname) + u.search + (window.SIMI_SLUG_ACTUAL ? "#" + window.SIMI_SLUG_ACTUAL() : "");
     }
     cargarLienzo();
 
@@ -2524,11 +2524,12 @@
       irA: function (k) {
         // URL absoluta: si fuera relativa («#id»), el navegador la resolvería contra la página del panel y recargaría el marco
         var aqui = location.href.split("#")[0];
-        if (!k) { if (location.hash) location.replace(aqui + "#"); scrollTo(0, 0); return; }
+        if (!k) { if (window.SIMI_IR) window.SIMI_IR(""); else if (location.hash) location.replace(aqui + "#"); scrollTo(0, 0); return; }
         var e = K2E[k] || (k.indexOf(SEC + "#") === 0 ? document.getElementById(k.slice(SEC.length + 1)) : null);
         if (!e && k.indexOf(SEC) === 0) e = K2E[k.slice(SEC.length)];
         if (!e) return;
-        if (e.id) { if (location.hash !== "#" + e.id) location.replace(aqui + "#" + e.id); else e.scrollIntoView({ block: "start" }); }
+        if (e.id && window.SIMI_IR) { window.SIMI_IR(e.id); e.scrollIntoView({ block: "start" }); }
+        else if (e.id) { if (location.hash !== "#" + e.id) location.replace(aqui + "#" + e.id); else e.scrollIntoView({ block: "start" }); }
         else e.scrollIntoView({ block: "start" });
       },
       secciones: function () { return JSON.stringify(secciones().map(function (s) { return { k: claveSec(s), n: nombreSec(s), oculta: !!M.sec[claveSec(s)] }; })); },
