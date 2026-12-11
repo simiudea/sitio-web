@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>SIMI · Semillero de Investigación en Medicina Interna</title>
+<script>
+/* Rutas limpias sin «#» (simiudea.com/alianzas, /miembros/perfil…).
+   GitHub Pages solo tiene un archivo por carpeta, así que una ruta escrita a mano o recargada llega aquí:
+   se guarda la ruta, se abre la página que la atiende y esa página vuelve a poner la dirección limpia. */
+(function () {
+  var p = location.pathname, bases = ['/miembros/', '/ckm/certificados/', '/ckm/', '/b/'], base = '/';
+  for (var i = 0; i < bases.length; i++) { if (p.indexOf(bases[i]) === 0 || p + '/' === bases[i]) { base = bases[i]; break; } }
+  var ruta = decodeURIComponent(p.slice(base.length)).replace(/^\/+|\/+$/g, '');
+  if (/\.[a-z0-9]{2,5}$/i.test(ruta)) return; // un archivo que no existe: se muestra el aviso de abajo
+  try { sessionStorage.setItem('simi-ruta', JSON.stringify({ base: base, ruta: ruta, t: Date.now() })); } catch (e) {}
+  document.documentElement.style.visibility = 'hidden';
+  location.replace(base + location.search);
+})();
+</script>
+<style>
+body{margin:0;min-height:100vh;display:grid;place-items:center;font:16px/1.5 system-ui,sans-serif;color:#1d241f;background:#f3f8f4;text-align:center;padding:24px}
+h1{color:#066533;font-size:22px;margin:0 0 8px}a{color:#066533;font-weight:700}
+</style>
+</head>
+<body>
+<main>
+  <h1>No encontramos esta página</h1>
+  <p>Puede que la dirección haya cambiado. <a href="/">Ir al inicio de simiudea.com</a></p>
+</main>
+</body>
+</html>

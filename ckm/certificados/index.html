@@ -224,6 +224,7 @@ footer{text-align:center;color:var(--gris);font-size:12px;padding:18px 16px 32px
 <script src="fontkit.umd.min.js"></script>
 <script src="qrcode.js"></script>
 <script src="cert.js?v=2"></script>
+<script>window.SIMI_PAGINA = '/ckm/certificados/';</script>
 <script>
 {
   const $ = (id) => document.getElementById(id);
@@ -242,14 +243,14 @@ footer{text-align:center;color:var(--gris);font-size:12px;padding:18px 16px 32px
   const SAFE = !!(window.isSecureContext && window.crypto && crypto.subtle);
   if (!SAFE && /simiudea\.com$/.test(location.hostname)) {
     fetch('https://' + location.host + '/favicon.png', { mode: 'no-cors', cache: 'no-store' })
-      .then(() => location.replace('https://' + location.host + location.pathname + location.hash)).catch(() => {});
+      .then(() => location.replace('https://' + location.host + location.pathname + location.search)).catch(() => {});
   }
   const noSafe = (box) => {
     box.className = (box === msg ? 'msg on err' : 'vres on bad');
     box.replaceChildren();
     const t = document.createElement('div');
     t.textContent = 'Estamos activando la conexión segura (https) de simiudea.com y la búsqueda todavía no funciona aquí. Mientras tanto, descarga o verifica tu certificado en este enlace: ';
-    const a = document.createElement('a'); a.href = 'https://claude.ai/artifact/BD62z8So5VrcoXe8bmKRVP' + location.hash; a.target = '_blank'; a.rel = 'noopener';
+    const a = document.createElement('a'); a.href = 'https://claude.ai/artifact/BD62z8So5VrcoXe8bmKRVP' + (/[?&]codigo=([0-9a-z]{12})/i.test(location.search) ? '#v-' + RegExp.$1.toLowerCase() : ''); a.target = '_blank'; a.rel = 'noopener';
     a.textContent = 'página de certificados del simposio'; a.style.fontWeight = '700';
     t.append(a); box.append(t);
   };
@@ -326,7 +327,7 @@ footer{text-align:center;color:var(--gris);font-size:12px;padding:18px 16px 32px
     const a = el('a', 'btn alt', 'Abrir PDF'); a.target = '_blank'; a.rel = 'noopener'; a.hidden = true;
     acts.append(b, a); box.append(h, sheet, acts, fb); list.append(box);
     const bytes = await buildCert(PDFLib, fontkit, qrcode, await loadAssets(),
-      { nombre: c.n, tipo: c.t, doc: c.d, rol: c.r, codigo: fmtCode(c.c), url: 'https://simiudea.com/ckm/certificados/#v-' + c.c.toLowerCase() });
+      { nombre: c.n, tipo: c.t, doc: c.d, rol: c.r, codigo: fmtCode(c.c), url: 'https://simiudea.com/ckm/certificados/?codigo=' + c.c.toLowerCase() });
     const url = URL.createObjectURL(new Blob([bytes], { type: 'application/pdf' })); blobs.push(url);
     a.href = url; a.hidden = false; registrar(c, 'consulta');
     a.addEventListener('click', () => registrar(c, 'abrir'));
@@ -410,14 +411,23 @@ footer{text-align:center;color:var(--gris);font-size:12px;padding:18px 16px 32px
       ['Evento', 'I Simposio Cardiorrenometabólico · 1 de diciembre de 2026 · Facultad de Medicina, Universidad de Antioquia']]);
   }
   vf.addEventListener('submit', (e) => { e.preventDefault(); verify(vc.value).catch(() => vshow(false, 'No se pudo verificar. Recarga la página e inténtalo de nuevo.')); });
-  function fromHash() {
-    const m = /^#v-([0-9a-z]{12})$/i.exec(location.hash);
-    if (!m) return;
-    vc.value = fmtCode(m[1].toUpperCase());
+  // Direcciones sin «#»: ?codigo=XXXX verifica (QR nuevos) y /ckm/certificados/verificar abre el verificador.
+  // Los QR ya impresos traen «#v-XXXX»: se pasan a ?codigo=XXXX y se verifican igual.
+  function desdeUrl() {
+    let ruta = '';
+    try { const j = JSON.parse(sessionStorage.getItem('simi-ruta') || 'null'); if (j && j.base === '/ckm/certificados/' && Date.now() - j.t < 30000) ruta = j.ruta; sessionStorage.removeItem('simi-ruta'); } catch (e) {}
+    let code = (/[?&]codigo=([0-9a-z]{12})\b/i.exec(location.search) || [])[1];
+    const mh = /^#v-([0-9a-z]{12})$/i.exec(location.hash) || /^v-([0-9a-z]{12})$/i.exec(ruta);
+    if (mh) code = mh[1];
+    if (code) history.replaceState(null, '', '/ckm/certificados/?codigo=' + code.toLowerCase());
+    else if (ruta === 'verificar' || location.hash === '#verificar') history.replaceState(null, '', '/ckm/certificados/verificar');
+    else if (location.hash) history.replaceState(null, '', location.pathname + location.search);
+    if (!code) { if (/\/verificar$/.test(location.pathname)) $('verificar').scrollIntoView({ block: 'start' }); return; }
+    vc.value = fmtCode(code.toUpperCase());
     $('verificar').scrollIntoView({ block: 'start' });
-    verify(m[1]).catch(() => vshow(false, 'No se pudo verificar. Recarga la página e inténtalo de nuevo.'));
+    verify(code).catch(() => vshow(false, 'No se pudo verificar. Recarga la página e inténtalo de nuevo.'));
   }
-  addEventListener('hashchange', fromHash); fromHash();
+  addEventListener('hashchange', desdeUrl); desdeUrl();
 
   dataP.catch(() => say('No se pudo cargar la lista de certificados. Recarga la página.', 'err'));
 }

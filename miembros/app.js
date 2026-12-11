@@ -14,6 +14,32 @@
     "propuestas-2027-1": { titulo: "Propuestas 2027-1", desc: "Las propuestas de cada coordinación para el próximo semestre." }
   };
 
+  // ---------- rutas limpias (sin «#»): /miembros/perfil, /miembros/tarea/123… ----------
+  // Una dirección escrita a mano o recargada llega por /404.html, que guarda la ruta y abre /miembros/.
+  // Los enlaces viejos con «#/…» (correos, favoritos) se convierten a la ruta limpia.
+  (function () {
+    let r = null;
+    try { const j = JSON.parse(sessionStorage.getItem("simi-ruta") || "null"); if (j && j.base === "/miembros/" && Date.now() - j.t < 30000) r = j.ruta; sessionStorage.removeItem("simi-ruta"); } catch (e) {}
+    if (/^#\//.test(location.hash)) r = location.hash.slice(2);
+    if (r != null) history.replaceState(null, "", "/miembros/" + r.replace(/^\/+/, "") + location.search);
+  })();
+  function ir(ruta, reemplazar) {
+    const u = "/miembros/" + String(ruta || "").replace(/^#?\/+/, "");
+    if (u !== location.pathname) history[reemplazar ? "replaceState" : "pushState"](null, "", u);
+    if (typeof route === "function" && ME) route();
+    scrollTo(0, 0);
+  }
+  document.addEventListener("click", (e) => {
+    if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    const a = e.target.closest && e.target.closest("a[href]"); if (!a || (a.getAttribute("target") || "") === "_blank" || a.hasAttribute("download")) return;
+    const href = a.getAttribute("href") || "";
+    let ruta = null;
+    if (href.startsWith("#/")) ruta = href.slice(2);
+    else if (/^\/miembros\/[^.?#]*$/.test(href)) ruta = href.slice(10);
+    if (ruta == null) return;
+    e.preventDefault(); ir(ruta);
+  });
+
   // ---------- utilidades de interfaz ----------
   function h(tag, attrs, ...kids) {
     const el = document.createElement(tag);
@@ -22,6 +48,7 @@
       if (k === "class") el.className = v;
       else if (k.startsWith("on")) el.addEventListener(k.slice(2), v);
       else if (k === "html") el.innerHTML = v; // solo con texto propio, nunca con datos
+      else if (k === "href" && typeof v === "string" && v.startsWith("#/")) el.setAttribute(k, "/miembros" + v.slice(1));
       else el.setAttribute(k, v === true ? "" : v);
     }
     for (const kid of kids.flat(Infinity)) {
@@ -56,12 +83,12 @@
     render(h("div", { class: "auth" }, h("div", { class: "card" },
       h("h1", {}, "Espacio de miembros"),
       h("p", { class: "muted" }, "Estamos terminando de configurar este espacio. Muy pronto podrás iniciar sesión con el correo que tienes registrado en el SIMI."),
-      h("a", { class: "btn line", href: "../" }, "Volver a simiudea.com"))));
+      h("a", { class: "btn line", href: "/" }, "Volver a simiudea.com"))));
     return;
   }
 
   const sb = window.supabase.createClient(CFG.url, CFG.anonKey, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true } });
-  const REDIRECT = location.origin + location.pathname;
+  const REDIRECT = location.origin + "/miembros/";
   let ME = null;        // fila de miembros del usuario
   let CONF = null;      // configuración general
   let recovering = false;
@@ -179,16 +206,17 @@
     route();
   }
 
-  $salir.addEventListener("click", async () => { await sb.auth.signOut(); location.hash = ""; });
+  $salir.addEventListener("click", async () => { await sb.auth.signOut(); history.replaceState(null, "", "/miembros/"); });
   sb.auth.onAuthStateChange((event) => {
     if (event === "PASSWORD_RECOVERY") { recovering = true; viewNuevaClave(); }
     else if (event === "SIGNED_OUT") { if (!recovering) start(); }
     else if (event === "SIGNED_IN" && !ME && !recovering) start();
   });
-  window.addEventListener("hashchange", () => { if (ME) route(); });
+  window.addEventListener("popstate", () => { if (ME) route(); });
+  window.addEventListener("hashchange", () => { if (/^#\//.test(location.hash)) { history.replaceState(null, "", "/miembros" + location.hash.slice(1)); if (ME) route(); } });
 
   function route() {
-    const [, a, b, c] = (location.hash || "#/").split("/");
+    const [a, b, c] = location.pathname.replace(/^\/miembros\/?/, "").split("/");
     if (a && SECCIONES[a]) return b ? viewCarpeta(a, decodeURIComponent(b)) : viewSeccion(a);
     if (a === "postulaciones") return viewPostulaciones();
     if (a === "rol" && b) return viewRol(decodeURIComponent(b));
@@ -228,7 +256,7 @@
           can("elecciones") ? h("a", { class: "tile oro", href: "#/admin" }, h("div", { class: "k" }, "Elecciones"), h("h2", {}, "Postulaciones, votación y designaciones"), h("p", {}, "Abrir o cerrar, publicar resultados y designar oficinas.")) : null,
           can("tareas") ? h("a", { class: "tile nar", href: "#/bandeja/nueva" }, h("div", { class: "k" }, "Comunicación"), h("h2", {}, "Enviar tarea o comunicado"), h("p", {}, "A una oficina, un comité, la Vicecoordinación, el Consejo Superior o una persona.")) : null,
           puedeCartas() ? h("a", { class: "tile oro", href: "#/cartas/nueva" }, h("div", { class: "k" }, "Cartas"), h("h2", {}, "Redactar carta"), h("p", {}, "Con membrete, firmas aprobadas por cada firmante y envío por correo con el PDF.")) : null,
-          can("textos") ? h("a", { class: "tile", href: "../" }, h("div", { class: "k" }, "Sitio web"), h("h2", {}, "Editar el sitio"), h("p", {}, "En simiudea.com aparece el botón «✎ Editar página»: textos, formato y ocultar o mostrar secciones.")) : null)] : null,
+          can("textos") ? h("a", { class: "tile", href: "/" }, h("div", { class: "k" }, "Sitio web"), h("h2", {}, "Editar el sitio"), h("p", {}, "En simiudea.com aparece el botón «✎ Editar página»: textos, formato y ocultar o mostrar secciones.")) : null)] : null,
       h("div", { class: "group" }, h("h2", {}, "Semillero")),
       h("div", { class: "grid" },
         h("a", { class: "tile nar", href: "#/bandeja" }, h("div", { class: "k" }, "Comunicación"), h("h2", {}, "Mi bandeja"), h("p", {}, "Tareas, comunicados y puntos para el Consejo Superior dirigidos a ti o a tus cargos. "), $nb),
@@ -498,7 +526,7 @@
   async function viewRol(key) {
     const RL = window.SIMI_ROLES.R;
     const r = RL[key];
-    if (!r) { location.hash = "#/postulaciones"; return; }
+    if (!r) { ir("/postulaciones"); return; }
     render(loading());
     let d = { cargos: [], posts: [] };
     if (r.cargo) { try { d = await datosCargos(); } catch (e) { return render(msg("err", errText(e))); } }
@@ -851,7 +879,7 @@
       h("div", { class: "grid" },
         can("elecciones") ? h("a", { class: "tile oro", href: "#/admin" }, h("div", { class: "k" }, "Elecciones"), h("h2", {}, "Postulaciones, votación y designaciones"), h("p", {}, "Abrir o cerrar, publicar resultados y designar oficinas.")) : null,
         can("miembros") ? h("a", { class: "tile", href: "#/miembros" }, h("div", { class: "k" }, "Personas"), h("h2", {}, "Miembros, cargos y permisos"), h("p", {}, "Agregar miembros, asignar cargos y dar permisos.")) : null,
-        can("textos") ? h("a", { class: "tile nar", href: "../" }, h("div", { class: "k" }, "Sitio web"), h("h2", {}, "Editar el sitio"), h("p", {}, "Abre simiudea.com y usa el botón «✎ Editar página» (textos y secciones).")) : null));
+        can("textos") ? h("a", { class: "tile nar", href: "/" }, h("div", { class: "k" }, "Sitio web"), h("h2", {}, "Editar el sitio"), h("p", {}, "Abre simiudea.com y usa el botón «✎ Editar página» (textos y secciones).")) : null));
   }
 
   async function viewPanelCuentas() {
@@ -1240,7 +1268,7 @@
     render(crumbs({ t: "Inicio", href: "#/" }, { t: "Bandeja" }),
       h("div", { class: "head" }, h("div", {}, h("h1", {}, "Bandeja"), h("p", { class: "muted", style: "margin:6px 0 0" }, "Tareas, comunicados y puntos para el Consejo Superior dirigidos a ti o a tus cargos.")),
         can("tareas") ? h("a", { class: "btn nar", href: "#/bandeja/nueva" }, "+ Nueva") : null),
-      h("div", { class: "tabs", style: "max-width:560px" }, tabs.map(([k, l]) => h("button", { class: tab === k ? "on" : "", onclick: () => { location.hash = "#/bandeja/" + k; } }, l + " (" + (grupos[k] || []).filter(t => !CERRADO.includes(t.estado)).length + ")"))),
+      h("div", { class: "tabs", style: "max-width:560px" }, tabs.map(([k, l]) => h("button", { class: tab === k ? "on" : "", onclick: () => { ir("/bandeja/" + k); } }, l + " (" + (grupos[k] || []).filter(t => !CERRADO.includes(t.estado)).length + ")"))),
       abiertas.length ? h("div", { class: "lista-t" }, abiertas.map(itemTarea)) : h("div", { class: "empty" }, "No hay nada pendiente aquí."),
       cerradas.length ? [h("div", { class: "group" }, h("h2", {}, "Cerradas (" + cerradas.length + ")")), h("div", { class: "lista-t" }, cerradas.map(itemTarea))] : null);
   }
@@ -1291,7 +1319,7 @@
         if (remT.valor()) args.p_remitente = remT.valor();
         let { data: id, error } = await sb.rpc("crear_tarea", args);
         if (error) { b.disabled = false; return $msg.replaceChildren(faltaPanel(error) ? msg("info", FALTA_PANEL) : msg("err", errText(error))); }
-        location.hash = "#/tarea/" + id;
+        ir("/tarea/" + id);
       } },
       h("div", { class: "cols2" }, h("div", {}, h("label", {}, "Tipo"), selTipo), h("div", {}, h("label", {}, "Para"), selDestino)),
       h("label", {}, "Asunto"), h("input", { name: "titulo", type: "text", maxlength: "200", required: true }),
@@ -1360,7 +1388,7 @@
       h("div", { class: "group" }, h("h2", {}, "Comentarios (" + (coms || []).length + ")")),
       (coms || []).map(c => h("div", { class: "card", style: "padding:12px 16px;margin-bottom:8px" }, h("div", { class: "small muted" }, (c.autor || "—") + " · " + fmtFecha(c.creado_en)), h("p", { style: "white-space:pre-wrap;margin:4px 0 0" }, c.texto))),
       h("div", { class: "card" }, fc),
-      (t.enviada || ME.es_admin) ? h("p", { style: "margin-top:18px" }, h("button", { class: "btn sm danger", onclick: async () => { if (!confirm("¿Borrar esta tarea y sus comentarios?")) return; await sb.rpc("borrar_tarea", { p_id: id }); location.hash = "#/bandeja/enviadas"; } }, "Borrar")) : null);
+      (t.enviada || ME.es_admin) ? h("p", { style: "margin-top:18px" }, h("button", { class: "btn sm danger", onclick: async () => { if (!confirm("¿Borrar esta tarea y sus comentarios?")) return; await sb.rpc("borrar_tarea", { p_id: id }); ir("/bandeja/enviadas"); } }, "Borrar")) : null);
   }
 
   // =====================================================================
@@ -1420,7 +1448,7 @@
     const lista = g[tab] || [];
     const vacio = { firmar: "No tienes cartas esperando tu firma.", redactadas: "Aún no has redactado cartas.", firmadas: "Todavía no apareces como firmante de ninguna carta.", recibidas: "No te han llegado cartas por este medio." }[tab];
     render(migas, cab,
-      h("div", { class: "tabs", style: "max-width:680px" }, tabs.map(([k, l]) => h("button", { class: tab === k ? "on" : "", onclick: () => { location.hash = "#/cartas/" + k; } }, l + " (" + (g[k] || []).length + ")"))),
+      h("div", { class: "tabs", style: "max-width:680px" }, tabs.map(([k, l]) => h("button", { class: tab === k ? "on" : "", onclick: () => { ir("/cartas/" + k); } }, l + " (" + (g[k] || []).length + ")"))),
       lista.length ? h("div", { class: "lista-t" }, lista.map(c => h("a", { class: "card tarea" + (c.estado === "anulada" ? " cerrada" : ""), href: "#/carta/" + c.id },
         h("div", { class: "row", style: "justify-content:space-between" },
           h("div", { class: "row" }, badgeCarta(c), c.mi_firma ? h("span", { class: "badge " + EST_FIRMA[c.mi_firma][1] }, "Mi firma: " + EST_FIRMA[c.mi_firma][0].toLowerCase()) : null),
@@ -1559,9 +1587,9 @@
       if (error) { b.disabled = false; return $msg.replaceChildren(errCartas(error)); }
       if (pedir) {
         const { error: e2 } = await sb.rpc("solicitar_firmas_carta", { p_id: nid });
-        if (e2) { b.disabled = false; location.hash = "#/carta/" + nid; return; }
+        if (e2) { b.disabled = false; ir("/carta/" + nid); return; }
       }
-      location.hash = "#/carta/" + nid;
+      ir("/carta/" + nid);
     }
     const botones = h("div", { class: "row", style: "margin-top:18px" },
       h("button", { type: "button", class: "btn line", onclick: previa }, "Vista previa en PDF"),
@@ -1676,7 +1704,7 @@
       c.soy_autor && ["borrador", "en_firma"].includes(c.estado) ? h("a", { class: "btn line", href: "#/carta/" + c.id + "/editar" }, "Editar") : null,
       c.soy_autor && c.estado === "borrador" ? h("button", { type: "button", class: "btn nar", onclick: async (ev) => { if (await rpc("solicitar_firmas_carta", { p_id: c.id }, ev.currentTarget)) viewCarta(id); } }, "Pedir firmas") : null,
       c.soy_autor && c.estado === "programada" && !(c.destinatarios || []).some(d => d.enviado_en) ? h("button", { type: "button", class: "btn line", onclick: async (ev) => { if (!confirm("¿Cancelar el envío? La carta vuelve a quedar lista para enviar.")) return; if (await rpc("cancelar_envio_carta", { p_id: c.id }, ev.currentTarget)) viewCarta(id); } }, "Cancelar envío") : null,
-      c.soy_autor && ["borrador", "en_firma", "programada"].includes(c.estado) ? h("button", { type: "button", class: "btn danger", onclick: async (ev) => { if (!confirm(c.estado === "borrador" ? "¿Borrar este borrador?" : "¿Anular esta carta? Queda en el registro, pero ya no se podrá enviar.")) return; if (await rpc("anular_carta", { p_id: c.id }, ev.currentTarget)) { if (c.estado === "borrador") location.hash = "#/cartas"; else viewCarta(id); } } }, c.estado === "borrador" ? "Borrar" : "Anular") : null);
+      c.soy_autor && ["borrador", "en_firma", "programada"].includes(c.estado) ? h("button", { type: "button", class: "btn danger", onclick: async (ev) => { if (!confirm(c.estado === "borrador" ? "¿Borrar este borrador?" : "¿Anular esta carta? Queda en el registro, pero ya no se podrá enviar.")) return; if (await rpc("anular_carta", { p_id: c.id }, ev.currentTarget)) { if (c.estado === "borrador") ir("/cartas"); else viewCarta(id); } } }, c.estado === "borrador" ? "Borrar" : "Anular") : null);
 
     const firmantes = h("div", { class: "card" }, h("div", { class: "ct" }, "Firmantes (" + c.firmantes.length + ")"),
       c.firmantes.length ? c.firmantes.map(fi => h("div", { class: "pcard" },
@@ -1785,7 +1813,7 @@
   }
   function itemReunion(r) {
     const e = EST_REU[r.estado] || [r.estado, "gris"], pasada = finReu(r) < new Date();
-    return h("div", { class: "card tarea" + (pasada || r.estado === "cancelada" ? " cerrada" : ""), style: "cursor:pointer", onclick: () => { location.hash = "#/reunion/" + r.id; } },
+    return h("div", { class: "card tarea" + (pasada || r.estado === "cancelada" ? " cerrada" : ""), style: "cursor:pointer", onclick: () => { ir("/reunion/" + r.id); } },
       h("div", { class: "row", style: "justify-content:space-between" },
         h("div", { class: "row" }, h("span", { class: "badge nar" }, fechaReu(r.inicio, true)), h("span", { class: "badge gris" }, durTxt(r.duracion_min)), programado(r.enviar_en) && r.estado === "programando" ? h("span", { class: "badge oro" }, "Invitaciones: " + fechaReu(r.enviar_en, true)) : r.estado !== "lista" ? h("span", { class: "badge " + e[1] }, e[0]) : null),
         botonMeet(r)),
@@ -1860,7 +1888,7 @@
         if (en.iso) args.p_enviar_en = en.iso;
         const { data, error } = r0 ? await sb.rpc("editar_reunion", Object.assign({ p_id: r0.id }, args)) : await sb.rpc("crear_reunion", args);
         if (error) { b.disabled = false; return $msg.replaceChildren(errReu(error)); }
-        location.hash = "#/reunion/" + (r0 ? r0.id : data);
+        ir("/reunion/" + (r0 ? r0.id : data));
       } },
       h("label", {}, "Asunto"), h("input", { name: "titulo", type: "text", maxlength: "200", required: true, value: r0 ? r0.titulo : "", placeholder: "Ej.: Reunión del Comité Académico" }),
       h("div", { class: "cols3" },
@@ -1925,7 +1953,7 @@
           if (er) return $msg.replaceChildren(errReu(er));
           viewReunion(r.id);
         } }, "Cancelar reunión")) : null);
-    if (espera && enFranja()) { const h0 = location.hash; setTimeout(() => { if (location.hash === h0) viewReunion(id); }, 8000); }
+    if (espera && enFranja()) { const h0 = location.pathname; setTimeout(() => { if (location.pathname === h0) viewReunion(id); }, 8000); }
   }
 
 
