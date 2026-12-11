@@ -1022,9 +1022,54 @@
     const lista = data || [];
     const $msg = h("div"), $q = h("input", { type: "text", placeholder: "Buscar por nombre, correo o cargo…" });
     const $list = h("div");
+    // Categorías para filtrar (Profesional, Estudiante y las que se creen). null = falta correr el SQL.
+    let CATS = null, ASIG = {}, filtro = "";
+    async function cargarCats() {
+      const r = await sb.rpc("categorias_miembros");
+      if (r.error || !r.data) { CATS = null; ASIG = {}; return; }
+      CATS = r.data.categorias || []; ASIG = r.data.asignaciones || {};
+      if (filtro && filtro !== "_sin" && !CATS.some(c => c.clave === filtro)) filtro = "";
+    }
+    await cargarCats();
+    const catsDe = m => ASIG[m.id] || [];
+    const catNombre = k => ((CATS || []).find(c => c.clave === k) || {}).nombre || k;
+    const pasaFiltro = m => !filtro || (filtro === "_sin" ? !catsDe(m).length : catsDe(m).includes(filtro));
+    const $chips = h("div", { class: "chips" }), $gest = h("div");
+    function pintarChips() {
+      if (!CATS) return $chips.replaceChildren();
+      const chip = (k, t, n) => h("button", { type: "button", class: "chip" + (filtro === k ? " on" : ""), onclick: () => { filtro = k; pintarChips(); pintar(); } }, t, h("span", { class: "n" }, String(n)));
+      const sin = lista.filter(m => !catsDe(m).length).length;
+      $chips.replaceChildren(chip("", "Todos", lista.length),
+        ...CATS.map(c => chip(c.clave, c.nombre, lista.filter(m => catsDe(m).includes(c.clave)).length)),
+        sin ? chip("_sin", "Sin categoría", sin) : "",
+        h("button", { type: "button", class: "chip edit", onclick: () => { $gest.childNodes.length ? $gest.replaceChildren() : pintarGest(); } }, "⚙ Categorías"));
+    }
+    function pintarGest() {
+      const $in = h("input", { type: "text", maxlength: 40, placeholder: "Nueva categoría, p. ej. Egresado", style: "max-width:320px" });
+      const $m = h("div");
+      const agregar = async (ev) => {
+        ev.preventDefault(); const b = ev.submitter; if (!$in.value.trim()) return; b.disabled = true;
+        const { error: e } = await sb.rpc("admin_crear_categoria", { p_nombre: $in.value });
+        if (e) { b.disabled = false; return $m.replaceChildren(msg("err", errText(e))); }
+        await cargarCats(); pintarChips(); pintar(); pintarGest();
+      };
+      $gest.replaceChildren(h("div", { class: "card gestcat" },
+        h("h2", {}, "Categorías para filtrar"),
+        h("p", { class: "small muted" }, "Crea las categorías que necesites y asígnalas a cada miembro al editarlo (en «Categorías»). Un miembro puede tener varias."),
+        h("div", { class: "chips" }, ...CATS.map(c => h("span", { class: "chip fija" }, c.nombre,
+          h("button", { type: "button", class: "x", title: "Borrar categoría", onclick: async () => {
+            if (!confirm("¿Borrar la categoría «" + c.nombre + "»? Se quitará de todos los miembros que la tengan.")) return;
+            const { error: e } = await sb.rpc("admin_borrar_categoria", { p_clave: c.clave });
+            if (e) return $m.replaceChildren(msg("err", errText(e)));
+            await cargarCats(); pintarChips(); pintar(); pintarGest();
+          } }, "×")))),
+        h("form", { class: "row", style: "justify-content:center;margin-top:10px", onsubmit: agregar }, $in, h("button", { class: "btn", type: "submit" }, "Agregar categoría")),
+        $m));
+    }
     function pintar() {
       const q = $q.value.trim().toLowerCase();
-      $list.replaceChildren(...lista.filter(m => !q || [m.nombre, m.correo, m.cargo_actual, (m.roles || []).map(rolTitulo).join(" ")].join(" ").toLowerCase().includes(q)).map(tarjetaMiembro));
+      $list.replaceChildren(...lista.filter(m => pasaFiltro(m) && (!q || [m.nombre, m.correo, m.cargo_actual, (m.roles || []).map(rolTitulo).join(" "), catsDe(m).map(catNombre).join(" ")].join(" ").toLowerCase().includes(q))).map(tarjetaMiembro));
+      if (!$list.childNodes.length) $list.replaceChildren(h("p", { class: "muted", style: "text-align:center" }, "Ningún miembro coincide con el filtro."));
     }
     function tarjetaMiembro(m) {
       const $det = h("div");
@@ -1032,7 +1077,7 @@
         h("div", { class: "row", style: "justify-content:space-between;cursor:pointer", onclick: () => { $det.childNodes.length ? $det.replaceChildren() : $det.replaceChildren(editorMiembro(m)); } },
           h("div", {}, h("b", {}, m.nombre), m.es_admin ? h("span", { class: "badge nar", style: "margin-left:8px" }, "Administrador") : null,
             h("div", { class: "small muted" }, [m.correo || "sin correo", (m.roles || []).map(rolTitulo).join(" · ") || m.cargo_actual || "sin cargo"].join(" — "))),
-          h("div", { class: "row" }, (m.permisos || []).length ? h("span", { class: "badge gris" }, (m.permisos || []).length + " permiso(s)") : null,
+          h("div", { class: "row" }, ...catsDe(m).map(k => h("span", { class: "badge oro" }, catNombre(k))), (m.permisos || []).length ? h("span", { class: "badge gris" }, (m.permisos || []).length + " permiso(s)") : null,
             m.activado ? h("span", { class: "badge" }, "Cuenta activa") : h("span", { class: "badge gris" }, "Sin activar"), h("span", { class: "muted" }, "▾"))),
         $det);
       return card;
@@ -1049,6 +1094,10 @@
           const roles = Array.from(f.querySelectorAll("input[name=rol]:checked")).map(i => i.value);
           const r2 = await sb.rpc("admin_roles", { p_id: id, p_roles: roles });
           if (r2.error) { b.disabled = false; return $msg.replaceChildren(msg("err", errText(r2.error))); }
+          if (CATS) {
+            const r4 = await sb.rpc("admin_categorias_miembro", { p_id: id, p_claves: Array.from(f.querySelectorAll("input[name=cat]:checked")).map(i => i.value) });
+            if (r4.error) { b.disabled = false; return $msg.replaceChildren(msg("err", errText(r4.error))); }
+          }
           if (ME.es_admin && !m.es_admin) {
             const perms = Array.from(f.querySelectorAll("input[name=perm]:checked")).map(i => i.value);
             const r3 = await sb.rpc("admin_permisos", { p_id: id, p_permisos: perms });
@@ -1070,6 +1119,9 @@
         h("div", { class: "row", style: "margin-top:12px" },
           h("label", { class: "row", style: "margin:0;font-weight:600" }, h("input", { type: "checkbox", name: "vota", checked: m.puede_votar !== false && m.tipo !== "invitado" }), "Puede votar"),
           h("label", { class: "row", style: "margin:0;font-weight:600" }, h("input", { type: "checkbox", name: "postula", checked: m.puede_postularse !== false && m.tipo !== "invitado" }), "Puede postularse")),
+        CATS ? h("div", {}, h("div", { class: "ct", style: "margin-top:18px" }, "Categorías"),
+          CATS.length ? h("div", { class: "row", style: "gap:18px;flex-wrap:wrap" }, CATS.map(c => h("label", { class: "chk" }, h("input", { type: "checkbox", name: "cat", value: c.clave, checked: catsDe(m).includes(c.clave) }), c.nombre)))
+            : h("p", { class: "small muted" }, "Aún no hay categorías. Créalas con «⚙ Categorías», sobre el buscador.")) : null,
         h("div", { class: "ct", style: "margin-top:18px" }, "Cargos en el directorio"),
         h("div", { class: "rolsel" }, ROL_GRUPOS.map(([g, ks]) => h("div", {}, h("div", { class: "small muted", style: "font-weight:800;margin:8px 0 4px" }, g),
           ks.map(k => h("label", { class: "chk" }, h("input", { type: "checkbox", name: "rol", value: k, checked: (m.roles || []).includes(k),
@@ -1081,12 +1133,12 @@
         h("div", { class: "row", style: "margin-top:16px" }, h("button", { class: "btn nar", type: "submit" }, nuevo ? "Agregar miembro" : "Guardar cambios")));
       return f;
     }
-    $q.addEventListener("input", pintar); pintar();
+    $q.addEventListener("input", pintar); pintarChips(); pintar();
     const $nuevo = h("div");
     render(crumbs({ t: "Inicio", href: "#/" }, { t: "Miembros y permisos" }),
       h("div", { class: "head" }, h("div", {}, h("h1", {}, "Miembros, cargos y permisos"), h("p", { class: "muted", style: "margin:6px 0 0" }, lista.length + " miembros · " + lista.filter(m => m.activado).length + " con cuenta activa. Toca un miembro para editar sus datos, cargos y permisos.")),
         h("button", { class: "btn nar", onclick: () => { $nuevo.childNodes.length ? $nuevo.replaceChildren() : $nuevo.replaceChildren(h("div", { class: "card" }, h("h2", {}, "Agregar miembro"), editorMiembro({ tipo: "integrante" }))); } }, "+ Agregar miembro")),
-      $msg, $nuevo, $q, h("div", { style: "margin-top:14px" }, $list));
+      $msg, $nuevo, $gest, $chips, $q, h("div", { style: "margin-top:14px" }, $list));
   }
 
   // ---------- directorio ----------
