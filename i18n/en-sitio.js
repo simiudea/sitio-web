@@ -549,6 +549,7 @@ SIMI_I18N.add({
 "Nuestro stand en la Jornada de Investigación": "Our booth at the Research Day",
 "Simposio de Medicina Interna": "Internal Medicine Symposium",
 "Semilleristas del SIMI en congreso": "SIMI members at a congress",
+"Simposio regional de la ACMI": "ACMI Regional Symposium",
 "Hola, {0}. Estás en la lista de inscritos, pero no tenemos registrada la validación de tu ingreso el 1 de diciembre. Si asististe, envía una foto de tu escarapela con tu nombre completo y número de documento a grupo.simi@udea.edu.co y revisamos tu caso.": "Hi, {0}. You are on the registration list, but we have no record of your entry being validated on December 1. If you attended, send a photo of your badge with your full name and ID number to grupo.simi@udea.edu.co and we will review your case.",
 "{0} en el I Simposio Cardiorrenometabólico (1 de diciembre de 2026, Facultad de Medicina, UdeA): {1}.": "{0} at the 1st Cardiovascular-Kidney-Metabolic Symposium (December 1, 2026, Faculty of Medicine, UdeA): {1}.",
 "Escríbenos y le hacemos llegar tu mensaje a la {0}.": "Write to us and we will forward your message to {0}.",

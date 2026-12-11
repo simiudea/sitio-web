@@ -392,11 +392,11 @@ html.simi-en .asis .av::after{content:"AI"}
 .galeria{margin:0;min-width:0}
 .galeria h3{margin:0 0 10px;text-align:center}
 .galeria ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
-.galeria button{all:unset;cursor:pointer;display:block;position:relative;border-radius:12px;overflow:hidden;width:100%;background:#0b3d2e}
+.galeria li>a{cursor:zoom-in;display:block;text-decoration:none;position:relative;border-radius:12px;overflow:hidden;width:100%;background:#0b3d2e}
 .galeria img{display:block;width:100%;aspect-ratio:3/2;object-fit:cover;transition:transform .35s}
 .galeria span{position:absolute;left:0;right:0;bottom:0;padding:18px 8px 6px;background:linear-gradient(transparent,rgba(0,0,0,.7));color:#fff;font:600 10.5px/1.3 Montserrat,sans-serif;text-align:left}
-.galeria button:hover img,.galeria button:focus-visible img{transform:scale(1.05)}
-.galeria button:focus-visible{outline:3px solid var(--nar);outline-offset:2px}
+.galeria li>a:hover img,.galeria li>a:focus-visible img{transform:scale(1.05)}
+.galeria li>a:focus-visible{outline:3px solid var(--nar);outline-offset:2px}
 .gal-mas{text-align:center;margin:12px 0 0}.gal-mas a{font:700 12px Montserrat,sans-serif;letter-spacing:.04em;color:var(--v);text-decoration:none;border:1.5px solid var(--line);border-radius:99px;padding:8px 16px;display:inline-block}.gal-mas a:hover{border-color:var(--g)}
 .lb{position:fixed;inset:0;z-index:1000;background:rgba(5,20,15,.92);display:none;align-items:center;justify-content:center;flex-direction:column;padding:16px}
 .lb.on{display:flex}
@@ -421,6 +421,7 @@ html.simi-en .asis .av::after{content:"AI"}
 }
 /* La foto de fondo que se ponga con el editor en el área principal se ve solo en la portada (menú), no en las secciones */
 .vista-sec #contenido{background-image:none!important}
+@media(min-width:1024px) and (max-width:1560px){.chips{gap:6px}.chips a{padding:0 11px;font-size:12.5px}}
 </style>
 <script src="/i18n.js?v=3"></script>
 </head>
@@ -508,14 +509,16 @@ html.simi-en .asis .av::after{content:"AI"}
       <div class="galeria" id="galeria">
         <h3>Nuestras actividades</h3>
         <ul>
-        <li><button type="button" data-src="/assets/galeria/01-jornada.jpg"><img src="/assets/galeria/01-jornada.jpg" alt="XIV Jornada de Investigación de la Universidad de Antioquia" width="786" height="504" loading="lazy"><span>XIV Jornada de Investigación de la Universidad de Antioquia</span></button></li>
-        <li><button type="button" data-src="/assets/galeria/02-curso.jpg"><img src="/assets/galeria/02-curso.jpg" alt="XXV Curso de actualización en Medicina Interna" width="786" height="504" loading="lazy"><span>XXV Curso de actualización en Medicina Interna</span></button></li>
-        <li><button type="button" data-src="/assets/galeria/08-feria.jpg"><img src="/assets/galeria/08-feria.jpg" alt="El SIMI en la feria de semilleros de la Facultad de Medicina" width="786" height="504" loading="lazy"><span>El SIMI en la feria de semilleros de la Facultad de Medicina</span></button></li>
-        <li><button type="button" data-src="/assets/galeria/05-taller-ekg.jpg"><img src="/assets/galeria/05-taller-ekg.jpg" alt="Taller: ¿Cómo leer un EKG y no morir en el intento?" width="786" height="504" loading="lazy"><span>Taller: ¿Cómo leer un EKG y no morir en el intento?</span></button></li>
-        <li><button type="button" data-src="/assets/galeria/03-congreso.jpg"><img src="/assets/galeria/03-congreso.jpg" alt="Congreso Nacional de Medicina Interna" width="786" height="504" loading="lazy"><span>Congreso Nacional de Medicina Interna</span></button></li>
-        <li><button type="button" data-src="/assets/galeria/04-stand.jpg"><img src="/assets/galeria/04-stand.jpg" alt="Nuestro stand en la Jornada de Investigación" width="786" height="504" loading="lazy"><span>Nuestro stand en la Jornada de Investigación</span></button></li>
-        <li><button type="button" data-src="/assets/galeria/06-simposio.jpg"><img src="/assets/galeria/06-simposio.jpg" alt="Simposio de Medicina Interna" width="786" height="504" loading="lazy"><span>Simposio de Medicina Interna</span></button></li>
-        <li><button type="button" data-src="/assets/galeria/07-congreso-grupo.jpg"><img src="/assets/galeria/07-congreso-grupo.jpg" alt="Semilleristas del SIMI en congreso" width="786" height="504" loading="lazy"><span>Semilleristas del SIMI en congreso</span></button></li>
+        <li><a href="/assets/galeria/01-jornada.jpg"><img src="/assets/galeria/01-jornada.jpg" alt="XIV Jornada de Investigación de la Universidad de Antioquia" width="786" height="504" loading="lazy"><span>XIV Jornada de Investigación de la Universidad de Antioquia</span></a></li>
+        <li><a href="/assets/galeria/02-curso.jpg"><img src="/assets/galeria/02-curso.jpg" alt="XXV Curso de actualización en Medicina Interna" width="786" height="504" loading="lazy"><span>XXV Curso de actualización en Medicina Interna</span></a></li>
+        <li><a href="/assets/galeria/08-feria.jpg"><img src="/assets/galeria/08-feria.jpg" alt="El SIMI en la feria de semilleros de la Facultad de Medicina" width="786" height="504" loading="lazy"><span>El SIMI en la feria de semilleros de la Facultad de Medicina</span></a></li>
+        <li><a href="/assets/galeria/05-taller-ekg.jpg"><img src="/assets/galeria/05-taller-ekg.jpg" alt="Taller: ¿Cómo leer un EKG y no morir en el intento?" width="786" height="504" loading="lazy"><span>Taller: ¿Cómo leer un EKG y no morir en el intento?</span></a></li>
+        <li><a href="/assets/galeria/03-congreso.jpg"><img src="/assets/galeria/03-congreso.jpg" alt="Congreso Nacional de Medicina Interna" width="786" height="504" loading="lazy"><span>Congreso Nacional de Medicina Interna</span></a></li>
+        <li><a href="/assets/galeria/04-stand.jpg"><img src="/assets/galeria/04-stand.jpg" alt="Nuestro stand en la Jornada de Investigación" width="786" height="504" loading="lazy"><span>Nuestro stand en la Jornada de Investigación</span></a></li>
+        <li><a href="/assets/galeria/06-simposio.jpg"><img src="/assets/galeria/06-simposio.jpg" alt="Simposio regional de la ACMI" width="786" height="504" loading="lazy"><span>Simposio regional de la ACMI</span></a></li>
+        <li><a href="/assets/galeria/09-acmi-carolina.jpg"><img src="/assets/galeria/09-acmi-carolina.jpg" alt="Simposio regional de la ACMI" width="784" height="523" loading="lazy"><span>Simposio regional de la ACMI</span></a></li>
+        <li><a href="/assets/galeria/10-acmi-luis-miguel.jpg"><img src="/assets/galeria/10-acmi-luis-miguel.jpg" alt="Simposio regional de la ACMI" width="784" height="523" loading="lazy"><span>Simposio regional de la ACMI</span></a></li>
+        <li><a href="/assets/galeria/07-congreso-grupo.jpg"><img src="/assets/galeria/07-congreso-grupo.jpg" alt="Semilleristas del SIMI en congreso" width="786" height="504" loading="lazy"><span>Semilleristas del SIMI en congreso</span></a></li>
         </ul>
         <p class="gal-mas"><a href="https://www.instagram.com/simiudea/" target="_blank" rel="noopener">Más fotos en Instagram</a></p>
       </div>
@@ -775,10 +778,10 @@ html.simi-en .asis .av::after{content:"AI"}
 <script>
 (function(){
   var lb=document.getElementById('lb'), im=lb.querySelector('img'), tx=lb.querySelector('p'), k=0;
-  function bt(){ return [].slice.call(document.querySelectorAll('#galeria button')); }
+  function bt(){ return [].slice.call(document.querySelectorAll('#galeria li>a')); }
   function ver(i){ var b=bt(); if(!b.length) return; k=(i+b.length)%b.length; var g=b[k].querySelector('img'); im.src=g.currentSrc||g.src; im.alt=g.alt; tx.textContent=(b[k].querySelector('span')||{}).textContent||g.alt; lb.classList.add('on'); }
   function cerrar(){ lb.classList.remove('on'); }
-  document.addEventListener('click',function(e){ var b=e.target.closest&&e.target.closest('#galeria button'); if(b && !document.querySelector('simi-editor')){ ver(bt().indexOf(b)); } });
+  document.addEventListener('click',function(e){ var b=e.target.closest&&e.target.closest('#galeria li>a'); if(b && !document.querySelector('simi-editor') && !/simi-(lienzo|escaneo)=1/.test(location.search) && !e.ctrlKey && !e.metaKey){ e.preventDefault(); ver(bt().indexOf(b)); } });
   lb.querySelector('.x').onclick=cerrar; lb.querySelector('.ant').onclick=function(){ver(k-1)}; lb.querySelector('.sig').onclick=function(){ver(k+1)};
   lb.addEventListener('click',function(e){ if(e.target===lb) cerrar(); });
   document.addEventListener('keydown',function(e){ if(!lb.classList.contains('on')) return; if(e.key==='Escape') cerrar(); if(e.key==='ArrowLeft') ver(k-1); if(e.key==='ArrowRight') ver(k+1); });
