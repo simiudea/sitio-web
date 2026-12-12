@@ -226,6 +226,7 @@
     if (a === "miembros" && can("miembros")) return viewMiembros();
     if (a === "directorio") return viewDirectorio();
     if (a === "buzones" && ME.es_admin) return viewBuzones();
+    if (a === "reenvios" && ME.es_admin) return viewReenvios();
     if (a === "perfil") return viewPerfil();
     if (a === "bandeja") return b === "nueva" ? viewNuevaTarea() : viewBandeja(b);
     if (a === "tarea" && b) return viewTarea(decodeURIComponent(b));
@@ -981,7 +982,113 @@
     render(crumbs({ t: "Inicio", href: "#/" }, { t: "Mi perfil", href: "#/perfil" }, { t: "Buzones" }),
       h("h1", {}, "Buzones de las dependencias"),
       h("p", { class: "muted" }, "Cada dependencia tiene su correo público @simiudea.com. Lo que llega se reenvía a su correo base (Gmail del buzón) y queda archivado en grupo.simi@udea.edu.co. El equipo entra por delegación de Gmail, sin contraseña; las contraseñas van en el gestor de contraseñas, nunca aquí."),
+      h("p", {}, h("a", { href: "#/reenvios" }, "Ver o cambiar a qué correos se reenvía cada dirección →")),
       $msg, lista.map(tarjeta));
+  }
+  // ---------- reenvío de correos del dominio propio (solo Coordinación) ----------
+  // El navegador solo deja el cambio «por aplicar»; el Apps Script lo aplica en ImprovMX con su clave.
+  const EST_REENV = { aplicado: ["Activo", ""], por_aplicar: ["Aplicando…", "oro"], por_borrar: ["Se está borrando…", "oro"], error: ["No se pudo aplicar", "err"] };
+  let REENV_TIMER = null;
+  function haceCuanto(iso) {
+    if (!iso) return "";
+    const min = Math.round((Date.now() - new Date(iso).getTime()) / 60000);
+    return min < 1 ? "hace un momento" : min < 60 ? "hace " + min + " min" : fechaEnvio(iso);
+  }
+  async function viewReenvios() {
+    clearTimeout(REENV_TIMER);
+    render(loading());
+    const $estado = h("div"), $lista = h("div"), $nueva = h("div"), $msg = h("div");
+    let dominio = "", datos = null;
+    const dirDe = a => a === "*" ? "Cualquier otra dirección @" + dominio : a + "@" + dominio;
+    const editorDestinos = (inicial, alGuardar, alCancelar, conAlias) => {
+      const $filas = h("div");
+      const fila = v => {
+        const inp = h("input", { type: "email", value: v || "", placeholder: "correo@ejemplo.com", style: "flex:1;min-width:0" });
+        const f = h("div", { class: "row", style: "gap:6px;margin-top:6px;flex-wrap:nowrap" }, inp,
+          h("button", { class: "btn sm line", type: "button", title: "Quitar este destino", onclick: () => { f.remove(); if (!$filas.children.length) $filas.append(fila("")); } }, "×"));
+        return f;
+      };
+      (inicial.length ? inicial : [""]).forEach(v => $filas.append(fila(v)));
+      const alias = conAlias ? h("input", { type: "text", placeholder: "p. ej. tesoreria", style: "flex:1;min-width:0", autocapitalize: "off" }) : null;
+      const $m = h("div");
+      return h("div", { class: "card", style: "margin-top:12px;background:#fafafa;text-align:left" },
+        conAlias ? [h("label", { style: "margin-top:0" }, "Nueva dirección"),
+          h("div", { class: "row", style: "gap:6px;flex-wrap:nowrap;align-items:center" }, alias, h("span", { class: "muted" }, "@" + dominio)),
+          h("p", { class: "small muted", style: "margin:4px 0 0" }, "Sin tildes ni espacios. Escribe * para recibir todo lo que llegue a direcciones que no existan.")] : null,
+        h("label", { style: conAlias ? "" : "margin-top:0" }, "Se reenvía a"), $filas,
+        h("button", { class: "btn sm line", type: "button", style: "margin-top:8px", onclick: () => $filas.append(fila("")) }, "+ Otro destino"),
+        h("p", { class: "small muted", style: "margin:8px 0 0" }, "Llega una copia a cada destino. Usa correos reales (Gmail, @udea.edu.co…), no otra @" + dominio + "."),
+        $m,
+        h("div", { class: "row", style: "margin-top:12px;gap:8px;justify-content:center" },
+          h("button", { class: "btn nar sm", type: "button", onclick: async (ev) => {
+            const destinos = [...$filas.querySelectorAll("input")].map(i => i.value.trim()).filter(Boolean);
+            ev.target.disabled = true;
+            const { error } = await sb.rpc("admin_reenvio_guardar", { p_alias: conAlias ? alias.value : alGuardar.alias, p_destinos: destinos });
+            ev.target.disabled = false;
+            if (error) return $m.replaceChildren(msg("err", errText(error)));
+            cargar();
+          } }, "Guardar"),
+          h("button", { class: "btn sm line", type: "button", onclick: alCancelar }, "Cancelar")));
+    };
+    const tarjeta = r => {
+      const $ed = h("div");
+      const est = EST_REENV[r.estado] || [r.estado, "gris"];
+      return h("div", { class: "card", style: "margin-bottom:14px;text-align:center" },
+        h("h2", { style: "margin:0;font-size:1.05rem;word-break:break-all" }, dirDe(r.alias)),
+        r.dependencia ? h("div", { class: "small muted", style: "margin-top:2px" }, r.dependencia) : null,
+        h("div", { style: "margin-top:8px" }, h("span", { class: "badge " + est[1], style: est[1] === "err" ? "background:#fdecea;color:var(--err)" : "" }, est[0])),
+        r.estado === "error" && r.error ? h("p", { class: "small", style: "color:var(--err);margin:8px 0 0" }, r.error) : null,
+        h("div", { class: "small muted", style: "margin-top:12px" }, "Se reenvía a"),
+        h("div", { class: "chips", style: "margin:6px 0 4px" }, (r.destinos || []).map(d => h("span", { class: "chip fija", style: "word-break:break-all" }, d))),
+        r.actualizado_por && r.estado !== "aplicado" ? h("p", { class: "small muted", style: "margin:4px 0 0" }, "Cambio de " + r.actualizado_por + " · " + haceCuanto(r.actualizado_en)) : null,
+        r.estado !== "por_borrar" ? h("div", { class: "row", style: "margin-top:12px;gap:8px;justify-content:center" },
+          h("button", { class: "btn sm nar", onclick: () => $ed.replaceChildren(editorDestinos(r.destinos || [], r, () => $ed.replaceChildren(), false)) }, "Cambiar destinos"),
+          h("button", { class: "btn sm danger", onclick: async () => {
+            if (!confirm("¿Borrar " + dirDe(r.alias) + "? Los correos que lleguen ahí dejarán de reenviarse" + (r.alias === "*" ? "." : " (o irán a «cualquier otra dirección», si existe)."))) return;
+            const { error } = await sb.rpc("admin_reenvio_borrar", { p_alias: r.alias });
+            if (error) return $msg.replaceChildren(msg("err", errText(error)));
+            cargar();
+          } }, "Borrar")) : null,
+        $ed);
+    };
+    const pintar = () => {
+      const s = datos.servicio || {}, lista = datos.alias || [];
+      dominio = s.dominio || "tu dominio";
+      $estado.replaceChildren(
+        !s.ultima_lectura ? msg("info", "El servicio de reenvío todavía no se ha conectado. Falta pegar el Código de Apps Script nuevo; en menos de un minuto aparecerá aquí la lista.")
+        : s.error ? msg("err", "No se pudo leer el servicio de reenvío: " + s.error + (/IMPROVMX_API_KEY/.test(s.error) ? " Pídele a quien administra el Apps Script que la pegue (Ajustes del proyecto → Propiedades del script)." : ""))
+        : h("p", { class: "small muted", style: "text-align:center" }, "Conectado con ImprovMX · revisado " + haceCuanto(s.ultima_lectura) + (s.leer_ya ? " · leyendo de nuevo…" : "")));
+      const pendiente = s.leer_ya || lista.some(r => r.estado === "por_aplicar" || r.estado === "por_borrar");
+      $lista.replaceChildren(...(lista.length ? lista.map(tarjeta)
+        : s.ultima_lectura && !s.error ? [h("p", { class: "muted", style: "text-align:center" }, "No hay direcciones todavía. Crea la primera con «+ Nueva dirección».")] : []));
+      clearTimeout(REENV_TIMER);
+      if (pendiente) REENV_TIMER = setTimeout(() => { if (/^\/miembros\/reenvios/.test(location.pathname)) cargar(); }, 10000);
+    };
+    async function cargar() {
+      const { data, error } = await sb.rpc("admin_reenvios");
+      if (error) return $msg.replaceChildren(msg("err", errText(error)));
+      datos = data; $nueva.replaceChildren(); pintar();
+    }
+    const { data, error } = await sb.rpc("admin_reenvios");
+    if (error) return render(crumbs({ t: "Inicio", href: "#/" }, { t: "Mi perfil", href: "#/perfil" }, { t: "Reenvío de correos" }), h("h1", {}, "Reenvío de correos"),
+      msg("info", faltaPanel(error) ? "Falta correr en Supabase el archivo «SIMI - reenvios de correo.sql»." : errText(error)));
+    datos = data;
+    render(crumbs({ t: "Inicio", href: "#/" }, { t: "Mi perfil", href: "#/perfil" }, { t: "Reenvío de correos" }),
+      h("h1", { style: "text-align:center" }, "Reenvío de correos"),
+      h("p", { class: "muted", style: "max-width:640px;margin:0 auto 6px" }, "Cada dirección del dominio reenvía lo que le llega a uno o varios correos reales. Cámbialo aquí cuando rote el equipo: se aplica solo en menos de un minuto, sin entrar a ImprovMX."),
+      $estado,
+      h("div", { class: "row", style: "gap:8px;justify-content:center;margin:14px 0 18px;flex-wrap:wrap" },
+        h("button", { class: "btn nar", onclick: () => $nueva.replaceChildren(editorDestinos([], null, () => $nueva.replaceChildren(), true)) }, "+ Nueva dirección"),
+        h("button", { class: "btn line", onclick: async (ev) => {
+          ev.target.disabled = true;
+          const { error } = await sb.rpc("admin_reenvio_releer");
+          ev.target.disabled = false;
+          if (error) return $msg.replaceChildren(msg("err", errText(error)));
+          cargar();
+        } }, "Leer de nuevo desde ImprovMX"),
+        h("a", { class: "btn line", href: "#/buzones" }, "Buzones de las dependencias")),
+      $msg, h("div", { style: "max-width:640px;margin:0 auto" }, $nueva, $lista));
+    pintar();
   }
   async function pintarMisBuzones($n) {
     const { data, error } = await sb.rpc("mis_buzones");
@@ -1178,6 +1285,7 @@
       $msg, f,
       h("p", { class: "small muted" }, "Para cambiar tu nombre o correo, escríbele a la coordinación."),
       ME.es_admin ? h("a", { class: "tile nar", href: "#/buzones", style: "display:block;margin:14px 0" }, h("div", { class: "k" }, "Correo @simiudea.com"), h("h2", {}, "Buzones de las dependencias"), h("p", {}, "Correo público, correo base y quién tiene acceso. Da acceso a cada encargado y le llega el aviso a su bandeja.")) : null,
+      ME.es_admin ? h("a", { class: "tile nar", href: "#/reenvios", style: "display:block;margin:14px 0" }, h("div", { class: "k" }, "Correo @simiudea.com"), h("h2", {}, "Reenvío de correos"), h("p", {}, "A qué correo llega cada dirección (gestiondocumental@, tesoreria@…). Cámbialo aquí cuando rote el equipo.")) : null,
       puedeVersion() ? $version : null,
       $misBuzones, $firmaCarta, $firmas);
     if (puedeVersion()) pintarVersion();
