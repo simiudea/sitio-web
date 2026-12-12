@@ -1,0 +1,5 @@
+# simiudea.com
+User-agent: *
+Allow: /
+
+Sitemap: https://simiudea.com/sitemap.xml
