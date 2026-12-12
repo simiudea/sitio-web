@@ -28,6 +28,10 @@
  *  4. (Opcional, remitentes @simiudea.com) Propiedades del script > agregar RESEND_API_KEY con
  *     la clave de Resend (permiso «Sending access»). La función «probarResend» manda un
  *     correo de prueba desde cartas@simiudea.com a esta cuenta.
+ *  5. (Opcional, reenvío de correos desde el espacio de miembros) Propiedades del script >
+ *     agregar IMPROVMX_API_KEY con la clave de ImprovMX (Panel de ImprovMX > API). Con ella,
+ *     lo que la Coordinación cambie en Mi perfil > Reenvío de correos se aplica en ImprovMX
+ *     en menos de un minuto (a cualquier hora). No hace falta volver a ejecutar «instalar».
  */
 
 var SUPABASE_URL = 'https://rxtptnjesbvxnqnulgqo.supabase.co';
@@ -234,10 +238,11 @@ function enFranja_() {
 
 /** Revisa la bandeja y envía lo pendiente. La ejecuta el activador cada minuto. */
 function enviarPendientes() {
-  if (!enFranja_()) return; // fuera del horario de envío: nada sale hasta las 6:30 a. m.
   var lock = LockService.getScriptLock();
   if (!lock.tryLock(30000)) return;
   try {
+    try { procesarReenvios_(); } catch (e) { console.error('Reenvíos: ' + e.message); } // no envía correos: va a cualquier hora
+    if (!enFranja_()) return; // fuera del horario de envío: nada sale hasta las 6:30 a. m.
     var pendientes = rpc_('correo_pendientes') || [];
     var hechos = { nueva: [], comentario: [], estado: [] };
     var cupo = MailApp.getRemainingDailyQuota();
@@ -295,6 +300,8 @@ function estado_() {
   var u = usoResend_();
   lineas.push(resendClave_() ? 'Remitentes @simiudea.com (Resend): clave configurada · usados hoy ' + u.nd + '/' + RESEND_TOPE_DIA + ', este mes ' + u.nm + '/' + RESEND_TOPE_MES + '.'
     : 'Remitentes @simiudea.com: sin clave de Resend (todo sale desde ' + CORREO_SIMI + ').');
+  try { rpc_('reenvio_pendientes'); lineas.push(improvmxClave_() ? 'Reenvío de correos (ImprovMX): clave configurada.' : 'Reenvío de correos: sin clave IMPROVMX_API_KEY (el panel solo muestra, no cambia).'); }
+  catch (e) { lineas.push('Reenvío de correos: falta correr «SIMI - reenvios de correo.sql» en Supabase.'); }
   lineas.push('Cupo de correos que quedan hoy: ' + MailApp.getRemainingDailyQuota() + '.');
   return { ok: ok, lineas: lineas };
 }
@@ -564,4 +571,75 @@ function procesarCartas_() {
 function desinstalar() {
   ScriptApp.getProjectTriggers().forEach(function (t) { ScriptApp.deleteTrigger(t); });
   console.log('Avisos por correo apagados.');
+}
+
+// ---------------------------------------------------------------------
+// Reenvío de correos del dominio propio (ImprovMX), administrado desde el portal.
+// El portal deja los cambios «por aplicar» en Supabase; aquí se aplican con la
+// API de ImprovMX (la clave solo vive en las Propiedades del script).
+// ---------------------------------------------------------------------
+var IMPROVMX_API = 'https://api.improvmx.com/v4';
+function dominioPropio_() { return DOMINIO_PROPIO.replace(/^@/, ''); }
+function improvmxClave_() {
+  var k = PropertiesService.getScriptProperties().getProperty('IMPROVMX_API_KEY');
+  return k ? k.trim() : '';
+}
+function improvmx_(metodo, ruta, cuerpo) {
+  var o = {
+    method: metodo, muteHttpExceptions: true,
+    headers: { Authorization: 'Basic ' + Utilities.base64Encode('api:' + improvmxClave_()) }
+  };
+  if (cuerpo) { o.contentType = 'application/json'; o.payload = JSON.stringify(cuerpo); }
+  var r = UrlFetchApp.fetch(IMPROVMX_API + '/domains/' + encodeURIComponent(dominioPropio_()) + ruta, o);
+  var c = r.getResponseCode(), t = r.getContentText(), j = null;
+  try { j = t ? JSON.parse(t) : null; } catch (e) { }
+  if (c >= 300) {
+    var m = (j && (j.error || j.message)) || '';
+    if (j && j.errors) m = (m ? m + ' ' : '') + Object.keys(j.errors).map(function (k) { return k + ': ' + [].concat(j.errors[k]).join(', '); }).join('; ');
+    if (!m) m = t.slice(0, 200);
+    throw new Error('ImprovMX ' + c + ': ' + m);
+  }
+  return j;
+}
+function improvmxLista_() {
+  var todos = [], pag = 1, j;
+  do {
+    j = improvmx_('get', '/aliases?limit=200&page=' + pag);
+    todos = todos.concat((j && j.aliases) || []);
+    pag++;
+  } while (j && j.aliases && j.aliases.length === 200 && pag < 20);
+  return todos.map(function (a) { return { alias: a.alias, forward: a.forward, id: String(a.id) }; });
+}
+function procesarReenvios_() {
+  var p = rpc_('reenvio_pendientes') || {};
+  var cambios = p.cambios || [];
+  if (!improvmxClave_()) {
+    if (p.leer) rpc_('reenvio_sincronizar', { p_dominio: dominioPropio_(), p_lista: null, p_error: 'Falta la clave IMPROVMX_API_KEY en las Propiedades del script.' });
+    return;
+  }
+  var lista = null;
+  if (cambios.length || p.leer) {
+    try { lista = improvmxLista_(); }
+    catch (e) { rpc_('reenvio_sincronizar', { p_dominio: dominioPropio_(), p_lista: null, p_error: String(e.message).slice(0, 300) }); return; }
+  }
+  cambios.forEach(function (c) {
+    var actual = lista.filter(function (a) { return a.alias === c.alias; })[0];
+    var id = (actual && actual.id) || c.proveedor_id || null;
+    try {
+      if (c.estado === 'por_borrar') {
+        if (actual) improvmx_('delete', '/aliases/' + encodeURIComponent(actual.id));
+      } else if (actual) {
+        improvmx_('put', '/aliases/' + encodeURIComponent(actual.id), { forward: c.destinos.join(',') });
+      } else {
+        var n = improvmx_('post', '/aliases', { alias: c.alias, forward: c.destinos.join(',') });
+        id = n && n.alias ? String(n.alias.id) : id;
+      }
+      rpc_('reenvio_marcar', { p_alias: c.alias, p_destinos: c.destinos, p_proveedor_id: id, p_error: null });
+      console.log('Reenvío ' + c.alias + '@' + dominioPropio_() + (c.estado === 'por_borrar' ? ' borrado.' : ' → ' + c.destinos.join(', ')));
+    } catch (e) {
+      rpc_('reenvio_marcar', { p_alias: c.alias, p_destinos: c.destinos, p_proveedor_id: id, p_error: String(e.message).slice(0, 300) });
+    }
+  });
+  if (cambios.length) { try { lista = improvmxLista_(); } catch (e) { lista = null; } }
+  if (lista) rpc_('reenvio_sincronizar', { p_dominio: dominioPropio_(), p_lista: lista, p_error: null });
 }
