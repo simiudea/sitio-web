@@ -32,6 +32,9 @@
       [['La presente constancia se expide por parte de los organizadores del I Simposio Cardiorrenometabólico, como reconocimiento a su participación y acompañamiento.', 0]]] },
     voluntario: { label: 'Voluntariado', titulo: 'Reconocimiento', p: [
       [['participó satisfactoriamente como parte del ', 0], ['equipo de voluntariado', 1], [' del' + EV.replace(' el I', ' I') + ', contribuyendo al desarrollo del evento.', 0]], COMP] },
+    apoyo: { label: 'Apoyo institucional', titulo: 'Reconocimiento', p: [
+      [['brindó su ', 0], ['apoyo institucional', 1], [' al' + EV.replace(' el I', ' I') + ', y con él le dio aval, sentido y fuerza a este proyecto académico.', 0]],
+      [['La presente constancia se expide por parte de los organizadores del I Simposio Cardiorrenometabólico, como reconocimiento a su respaldo y compromiso con el evento.', 0]]] },
     patrocinador: { label: 'Patrocinador', titulo: 'Reconocimiento', p: [
       [['participó en calidad de ', 0], ['patrocinador', 1], [' del' + EV.replace(' el I', ' I') + ', con el aporte de las escarapelas de identificación y los refrigerios para los asistentes.', 0]],
       [['La presente constancia se expide por parte de los organizadores del I Simposio Cardiorrenometabólico, como reconocimiento a su apoyo y compromiso con la formación académica.', 0]]] },
