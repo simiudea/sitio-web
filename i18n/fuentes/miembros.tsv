@@ -816,3 +816,22 @@ Ningún miembro coincide con el filtro.	No member matches the filter.
 Aún no hay categorías. Créalas con «⚙ Categorías», sobre el buscador.	There are no categories yet. Create them with “⚙ Categories”, above the search box.
 Profesional	Professional
 Estudiante	Student
+
+# ---------- Eliminar miembros (15 dic 2026) ----------
+Eliminar miembro	Delete member
+Eliminando…	Deleting…
+Sí, eliminar	Yes, delete
+¿Eliminar a {0}?	Delete {0}?
+Se borran sus cargos, categorías, permisos, firmas y accesos a buzones, y su cuenta deja de funcionar. Lo que creó (tareas, cartas, reuniones) se conserva sin autor. No se puede deshacer.	Their positions, categories, permissions, signatures and mailbox access will be deleted, and their account will stop working. What they created (tasks, letters, meetings) is kept without an author. This cannot be undone.
+Se borran sus cargos, categorías, permisos, firmas y accesos a buzones. Lo que creó (tareas, cartas, reuniones) se conserva sin autor. No se puede deshacer.	Their positions, categories, permissions, signatures and mailbox access will be deleted. What they created (tasks, letters, meetings) is kept without an author. This cannot be undone.
+Miembro eliminado: {0}.	Member deleted: {0}.
+Su cuenta de acceso quedó en Supabase (Authentication > Users): bórrala allí si la vas a volver a agregar con el mismo correo.	Their login account remains in Supabase (Authentication > Users): delete it there if you will add them again with the same email.
+No puedes eliminarte a ti mismo.	You cannot delete yourself.
+Es administrador: no se puede eliminar desde aquí.	They are an administrator: they cannot be deleted from here.
+Tiene permisos: solo un administrador puede eliminarlo.	They have permissions: only an administrator can delete them.
+Falta correr en Supabase el archivo «SIMI - eliminar miembros.sql».	The file “SIMI - eliminar miembros.sql” still needs to be run in Supabase.
+Ese miembro ya no existe.	That member no longer exists.
+No se puede eliminar a un administrador. Primero quítale ese rol en Supabase.	An administrator cannot be deleted. Remove that role in Supabase first.
+Este miembro tiene permisos: solo un administrador puede eliminarlo.	This member has permissions: only an administrator can delete them.
+La votación está abierta y este miembro ya votó o es candidato. Elimínalo cuando cierre la elección.	Voting is open and this member has already voted or is a candidate. Delete them once the election closes.
+Este miembro recibió votos en la elección cerrada: eliminarlo cambiaría los resultados.	This member received votes in the closed election: deleting them would change the results.

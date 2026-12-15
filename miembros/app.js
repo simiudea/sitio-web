@@ -1121,13 +1121,14 @@
   }
 
   // ---------- miembros, cargos y permisos ----------
-  async function viewMiembros() {
+  async function viewMiembros(aviso) {
     render(crumbs({ t: "Inicio", href: "#/" }, { t: "Miembros y permisos" }), h("h1", {}, "Miembros, cargos y permisos"), loading());
     const { data, error } = await sb.rpc("admin_miembros");
     if (error) return render(crumbs({ t: "Inicio", href: "#/" }, { t: "Miembros y permisos" }), h("h1", {}, "Miembros, cargos y permisos"), errPanel(error));
     DIR_CACHE = null;
     const lista = data || [];
     const $msg = h("div"), $q = h("input", { type: "text", placeholder: "Buscar por nombre, correo o cargo…" });
+    if (aviso) $msg.replaceChildren(...[].concat(aviso).filter(Boolean));
     const $list = h("div");
     // Categorías para filtrar (Profesional, Estudiante y las que se creen). null = falta correr el SQL.
     let CATS = null, ASIG = {}, filtro = "";
@@ -1210,8 +1211,7 @@
             const r3 = await sb.rpc("admin_permisos", { p_id: id, p_permisos: perms });
             if (r3.error) { b.disabled = false; return $msg.replaceChildren(msg("err", errText(r3.error))); }
           }
-          $msg.replaceChildren(msg("ok", (nuevo ? "Miembro agregado: " : "Cambios guardados: ") + f.nombre.value)); window.scrollTo(0, 0);
-          viewMiembros().then(() => {});
+          viewMiembros(msg("ok", (nuevo ? "Miembro agregado: " : "Cambios guardados: ") + f.nombre.value));
         } },
         h("div", { class: "cols2" },
           h("div", {}, h("label", {}, "Nombre completo"), h("input", { name: "nombre", type: "text", value: m.nombre || "", required: true })),
@@ -1237,8 +1237,42 @@
         ME.es_admin ? h("div", {}, h("div", { class: "ct", style: "margin-top:18px" }, "Permisos"),
           m.es_admin ? h("p", { class: "small muted" }, "Es administrador: tiene todos los permisos.")
             : PERMISOS.map(([k, l, d]) => h("label", { class: "opt" }, h("input", { type: "checkbox", name: "perm", value: k, checked: (m.permisos || []).includes(k) }), h("span", {}, h("b", {}, l), h("span", { class: "small muted", style: "display:block" }, d))))) : null,
-        h("div", { class: "row", style: "margin-top:16px" }, h("button", { class: "btn nar", type: "submit" }, nuevo ? "Agregar miembro" : "Guardar cambios")));
+        h("div", { class: "row", style: "margin-top:16px" }, h("button", { class: "btn nar", type: "submit" }, nuevo ? "Agregar miembro" : "Guardar cambios")),
+        nuevo ? null : zonaEliminar(m));
       return f;
+    }
+    // Eliminar un miembro: confirmación en dos pasos dentro de la tarjeta (sin ventanas del navegador).
+    function zonaEliminar(m) {
+      const box = h("div", { class: "zona-elim" });
+      const motivo = m.id === ME.id ? "No puedes eliminarte a ti mismo."
+        : m.es_admin ? "Es administrador: no se puede eliminar desde aquí."
+        : (m.permisos || []).length && !ME.es_admin ? "Tiene permisos: solo un administrador puede eliminarlo." : null;
+      function inicio() {
+        box.replaceChildren(motivo ? h("p", { class: "small muted" }, motivo)
+          : h("button", { class: "btn sm danger", type: "button", onclick: confirmar }, "Eliminar miembro"));
+      }
+      function confirmar() {
+        const $m = h("div");
+        const si = h("button", { class: "btn sm danger-fuerte", type: "button", onclick: async () => {
+          si.disabled = true; no.disabled = true; si.textContent = "Eliminando…";
+          const { data, error } = await sb.rpc("admin_eliminar_miembro", { p_id: m.id });
+          if (error) {
+            si.disabled = false; no.disabled = false; si.textContent = "Sí, eliminar";
+            return $m.replaceChildren(msg(faltaPanel(error) ? "info" : "err", faltaPanel(error) ? "Falta correr en Supabase el archivo «SIMI - eliminar miembros.sql»." : errText(error)));
+          }
+          const d = data || {};
+          viewMiembros([msg("ok", "Miembro eliminado: " + (d.nombre || m.nombre) + "."),
+            d.tenia_cuenta && !d.cuenta_borrada ? msg("info", "Su cuenta de acceso quedó en Supabase (Authentication > Users): bórrala allí si la vas a volver a agregar con el mismo correo.") : null]);
+        } }, "Sí, eliminar");
+        const no = h("button", { class: "btn sm line", type: "button", onclick: inicio }, "Cancelar");
+        box.replaceChildren(h("div", { class: "card elim-confirma" },
+          h("b", {}, "¿Eliminar a " + m.nombre + "?"),
+          h("p", { class: "small" }, m.activado ? "Se borran sus cargos, categorías, permisos, firmas y accesos a buzones, y su cuenta deja de funcionar. Lo que creó (tareas, cartas, reuniones) se conserva sin autor. No se puede deshacer."
+            : "Se borran sus cargos, categorías, permisos, firmas y accesos a buzones. Lo que creó (tareas, cartas, reuniones) se conserva sin autor. No se puede deshacer."),
+          h("div", { class: "row", style: "justify-content:center;gap:10px" }, si, no), $m));
+      }
+      inicio();
+      return box;
     }
     $q.addEventListener("input", pintar); pintarChips(); pintar();
     const $nuevo = h("div");
