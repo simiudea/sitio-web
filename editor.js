@@ -845,14 +845,18 @@
   var GUARDADO = modeloVacio(), ABIERTO = false, cargaLista, cargaHecha = false;
   var CARGA = new Promise(function (ok) { cargaLista = ok; });
   // ===================== 5b. Código insertado por la administración =====================
-  // Bloques {id, n, html, css, js, donde: despues|antes|dentro|final, k, on}. ?sin-codigo=1 en la dirección los apaga todos (por si alguno daña la página).
-  var CODIGO = [];
-  function cargarCodigo() {
-    if (/[?&]sin-codigo=1/.test(location.search)) return;
-    fetch(SB + "/rest/v1/codigo_pagina?select=bloques&pagina=eq." + encodeURIComponent(PAGE), { headers: { apikey: KEY }, cache: "no-store" })
+  // Bloques {id, n, html, css, js, donde: despues|antes|dentro|final, k, on}. ?sin-codigo=1 en la dirección no corre ninguno (por si alguno daña la página); el editor igual los lista para apagarlos.
+  var CODIGO = [], codigoCargado = false;
+  function leerCodigo() {
+    codigoCargado = false;
+    return fetch(SB + "/rest/v1/codigo_pagina?select=bloques&pagina=eq." + encodeURIComponent(PAGE), { headers: { apikey: KEY }, cache: "no-store" })
       .then(function (r) { return r.ok ? r.json() : null; })
-      .then(function (f) { CODIGO = f && f[0] && Array.isArray(f[0].bloques) ? f[0].bloques : []; CODIGO.forEach(function (b) { if (b && b.on) ponerCodigo(b); }); })
+      .then(function (f) { if (Array.isArray(f)) { CODIGO = f[0] && Array.isArray(f[0].bloques) ? f[0].bloques : []; codigoCargado = true; } })
       .catch(function () { });
+  }
+  function cargarCodigo() {
+    var apagado = /[?&]sin-codigo=1/.test(location.search); // no corre ningún bloque, pero el editor igual los lista para apagarlos o corregirlos
+    leerCodigo().then(function () { if (!apagado) CODIGO.forEach(function (b) { if (b && b.on) ponerCodigo(b); }); });
   }
   function idCodigo(b) { return String((b && b.id) || "").replace(/[^\w-]/g, ""); }
   function quitarCodigo(id) { document.querySelectorAll('[data-simi-codigo="' + id + '"]').forEach(function (n) { n.remove(); }); }
@@ -979,7 +983,7 @@
     document.body.appendChild(host);
     var $ = function (s) { return raiz.querySelector(s); };
     var area = $(".area"), marco = $(".marco"), iframe = $("iframe"), cuerpo = $(".cuerpo"), estado = $(".estado"), irSel = $(".ir select"), archivo = $(".archivo"), ctx = $(".ctx");
-    var escribiendo = false, pop = null, borradorVisto = false, BORR = "simi-borrador:" + PAGE, borrT = null;
+    var escribiendo = false, pop = null, borradorVisto = false, borradorPendiente = false, BORR = "simi-borrador:" + PAGE, borrT = null;
     // código insertado: solo la administración o la Coordinación General (lo controla la base, no solo esta pantalla)
     var puedeCod = false, codSinSQL = false, codEd = null, codProbado = false;
     sb.rpc("puede_codigo").then(function (r) {
@@ -1655,7 +1659,7 @@
     // ---------- borrador: nada se pierde si se cierra la pestaña o se va la luz ----------
     function guardarBorrador() {
       clearTimeout(borrT);
-      if (!borradorVisto) return; // primero se ofrece recuperar lo que haya quedado
+      if (!borradorVisto || borradorPendiente) return; // primero se ofrece recuperar lo que haya quedado, y no se toca hasta que elija
       if (!sucio()) { try { localStorage.removeItem(BORR); } catch (e) { } return; }
       borrT = setTimeout(function () {
         try { if (sucio()) localStorage.setItem(BORR, JSON.stringify({ t: Date.now(), base: huella(guardadoJSON), m: B })); else localStorage.removeItem(BORR); } catch (e) { }
@@ -1665,10 +1669,11 @@
       var bo = null; try { bo = JSON.parse(localStorage.getItem(BORR) || "null"); } catch (e) { }
       if (bo && bo.m && typeof bo.m === "object" && estable(podar(limpiarModelo(bo.m))) !== guardadoJSON) {
         var cuando = ""; try { cuando = new Date(bo.t).toLocaleString("es-CO", { weekday: "long", day: "numeric", month: "long", hour: "numeric", minute: "2-digit" }); } catch (e) { }
+        borradorPendiente = true; // si se cierra la app sin elegir, se vuelve a ofrecer
         return modal("Tienes cambios que no se guardaron", "Quedaron de " + (cuando || "antes") + "." + (bo.base !== huella(guardadoJSON) ? " Ojo: la página se guardó después; revísalos antes de guardar." : ""), [
-          ["Recuperarlos", "pri", function () { cambiar(function () { return podar(limpiarModelo(bo.m)); }); toast("Recuperados. Revísalos y oprime «Guardar» para publicarlos."); }],
-          ["Descartarlos", "pel", function () { try { localStorage.removeItem(BORR); } catch (e) { } }]
-        ]);
+          ["Recuperarlos", "pri", function () { borradorPendiente = false; cambiar(function () { return podar(limpiarModelo(bo.m)); }); toast("Recuperados. Revísalos y oprime «Guardar» para publicarlos."); }],
+          ["Descartarlos", "pel", function () { borradorPendiente = false; try { localStorage.removeItem(BORR); } catch (e) { } }]
+        ], null, true);
       }
       var visto = null; try { visto = localStorage.getItem("simi-editor-ayuda"); } catch (e) { }
       if (visto !== "2") ayuda();
@@ -1871,8 +1876,8 @@
       if (accion) { var b = document.createElement("button"); b.type = "button"; b.className = "tacc"; b.textContent = accion[0]; b.addEventListener("click", function () { e.className = "toast"; accion[1](); }); e.appendChild(b); }
       clearTimeout(toast.t); toast.t = setTimeout(function () { e.className = "toast"; }, error ? 7000 : accion ? 6500 : 3200);
     }
-    function modal(titulo, texto, botones, extra) {
-      var m = $(".modal"); m.hidden = false; m.innerHTML = "";
+    function modal(titulo, texto, botones, extra, fijo) { // fijo: solo se cierra eligiendo un botón
+      var m = $(".modal"); m.hidden = false; m.innerHTML = ""; m.dataset.fijo = fijo ? "1" : "";
       var c = document.createElement("div"); c.className = "dlg";
       c.innerHTML = "<h3>" + escHTML(titulo) + "</h3>" + (texto ? "<p>" + escHTML(texto) + "</p>" : "");
       if (extra) c.appendChild(extra);
@@ -1885,8 +1890,8 @@
       c.appendChild(f); m.appendChild(c);
       var p = f.querySelector(".pri,.pel") || f.querySelector("button"); if (p) p.focus();
     }
-    function cerrarModal() { var m = $(".modal"); m.hidden = true; m.innerHTML = ""; }
-    $(".modal").addEventListener("click", function (e) { if (e.target === e.currentTarget) cerrarModal(); });
+    function cerrarModal() { var m = $(".modal"); m.hidden = true; m.innerHTML = ""; m.dataset.fijo = ""; }
+    $(".modal").addEventListener("click", function (e) { if (e.target === e.currentTarget && !e.currentTarget.dataset.fijo) cerrarModal(); });
 
     function el(tag, cls, txt) { var e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; }
     function btn(txt, cls, fn, title) {
@@ -2284,7 +2289,7 @@
       cuerpo.appendChild(p);
     }
     function nuevoCodigo() {
-      if (!puedeCod) return modal("Falta activar «Insertar código»", "Corre en Supabase (SQL Editor) el archivo «SIMI - 15 insertar codigo.sql» y vuelve a abrir el editor.", [["Entendido", "pri"]]);
+      if (!puedeCod) return modal("Falta activar «Insertar código»", "Corre en Supabase (SQL Editor) el archivo «SIMI - insertar codigo.sql» y vuelve a abrir el editor.", [["Entendido", "pri"]]);
       var k = sel && sel !== "@" ? sel : "";
       codEd = { id: "c" + Date.now().toString(36), n: "Código " + (CODIGO.length + 1), html: "", css: "", js: "", donde: k ? "despues" : "final", k: k, on: true, nuevo: true };
       codProbado = false; tab = "pagina"; pintarPanel(true);
@@ -2297,14 +2302,16 @@
       if (orig && orig.on) lienzo.codigo(JSON.stringify(orig));
       codProbado = false;
     }
-    function publicarCodigo(c, borrar) {
+    function publicarCodigo(c, borrar, leido) {
       if (!borrar && c.js) { try { new Function(c.js); } catch (e) { return toast("El JS tiene un error: " + e.message, true); } }
+      // se lee otra vez lo guardado justo antes de publicar: así no se pierde ningún bloque (otra pestaña, otra persona o ?sin-codigo=1)
+      if (!leido) return leerCodigo().then(function () { if (!codigoCargado) return toast("No se pudo leer el código que ya tiene la página. Revisa la conexión e intenta de nuevo.", true); publicarCodigo(c, borrar, true); });
       var b = { id: c.id, n: String(c.n || "Código").slice(0, 80), html: c.html || "", css: c.css || "", js: c.js || "", donde: c.donde || "final", k: c.k || "", on: c.on !== false };
       var lista = CODIGO.map(function (x) { return x.id === b.id ? b : x; });
       if (!CODIGO.some(function (x) { return x.id === b.id; })) lista.push(b);
       if (borrar) lista = lista.filter(function (x) { return x.id !== b.id; });
       sb.auth.refreshSession().catch(function () { }).then(function () { return sb.rpc("guardar_codigo", { p_pagina: PAGE, p_bloques: lista }); }).then(function (r) {
-        if (r.error) return toast(/does not exist|PGRST202|schema cache|codigo_pagina/i.test(r.error.message || "") ? "Falta correr «SIMI - 15 insertar codigo.sql» en Supabase." : "No se pudo publicar: " + r.error.message, true);
+        if (r.error) return toast(/does not exist|PGRST202|schema cache|codigo_pagina/i.test(r.error.message || "") ? "Falta correr «SIMI - insertar codigo.sql» en Supabase." : "No se pudo publicar: " + r.error.message, true);
         CODIGO = lista;
         if (lienzo) { lienzo.codigo(JSON.stringify({ id: b.id, quitar: true })); if (!borrar && b.on) lienzo.codigo(JSON.stringify(b)); }
         codEd = null; codProbado = false;
@@ -2444,7 +2451,7 @@
       if (enCampo) return;
       if (mod && k === "z") { e.preventDefault(); if (e.shiftKey) rehacer(); else deshacer(); return; }
       if (mod && k === "y") { e.preventDefault(); rehacer(); return; }
-      if (!$(".modal").hidden && e.key === "Escape") { cerrarModal(); return; }
+      if (!$(".modal").hidden && e.key === "Escape") { if (!$(".modal").dataset.fijo) cerrarModal(); return; }
       if (!sel) return;
       if (mod && k === "d") { e.preventDefault(); duplicar(sel); }
       else if (e.key === "Delete" || e.key === "Backspace") { e.preventDefault(); eliminar(sel); }
