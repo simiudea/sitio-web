@@ -266,15 +266,37 @@ footer{text-align:center;color:var(--gris);font-size:12px;padding:18px 16px 32px
   const fmtCode = (c) => 'CKM-' + c.slice(0, 4) + '-' + c.slice(4, 8) + '-' + c.slice(8, 12);
   const el = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
 
-  const dataP = fetch('data.json?v=' + Date.now(), { cache: 'no-store' }).then((r) => { if (!r.ok) throw 0; return r.json(); })
-    .then((d) => { if (d.sample) $('sample').hidden = false; return d; });
+  // Respaldo: la lista cifrada data.json solo se usa si la base de la plataforma no responde o aún está vacía.
+  let dataP = null;
+  const getData = () => dataP || (dataP = fetch('data.json?v=' + Date.now(), { cache: 'no-store' }).then((r) => { if (!r.ok) throw 0; return r.json(); }));
+  const SB = 'https://rxtptnjesbvxnqnulgqo.supabase.co', SBK = 'sb_publishable_wiGxtkGgCsDMos9mDTIQgQ_9xCEAM0V';
+  // Base de certificados de la plataforma (se administra en /miembros/panel/certificados).
+  async function rpc(fn, args) {
+    const r = await fetch(SB + '/rest/v1/rpc/' + fn, { method: 'POST', cache: 'no-store',
+      headers: { apikey: SBK, 'Content-Type': 'application/json' }, body: JSON.stringify(args) });
+    const j = await r.json().catch(() => null);
+    if (r.ok) return j;
+    const e = new Error((j && j.message) || 'rpc'); e.aviso = r.status === 400 && /Demasiadas/.test(e.message); throw e;
+  }
 
   const bin = (n) => fetch(n).then((r) => { if (!r.ok) throw new Error(n); return r.arrayBuffer(); });
   const loadAssets = () => assets || (assets = Promise.all(['plantilla.pdf', 'pf-bi.ttf', 'pf-b.ttf', 'm-r.ttf', 'm-b.ttf'].map(bin))
     .then(([tpl, pfBI, pfB, mR, mB]) => ({ tpl, pfBI, pfB, mR, mB })));
 
   async function lookup(raw) {
-    const d = await dataP, doc = normDoc(raw);
+    if (!normDoc(raw)) return null;
+    let j;
+    try { j = await rpc('ckm_buscar', { p_doc: raw }); } catch (e) { if (e.aviso) throw e; j = null; }
+    if (j && j.nada) return null;
+    if (j && j.p) return j;
+    if (j && j.certs) {
+      const show = raw.normalize('NFKC').toUpperCase().replace(/[^A-Z0-9]/g, '');
+      return j.certs.map((c) => ({ n: c.n, t: c.t, r: c.r, c: c.c, d: c.d || (c.t ? show : '') }));
+    }
+    return lookupRespaldo(raw);
+  }
+  async function lookupRespaldo(raw) {
+    const d = await getData(), doc = normDoc(raw);
     if (!doc) return null;
     const key = await crypto.subtle.importKey('raw', enc.encode(doc), 'PBKDF2', false, ['deriveBits']);
     const bits = new Uint8Array(await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt: unb64(d.salt), iterations: d.iter }, key, 512));
@@ -373,10 +395,10 @@ footer{text-align:center;color:var(--gris);font-size:12px;padding:18px 16px 32px
       list.replaceChildren();
       res.classList.add('on');
       res.scrollIntoView({ behavior: 'smooth', block: 'start' });
-      const d = await dataP, dl = await dlP;
-      for (const c of certs) await card(c, d, dl);
+      const dl = await dlP;
+      for (const c of certs) await card(c, null, dl);
     } catch (err) {
-      say('Algo falló al generar el certificado. Recarga la página e inténtalo de nuevo.', 'err');
+      say(err && err.aviso ? err.message : 'Algo falló al generar el certificado. Recarga la página e inténtalo de nuevo.', 'err');
     } finally { go.disabled = false; }
   });
 
@@ -400,11 +422,17 @@ footer{text-align:center;color:var(--gris);font-size:12px;padding:18px 16px 32px
     const c = cleanCode(raw);
     if (c.length !== 12) { vshow(false, 'El código debe tener 12 caracteres después de «CKM».'); return; }
     vshow(true, 'Verificando…');
-    const d = await dataP;
+    let j = null;
+    try { j = await rpc('ckm_verificar', { p_codigo: c }); } catch (e) { j = null; }
+    if (j && j.nada) { vshow(false, 'Este código no corresponde a ningún certificado emitido por el I Simposio CKM.'); return; }
+    if (j && j.n) { mostrarValido(c, j); return; }
+    const d = await getData();
     const vi = hex(await sha('ckm-v|' + c)).slice(0, 32);
     const rec = d.vr.find((r) => r[0] === vi);
     if (!rec) { vshow(false, 'Este código no corresponde a ningún certificado emitido por el I Simposio CKM.'); return; }
-    const o = await open(await sha('ckm-k|' + c), rec[1], rec[2]);
+    mostrarValido(c, await open(await sha('ckm-k|' + c), rec[1], rec[2]));
+  }
+  function mostrarValido(c, o) {
     const role = ROLES[o.r] || ROLES.asistente;
     vshow(true, 'Certificado válido', [['Código', fmtCode(c)], ['Titular', o.n], ['Documento', o.d],
       ['Calidad', role.titulo === 'Reconocimiento' ? role.label : 'Asistente (8 horas)'],
@@ -429,7 +457,6 @@ footer{text-align:center;color:var(--gris);font-size:12px;padding:18px 16px 32px
   }
   addEventListener('hashchange', desdeUrl); desdeUrl();
 
-  dataP.catch(() => say('No se pudo cargar la lista de certificados. Recarga la página.', 'err'));
 }
 </script>
 <script src="/editor.js?v=14" defer></script>

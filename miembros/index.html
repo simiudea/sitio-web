@@ -125,6 +125,14 @@ th{font-size:11.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--gri
 .rolsel{display:grid;gap:4px 18px;grid-template-columns:repeat(auto-fill,minmax(250px,1fr))}
 .chk{display:flex;gap:8px;align-items:center;font-weight:600;font-size:14px;margin:3px 0;cursor:pointer}
 .chk input{accent-color:var(--v)}
+.cert-lista{max-width:880px;margin:0 auto;display:grid;gap:10px}
+.cert-fila{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px 16px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+.cert-fila.pend{border-left:4px solid var(--nar)}
+.cert-fila>.cert-form{grid-column:1/-1}
+.cert-acc{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.cert-form{max-width:560px;margin:0 auto 14px;width:100%}
+.cert-2{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:0 12px}
+@media(max-width:620px){.cert-fila{grid-template-columns:minmax(0,1fr)}.cert-acc{justify-content:flex-start}.cert-2{grid-template-columns:minmax(0,1fr)}}
 .chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:4px 0 14px}
 .chip{display:inline-flex;align-items:center;gap:7px;border:1px solid #d3e1d7;background:#fff;color:var(--gd);border-radius:999px;padding:7px 14px;font:inherit;font-size:13px;font-weight:700;cursor:pointer}
 .chip .n{font-size:11px;font-weight:800;background:#eef1ef;color:var(--gris);border-radius:999px;padding:1px 7px}
@@ -172,6 +180,6 @@ th{font-size:11.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--gri
 <script src="/miembros/config.js?v=202612111100"></script>
 <script src="/miembros/roles.js?v=202612111100"></script>
 <script src="/miembros/cartas-pdf.js?v=202612111100"></script>
-<script src="/miembros/app.js?v=202612150100"></script>
+<script src="/miembros/app.js?v=202612170100"></script>
 </body>
 </html>

@@ -222,7 +222,8 @@
     if (a === "rol" && b) return viewRol(decodeURIComponent(b));
     if (a === "elecciones") return viewElecciones();
     if (a === "admin" && can("elecciones")) return viewAdmin();
-    if (a === "panel" && can("estadisticas")) return b === "cuentas" ? viewPanelCuentas() : b === "certificados" ? viewPanelCertificados() : viewPanel();
+    if (a === "panel" && b === "certificados" && (can("estadisticas") || can("certificados"))) return viewPanelCertificados();
+    if (a === "panel" && can("estadisticas")) return b === "cuentas" ? viewPanelCuentas() : viewPanel();
     if (a === "miembros" && can("miembros")) return viewMiembros();
     if (a === "directorio") return viewDirectorio();
     if (a === "buzones" && ME.es_admin) return viewBuzones();
@@ -250,9 +251,10 @@
         h("h1", {}, ME.es_admin ? "Coordinación General" : "Espacio de miembros"),
         roles.length ? h("p", { class: "muted", style: "margin:6px 0 0" }, "Tus cargos: " + roles.join(" · ")) : null)),
       $aviso2, $aviso,
-      ["estadisticas", "miembros", "elecciones", "textos", "tareas"].some(can) || puedeCartas() ? [h("div", { class: "group", style: "margin-top:4px" }, h("h2", {}, ME.es_admin ? "Administración" : "Herramientas de tu perfil")),
+      ["estadisticas", "miembros", "elecciones", "textos", "tareas", "certificados"].some(can) || puedeCartas() ? [h("div", { class: "group", style: "margin-top:4px" }, h("h2", {}, ME.es_admin ? "Administración" : "Herramientas de tu perfil")),
         h("div", { class: "grid" },
           can("estadisticas") ? h("a", { class: "tile nar", href: "#/panel" }, h("div", { class: "k" }, "Estadísticas"), h("h2", {}, "Panel de coordinación"), h("p", {}, "Inscritos, cuentas activadas, certificados CKM, postulaciones y tareas.")) : null,
+          can("certificados") || can("estadisticas") ? h("a", { class: "tile oro", href: "#/panel/certificados" }, h("div", { class: "k" }, "Simposio CKM"), h("h2", {}, "Certificados y asistencia"), h("p", {}, "La base completa: valida asistencia, corrige datos y mira quién ya descargó.")) : null,
           can("miembros") ? h("a", { class: "tile", href: "#/miembros" }, h("div", { class: "k" }, "Personas"), h("h2", {}, "Miembros, cargos y permisos"), h("p", {}, "Agrega miembros, asigna cargos y da permisos.")) : null,
           can("elecciones") ? h("a", { class: "tile oro", href: "#/admin" }, h("div", { class: "k" }, "Elecciones"), h("h2", {}, "Postulaciones, votación y designaciones"), h("p", {}, "Abrir o cerrar, publicar resultados y designar oficinas.")) : null,
           can("tareas") ? h("a", { class: "tile nar", href: "#/bandeja/nueva" }, h("div", { class: "k" }, "Comunicación"), h("h2", {}, "Enviar tarea o comunicado"), h("p", {}, "A una oficina, un comité, la Vicecoordinación, el Consejo Superior o una persona.")) : null,
@@ -720,7 +722,8 @@
     ["miembros", "Gestionar miembros y cargos", "Agrega o edita miembros y les asigna cargos en el directorio."],
     ["elecciones", "Manejar postulaciones y votaciones", "Abre o cierra postulaciones y votación, publica resultados y designa oficinas."],
     ["reuniones", "Programar reuniones", "Para quien no tiene cargo. Quien tiene cualquier cargo en el directorio ya puede programar reuniones."],
-    ["cartas", "Redactar y enviar cartas", "Redacta cartas con membrete y las envía cuando los firmantes aprueban. La Coordinación General ya puede."]
+    ["cartas", "Redactar y enviar cartas", "Redacta cartas con membrete y las envía cuando los firmantes aprueban. La Coordinación General ya puede."],
+    ["certificados", "Gestionar certificados", "Valida asistencia, agrega o corrige personas e importa listas en la base de certificados del simposio."]
   ];
   function puedeReunir() { return can("reuniones") || (window.__misRoles || []).length > 0; }
   function rolTitulo(k) {
@@ -1101,23 +1104,193 @@
           : "Acepta la invitación de Google que llega a " + b.correo_gmail + "; luego entra a Gmail, toca tu foto de perfil y elige " + b.correo_base + "."))));
   }
 
-  async function viewPanelCertificados() {
-    render(loading());
-    const { data, error } = await sb.rpc("admin_estadisticas");
-    if (error) return render(errPanel(error));
-    const s = data || {}, lista = s.cert_personas_lista || [];
-    const $q = h("input", { type: "text", placeholder: "Buscar por nombre…", style: "max-width:340px" });
-    const $tb = h("tbody");
-    function pintar() {
-      const q = $q.value.trim().toLowerCase();
-      $tb.replaceChildren(...lista.filter(c => !q || (c.nombre || "").toLowerCase().includes(q)).map(c => h("tr", {}, h("td", {}, c.nombre || "—"), h("td", { class: "muted" }, c.rol || ""), h("td", { class: "muted" }, c.codigo), h("td", { class: "muted" }, fmtFecha(c.primera)), h("td", {}, String(c.veces)), h("td", {}, c.descargo ? h("span", { class: "badge" }, "Sí") : h("span", { class: "badge gris" }, "Solo vio")))));
+  // ---------- certificados del Simposio CKM: la base completa ----------
+  // Ver: permiso «estadisticas» o «certificados». Validar, agregar, corregir e importar: «certificados».
+  const CERT_ROLES = [["asistente", "Asistente"], ["ponente", "Ponente"], ["panelista", "Panelista"], ["moderacion", "Moderación"],
+    ["coorganizacion", "Coorganización general"], ["organizacion", "Coordinación general"], ["sala", "Coordinación de sala"],
+    ["invitado", "Invitado especial"], ["voluntario", "Voluntariado"], ["apoyo", "Apoyo institucional"], ["patrocinador", "Patrocinador"]];
+  const CERT_TIPOS = ["C.C.", "T.I.", "C.E.", "Pasaporte", "PPT", "NIT"];
+  const certRol = r => (CERT_ROLES.find(x => x[0] === r) || [r, r])[1];
+  const certCod = c => "CKM-" + c.slice(0, 4) + "-" + c.slice(4, 8) + "-" + c.slice(8, 12);
+  const certSinTilde = t => String(t || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+  // Lee un CSV sencillo (coma o punto y coma, comillas opcionales) a filas con encabezados en minúscula.
+  function leerCsv(txt) {
+    txt = txt.replace(/^\uFEFF/, "");
+    const sep = (txt.split(/\r?\n/)[0].match(/;/g) || []).length > (txt.split(/\r?\n/)[0].match(/,/g) || []).length ? ";" : ",";
+    const filas = []; let fila = [], campo = "", q = false;
+    for (let i = 0; i < txt.length; i++) {
+      const ch = txt[i];
+      if (q) { if (ch === '"') { if (txt[i + 1] === '"') { campo += '"'; i++; } else q = false; } else campo += ch; }
+      else if (ch === '"') q = true;
+      else if (ch === sep) { fila.push(campo); campo = ""; }
+      else if (ch === "\n" || ch === "\r") { if (ch === "\r" && txt[i + 1] === "\n") i++; fila.push(campo); filas.push(fila); fila = []; campo = ""; }
+      else campo += ch;
     }
-    $q.addEventListener("input", pintar); pintar();
-    render(crumbs({ t: "Inicio", href: "#/" }, { t: "Panel de coordinación", href: "#/panel" }, { t: "Certificados CKM" }),
-      h("h1", {}, "Certificados del Simposio CKM"),
-      h("p", { class: "muted" }, (s.cert_personas || 0) + " personas obtuvieron su certificado · " + (s.cert_descargas || 0) + " descargas o aperturas. " +
-        Object.entries(s.cert_por_rol || {}).map(([r, n]) => r + ": " + n).join(" · ") + ". Se registran desde que se activó el panel; las descargas anteriores no quedaron guardadas."),
-      $q, h("div", { class: "card", style: "padding:6px 16px;overflow-x:auto;margin-top:12px" }, h("table", {}, h("thead", {}, h("tr", {}, ["Nombre", "Rol", "Código", "Primera vez", "Veces", "Descargó"].map(c => h("th", {}, c)))), $tb)));
+    if (campo || fila.length) { fila.push(campo); filas.push(fila); }
+    const cab = (filas.shift() || []).map(x => certSinTilde(x).trim());
+    return filas.filter(f => f.some(x => x.trim())).map(f => Object.fromEntries(cab.map((k, i) => [k, (f[i] || "").trim()])));
+  }
+
+  async function viewPanelCertificados(aviso) {
+    const head = () => [crumbs(...[{ t: "Inicio", href: "#/" }, can("estadisticas") ? { t: "Panel de coordinación", href: "#/panel" } : null, { t: "Certificados CKM" }].filter(Boolean)),
+      h("h1", { style: "text-align:center" }, "Certificados del Simposio CKM")];
+    render(head(), loading());
+    const { data, error } = await sb.rpc("admin_cert_lista");
+    if (error) return render(head(), faltaPanel(error)
+      ? msg("info", "Para ver la base completa y validar asistencia desde aquí falta correr una vez en Supabase el archivo «SIMI - certificados CKM.sql» (paso 18).")
+      : msg("err", errText(error)));
+    const edita = !!data.puede_editar;
+    let filas = data.filas || [], filtro = "pend", rolF = "", porDoc = null, abierto = null;
+    const $msg = h("div", { style: "max-width:880px;margin:0 auto" }), $resumen = h("p", { class: "muted", style: "text-align:center;max-width:640px;margin:6px auto 18px" });
+    const $q = h("input", { type: "text", placeholder: "Buscar por nombre, código o número de documento…", style: "max-width:520px", "aria-label": "Buscar" });
+    const $rol = h("select", { style: "max-width:260px", "aria-label": "Calidad" }, h("option", { value: "" }, "Todas las calidades"), CERT_ROLES.map(([k, t]) => h("option", { value: k }, t)));
+    const $chips = h("div", { class: "chips" }), $list = h("div", { class: "cert-lista" }), $herr = h("div");
+    if (aviso) $msg.replaceChildren(aviso);
+    if (!filas.some(f => !f.validado)) filtro = "";
+
+    function resumen() {
+      const val = filas.filter(f => f.validado), pend = filas.length - val.length, desc = val.filter(f => f.descargo).length;
+      $resumen.textContent = val.length + " certificados habilitados · " + pend + " inscritos sin validar · " + desc + " ya descargados o abiertos.";
+    }
+    function pasa(f) {
+      if (filtro === "pend" && f.validado) return false;
+      if (filtro === "val" && !f.validado) return false;
+      if (rolF && f.rol !== rolF) return false;
+      const q = certSinTilde($q.value.trim());
+      if (!q) return true;
+      if (porDoc) return porDoc.includes(f.id);
+      const solo = q.replace(/[^a-z0-9]/g, "");
+      return certSinTilde(f.nombre).includes(q) || (solo.length >= 4 && f.codigo.toLowerCase().includes(solo.replace(/^ckm/, "")))
+        || (/^\d{4}$/.test(solo) && f.doc_final === solo);
+    }
+    function pintarChips() {
+      const chip = (k, t, n) => h("button", { type: "button", class: "chip" + (filtro === k ? " on" : ""), onclick: () => { filtro = k; pintarChips(); pintar(); } }, t, h("span", { class: "n" }, String(n)));
+      const pend = filas.filter(f => !f.validado).length;
+      $chips.replaceChildren(chip("pend", "Sin validar", pend), chip("val", "Habilitados", filas.length - pend), chip("", "Todos", filas.length));
+    }
+    function estadoDescarga(f) {
+      if (!f.validado) return null;
+      return f.descargo ? h("span", { class: "badge" }, "Descargado") : f.veces ? h("span", { class: "badge oro" }, "Solo lo vio") : h("span", { class: "badge gris" }, "Aún no lo descarga");
+    }
+    function fila(f) {
+      const doc = f.doc_visible ? f.tipo + " " + f.doc_visible : f.doc_final ? f.tipo + " ••••" + f.doc_final : "Sin documento";
+      const $acc = h("div", { class: "cert-acc" });
+      if (edita) {
+        const b = h("button", { type: "button", class: "btn sm" + (f.validado ? " line" : ""), onclick: async () => {
+          b.disabled = true; b.textContent = f.validado ? "Quitando…" : "Validando…";
+          const { error: e } = await sb.rpc("admin_cert_validar", { p_id: f.id, p_validado: !f.validado });
+          if (e) { b.disabled = false; b.textContent = f.validado ? "Quitar validación" : "Validar asistencia"; return $msg.replaceChildren(msg("err", errText(e))); }
+          f.validado = !f.validado; f.validado_por = ME.nombre; f.validado_en = new Date().toISOString();
+          $msg.replaceChildren(msg("ok", f.validado ? "Asistencia validada: " + f.nombre + ". Ya puede descargar su certificado en simiudea.com/ckm/certificados." : "Se quitó la validación de " + f.nombre + ". Ya no podrá descargar ese certificado."));
+          resumen(); pintarChips(); pintar();
+        } }, f.validado ? "Quitar validación" : "Validar asistencia");
+        $acc.append(b, h("button", { type: "button", class: "btn sm line", onclick: () => { abierto = abierto === f.id ? null : f.id; pintar(); } }, abierto === f.id ? "Cerrar" : "Editar"));
+      }
+      return h("div", { class: "cert-fila" + (f.validado ? "" : " pend") },
+        h("div", { class: "cert-dat" },
+          h("b", {}, f.nombre),
+          h("div", { class: "small muted" }, certRol(f.rol) + " · " + doc + " · " + certCod(f.codigo)),
+          h("div", { class: "row", style: "gap:6px;margin-top:6px" }, f.validado ? h("span", { class: "badge" }, "Habilitado") : h("span", { class: "badge nar" }, "Sin validar"), estadoDescarga(f),
+            f.validado_por && f.validado_en ? h("span", { class: "small muted" }, (f.validado ? "Validó " : "Quitó ") + f.validado_por + " · " + fmtFecha(f.validado_en)) : null)),
+        $acc,
+        abierto === f.id ? formCert(f) : null);
+    }
+    function pintar() {
+      const vis = filas.filter(pasa);
+      $list.replaceChildren(...(vis.length ? vis.map(fila) : [h("p", { class: "muted", style: "text-align:center;padding:18px" },
+        $q.value.trim() ? "No hay nadie con esa búsqueda en este filtro. Prueba en «Todos» o con el número de documento completo." : "No hay personas en este filtro.")]));
+    }
+    // Formulario para agregar (f = null) o corregir una persona.
+    function formCert(f) {
+      const nuevo = !f;
+      const $n = h("input", { type: "text", maxlength: 160, value: f ? f.nombre : "", placeholder: "Nombre completo, como debe salir en el certificado" });
+      const $t = h("select", {}, CERT_TIPOS.map(t => h("option", { value: t, selected: f ? f.tipo === t : t === "C.C." }, t)));
+      const $d = h("input", { type: "text", inputmode: "text", maxlength: 30, placeholder: nuevo ? "Número de documento" : (f.doc_final ? "Vacío = se conserva (…" + f.doc_final + ")" : "Sin documento") });
+      const $r = h("select", {}, CERT_ROLES.map(([k, t]) => h("option", { value: k, selected: f ? f.rol === k : k === "asistente" }, t)));
+      const $v = h("input", { type: "checkbox", checked: f ? f.validado : true, style: "width:auto;margin:0 8px 0 0" });
+      const $m = h("div");
+      const guardar = h("button", { class: "btn sm", type: "submit" }, nuevo ? "Agregar" : "Guardar cambios");
+      const form = h("form", { class: "card cert-form", onsubmit: async (ev) => {
+        ev.preventDefault(); guardar.disabled = true;
+        const { data: r, error: e } = await sb.rpc("admin_cert_guardar", { p_id: f ? f.id : null, p_nombre: $n.value, p_tipo: $t.value, p_doc: $d.value, p_rol: $r.value, p_validado: $v.checked });
+        guardar.disabled = false;
+        if (e) return $m.replaceChildren(msg("err", errText(e)));
+        viewPanelCertificados(msg("ok", (nuevo ? "Agregado: " : "Guardado: ") + $n.value.trim() + " · " + certCod(r.codigo) + ($v.checked ? ". Ya puede descargar su certificado." : ". Queda sin validar.")));
+      } },
+        h("h3", { style: "margin:0 0 4px" }, nuevo ? "Agregar persona" : "Corregir datos"),
+        h("label", {}, "Nombre completo"), $n,
+        h("div", { class: "cert-2" }, h("div", {}, h("label", {}, "Tipo de documento"), $t), h("div", {}, h("label", {}, "Número de documento"), $d)),
+        h("label", {}, "Calidad del certificado"), $r,
+        h("label", { style: "display:flex;align-items:center;font-weight:600" }, $v, "Asistencia validada: puede descargar el certificado"),
+        $m,
+        h("div", { class: "row", style: "justify-content:center;margin-top:14px" }, guardar,
+          h("button", { class: "btn sm line", type: "button", onclick: () => { if (nuevo) $herr.replaceChildren(); else { abierto = null; pintar(); } } }, "Cancelar"),
+          nuevo ? null : h("button", { class: "btn sm danger", type: "button", onclick: (ev) => {
+            const b = ev.currentTarget;
+            if (b.dataset.seguro !== "1") { b.dataset.seguro = "1"; b.textContent = "¿Seguro? Toca otra vez para eliminar"; return; }
+            b.disabled = true;
+            sb.rpc("admin_cert_eliminar", { p_id: f.id }).then(({ error: e }) => e ? ($m.replaceChildren(msg("err", errText(e))), b.disabled = false)
+              : viewPanelCertificados(msg("ok", "Eliminado: " + f.nombre + ". Su código deja de ser válido.")));
+          } }, "Eliminar")));
+      setTimeout(() => $n.focus(), 0);
+      return form;
+    }
+    function formImportar() {
+      const $f = h("input", { type: "file", accept: ".csv,text/csv" }), $m = h("div");
+      const ir = h("button", { class: "btn sm", type: "submit" }, "Importar");
+      return h("form", { class: "card cert-form", onsubmit: async (ev) => {
+        ev.preventDefault();
+        const file = $f.files && $f.files[0];
+        if (!file) return $m.replaceChildren(msg("err", "Elige el archivo CSV."));
+        let rows;
+        try { rows = leerCsv(await file.text()); } catch (e) { return $m.replaceChildren(msg("err", "No se pudo leer el archivo.")); }
+        if (!rows.length || !("nombre" in rows[0]) || !("rol" in rows[0])) return $m.replaceChildren(msg("err", "El archivo necesita las columnas nombre, tipo, documento y rol (codigo y validado son opcionales)."));
+        const si = v => /^(si|sí|true|1|x|validado)$/i.test(String(v || "").trim());
+        const payload = rows.map(r => ({ nombre: r.nombre, tipo: r.tipo || "", documento: r.documento || "", rol: r.rol, codigo: r.codigo || "",
+          validado: "validado" in r && r.validado !== "" ? si(r.validado) : !/^registrado/i.test(r.rol || "") }));
+        ir.disabled = true; let nuevos = 0, act = 0, avisos = [];
+        for (let i = 0; i < payload.length; i += 300) {
+          $m.replaceChildren(loading("Importando " + Math.min(i + 300, payload.length) + " de " + payload.length + "…"));
+          const { data: r, error: e } = await sb.rpc("admin_cert_importar", { p_filas: payload.slice(i, i + 300) });
+          if (e) { ir.disabled = false; return $m.replaceChildren(msg("err", errText(e))); }
+          nuevos += r.nuevos; act += r.actualizados; avisos = avisos.concat((r.avisos || []).map(a => a.replace(/^fila (\d+)/, (_, n) => "fila " + (+n + i + 1))));
+        }
+        viewPanelCertificados(h("div", {}, msg("ok", "Importación lista: " + nuevos + " nuevos y " + act + " actualizados."),
+          avisos.length ? msg("info", "Filas omitidas: " + avisos.join(" · ")) : null));
+      } },
+        h("h3", { style: "margin:0 0 4px" }, "Importar lista"),
+        h("p", { class: "small muted", style: "margin:0 0 10px" }, "Archivo CSV con columnas nombre, tipo, documento, rol y, si las tienes, codigo y validado. Quien ya está (mismo código, o mismo documento y calidad) se actualiza sin cambiar su código; una validación hecha aquí nunca se quita al importar. Los documentos no se guardan: solo su huella y los últimos 4 dígitos."),
+        $f, $m,
+        h("div", { class: "row", style: "justify-content:center;margin-top:14px" }, ir, h("button", { class: "btn sm line", type: "button", onclick: () => $herr.replaceChildren() }, "Cancelar")));
+    }
+
+    let t = null;
+    $q.addEventListener("input", () => {
+      porDoc = null; pintar(); clearTimeout(t);
+      const solo = $q.value.replace(/[\s.,-]/g, "");
+      if (/^[0-9A-Za-z]{5,20}$/.test(solo) && /\d{5}/.test(solo) && !filas.some(f => certSinTilde(f.nombre).includes(certSinTilde($q.value.trim())))) {
+        t = setTimeout(async () => {
+          const { data: ids, error: e } = await sb.rpc("admin_cert_buscar_doc", { p_doc: $q.value });
+          if (!e && $q.value.replace(/[\s.,-]/g, "") === solo) {
+            const cod = filas.filter(f => f.codigo.toLowerCase().includes(solo.toLowerCase())).map(f => f.id);
+            porDoc = (ids || []).map(Number).concat(cod);
+            if (porDoc.length && filtro && !filas.some(f => porDoc.includes(f.id) && pasa(f))) { filtro = ""; pintarChips(); }
+            pintar();
+          }
+        }, 350);
+      }
+    });
+    $rol.addEventListener("change", () => { rolF = $rol.value; pintar(); });
+    resumen(); pintarChips(); pintar();
+    render(head(),
+      h("p", { class: "muted", style: "text-align:center;max-width:640px;margin:0 auto 4px" }, "La base completa de la página de certificados. Lo que cambies aquí se refleja al instante en simiudea.com/ckm/certificados."),
+      $resumen, $msg,
+      h("div", { class: "row", style: "justify-content:center;margin-bottom:10px" }, $q, $rol),
+      $chips,
+      edita ? h("div", { class: "row", style: "justify-content:center;margin-bottom:14px" },
+        h("button", { type: "button", class: "btn sm nar", onclick: () => { $herr.replaceChildren(formCert(null)); } }, "+ Agregar persona"),
+        h("button", { type: "button", class: "btn sm line", onclick: () => { $herr.replaceChildren(formImportar()); } }, "Importar lista")) : h("p", { class: "small muted", style: "text-align:center" }, "Puedes ver la base. Para validar o corregir se necesita el permiso «Gestionar certificados»."),
+      $herr, $list);
   }
 
   // ---------- miembros, cargos y permisos ----------
