@@ -68,7 +68,7 @@
   function errText(e) {
     const m = (e && (e.message || e.error_description)) || String(e || "");
     if (/Invalid login credentials/i.test(m)) return "Correo o contraseña incorrectos. Si es tu primera vez, usa la pestaña «Primer ingreso».";
-    if (/Email not confirmed/i.test(m)) return "Tu cuenta aún no está confirmada. Escríbele a la coordinación.";
+    if (/Email not confirmed/i.test(m)) return "Aún no confirmas tu correo. Abre el enlace que te enviamos al activar la cuenta (revisa spam). Si no te llegó, vuelve a «Primer ingreso» con los mismos datos para que te llegue de nuevo.";
     if (/already registered|already been registered|User already/i.test(m)) return "Esta cuenta ya fue activada. Inicia sesión con tu contraseña o recupérala.";
     if (/Database error saving new user|SIMI_/i.test(m)) return "No pudimos activar la cuenta. Revisa que el correo sea el que tiene registrado el SIMI y que la cédula esté bien escrita (solo números). Si ya la activaste, inicia sesión.";
     if (/Password should be|weak/i.test(m)) return "La contraseña es muy débil: usa al menos 8 caracteres, con letras y números.";
@@ -125,10 +125,10 @@
           const ced = form.cedula.value.replace(/\D/g, "");
           if (p1.replace(/\D/g, "") === ced) return $msg.replaceChildren(msg("err", "Por seguridad, tu contraseña no puede ser tu cédula."));
           const b = ev.submitter; b.disabled = true;
-          const { data, error } = await sb.auth.signUp({ email: form.correo.value.trim().toLowerCase(), password: p1, options: { data: { clave_inicial: ced } } });
+          const { data, error } = await sb.auth.signUp({ email: form.correo.value.trim().toLowerCase(), password: p1, options: { data: { clave_inicial: ced }, emailRedirectTo: REDIRECT } });
           b.disabled = false;
           if (error) return $msg.replaceChildren(msg("err", errText(error)));
-          if (!data.session) $msg.replaceChildren(msg("ok", "Cuenta activada. Ya puedes iniciar sesión."));
+          if (!data.session) { form.reset(); $msg.replaceChildren(msg("ok", "¡Casi listo! Te enviamos un correo para confirmar que es tuyo. Abre el enlace del correo (revisa también spam) y tu cuenta quedará activada.")); }
         } },
         h("p", { class: "small muted", style: "margin:0" }, "Si es tu primera vez, valida tu identidad con el correo que tienes registrado en el SIMI y tu número de cédula. Luego crea tu contraseña personal."),
         h("label", { for: "correo" }, "Correo registrado en el SIMI"),

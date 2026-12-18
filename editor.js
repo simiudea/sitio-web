@@ -28,7 +28,7 @@
   var SB = "https://rxtptnjesbvxnqnulgqo.supabase.co";
   var KEY = "sb_publishable_wiGxtkGgCsDMos9mDTIQgQ_9xCEAM0V";
   var LS = "sb-rxtptnjesbvxnqnulgqo-auth-token";
-  var CDN = "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2";
+  var CDN = "/vendor/supabase-2.120.1.js"; // copia propia y fija (antes jsDelivr @2 sin verificación)
   var BUCKET = "sitio";
   var PUB = SB + "/storage/v1/object/public/" + BUCKET + "/";
   var PAGE = window.SIMI_PAGINA || (location.pathname.replace(/index\.html$/, "") || "/"); // la versión B fija «/b/» aunque se muestre como simiudea.com

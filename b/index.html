@@ -502,7 +502,7 @@ html.simi-en .asis .av::after{content:"AI"}
 /* Pantallas medianas (1024–1360 px): la barra no se monta; Login queda solo con el icono y las pestañas se ajustan */
 @media(min-width:1024px) and (max-width:1360px){.vista-sec .top{grid-template-columns:auto minmax(0,1fr) auto;gap:8px;padding:0 14px}.vista-sec .chips{flex-wrap:wrap;gap:5px}.vista-sec .chips a{padding:0 9px;font-size:12px;min-height:34px}.vista-sec .login-pc{font-size:0;gap:0;padding:0 12px}}
 </style>
-<script src="/i18n.js?v=5"></script>
+<script src="/i18n.js?v=6"></script>
 </head>
 <body>
 <script>document.body.className = window.SIMI_SLUG ? "vista-sec" : "vista-menu";</script>
@@ -783,6 +783,16 @@ html.simi-en .asis .av::after{content:"AI"}
   // Vistas: en «/» (o «/b/») se ve el menú; en «/alianzas», «/integrantes»… solo esa sección. Nunca «#» en la dirección.
   const blks = [...document.querySelectorAll('section.blk')];
   const nombre = (b) => (b.querySelector('h2') || {}).textContent || '';
+  // «Anterior / Siguiente» se arman con nodos de texto: un título editado nunca se vuelve HTML
+  const enlaceSigue = (href, etiqueta, texto, clase) => {
+    const a = document.createElement('a'); a.href = href; if (clase) a.className = clase;
+    const sm = document.createElement('small'); sm.textContent = etiqueta; a.append(sm, texto); return a;
+  };
+  const armarSigue = (cont, prev, next) => {
+    if (!cont) return;
+    cont.replaceChildren(prev ? enlaceSigue('#' + prev.id, '‹ Anterior', nombre(prev)) : enlaceSigue('#', '‹ Volver', 'Menú'));
+    if (next) cont.append(enlaceSigue('#' + next.id, 'Siguiente ›', nombre(next), 'nx'));
+  };
   const visibles = () => blks.filter((b) => !b.classList.contains('simi-sec-off'));
   blks.forEach((b) => { const d = document.createElement('div'); d.className = 'sigue'; d.setAttribute('data-no-edit', ''); b.append(d); });
   const chips = [...document.querySelectorAll('#chips a[href^="#"]')];
@@ -813,7 +823,7 @@ html.simi-en .asis .av::after{content:"AI"}
       const on = chips.find((a) => a.classList.contains('on')), bar = document.getElementById('chips');
       if (on && bar.scrollWidth > bar.clientWidth) bar.scrollTo({ left: on.offsetLeft - 60, behavior: 'smooth' });
       const v = visibles(), k = v.indexOf(blk), prev = v[k - 1], next = v[k + 1];
-      blk.querySelector('.sigue').innerHTML = (prev ? '<a href="#' + prev.id + '"><small>‹ Anterior</small>' + nombre(prev) + '</a>' : '<a href="#"><small>‹ Volver</small>Menú</a>') + (next ? '<a class="nx" href="#' + next.id + '"><small>Siguiente ›</small>' + nombre(next) + '</a>' : '');
+      armarSigue(blk.querySelector('.sigue'), prev, next);
       scrollTo(0, el === blk ? 0 : el.getBoundingClientRect().top + scrollY - 120);
       document.title = nombre(blk).trim() + ' · SIMI';
     } else { scrollTo(0, 0); document.title = 'SIMI · Semillero de Investigación en Medicina Interna · UdeA'; }
@@ -822,7 +832,7 @@ html.simi-en .asis .av::after{content:"AI"}
   addEventListener('hashchange', () => { const h = decodeURIComponent(location.hash.slice(1)); ir(h && document.getElementById(h) ? h : '', true); });
   // Si una sección se oculta desde el panel (llega después de cargar), se rehacen «Anterior / Siguiente»
   new MutationObserver(() => { const on = blks.find((b) => b.classList.contains('on')); if (!on) return; const v = visibles(), k = v.indexOf(on), prev = v[k - 1], next = v[k + 1];
-    on.querySelector('.sigue').innerHTML = (prev ? '<a href="#' + prev.id + '"><small>‹ Anterior</small>' + nombre(prev) + '</a>' : '<a href="#"><small>‹ Volver</small>Menú</a>') + (next ? '<a class="nx" href="#' + next.id + '"><small>Siguiente ›</small>' + nombre(next) + '</a>' : ''); })
+    armarSigue(on.querySelector('.sigue'), prev, next); })
     .observe(document.getElementById('contenido'), { subtree: true, attributes: true, attributeFilter: ['class'] });
   // Cualquier enlace interno («#alianzas», «#», «/alianzas») cambia de vista sin recargar y sin «#»
   document.addEventListener('click', (e) => {
@@ -867,7 +877,7 @@ html.simi-en .asis .av::after{content:"AI"}
   if (!visto && innerWidth >= 640) setTimeout(() => { if (panel.hidden) bub.hidden = false; }, 2500);
 })();
 </script>
-<script src="/editor.js?v=14" defer></script>
+<script src="/editor.js?v=15" defer></script>
 
 <div class="lb" id="lb" role="dialog" aria-modal="true" aria-label="Foto ampliada"><button type="button" class="x" aria-label="Cerrar">×</button><button type="button" class="ant" aria-label="Anterior">‹</button><img alt=""><p></p><button type="button" class="sig" aria-label="Siguiente">›</button></div>
 <script>

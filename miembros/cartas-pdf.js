@@ -268,7 +268,7 @@
   }
   async function pintar(bytes, cont) {
     const lib = await cargarPdfJs();
-    const pdf = await lib.getDocument({ data: bytes.slice(0) }).promise;
+    const pdf = await lib.getDocument({ data: bytes.slice(0), isEvalSupported: false }).promise;
     const ancho = Math.max(280, Math.min(cont.clientWidth || 800, 900)), dpr = Math.min(2, window.devicePixelRatio || 1);
     for (let i = 1; i <= pdf.numPages; i++) {
       const pg = await pdf.getPage(i), v0 = pg.getViewport({ scale: 1 }), vp = pg.getViewport({ scale: ancho / v0.width * dpr });

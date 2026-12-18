@@ -164,7 +164,8 @@ function probarResend() {
 }
 
 function esc_(s) {
-  return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/\n/g, '<br>');
+  return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;').replace(/'/g, '&#39;').replace(/\n/g, '<br>');
 }
 
 function destino_(d) {
@@ -421,8 +422,10 @@ function armarRecordatorio_(r) {
              : (mismoDia ? 'hoy, ' : (r.clase === 'dia' ? 'mañana, ' : '')) + hora_(ini);
   var dia = !mismoDia;
   var asunto = '[SIMI] Recordatorio: ' + r.titulo + ' · ' + cuando;
+  // Solo enlaces https de Meet; cualquier otra cosa no se pone como botón
+  if (r.meet_url && !/^https:\/\/meet\.google\.com\//.test(String(r.meet_url))) r.meet_url = null;
   var boton = r.meet_url
-    ? '<p style="margin:20px 0 8px"><a href="' + r.meet_url + '" style="background:#066533;color:#fff;text-decoration:none;padding:12px 20px;border-radius:999px;font-weight:bold">Unirse con Google Meet</a></p>' +
+    ? '<p style="margin:20px 0 8px"><a href="' + esc_(r.meet_url) + '" style="background:#066533;color:#fff;text-decoration:none;padding:12px 20px;border-radius:999px;font-weight:bold">Unirse con Google Meet</a></p>' +
       '<p style="font-size:13px;color:#5a625c;margin:6px 0">' + esc_(r.meet_url) + '</p>'
     : '';
   var html =

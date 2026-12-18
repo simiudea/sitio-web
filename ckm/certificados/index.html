@@ -26,7 +26,7 @@ button,input{font:inherit}
 :focus-visible{outline:3px solid var(--oro);outline-offset:3px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
-<script src="/i18n.js?v=5"></script>
+<script src="/i18n.js?v=6"></script>
 </head>
 <body>
 
@@ -294,7 +294,7 @@ footer{text-align:center;color:var(--gris);font-size:12px;padding:18px 16px 32px
   async function preview(bytes, sheet) {
     try {
       const lib = await loadPdfjs();
-      const pdf = await lib.getDocument({ data: bytes.slice(0) }).promise;
+      const pdf = await lib.getDocument({ data: bytes.slice(0), isEvalSupported: false }).promise;
       const page = await pdf.getPage(1);
       const vp = page.getViewport({ scale: 2.5 });
       const c = document.createElement('canvas'); c.width = vp.width; c.height = vp.height;
@@ -311,10 +311,10 @@ footer{text-align:center;color:var(--gris);font-size:12px;padding:18px 16px 32px
   function registrar(c, accion) {
     const k = c.c + ':' + accion; if (yaRegistrado.has(k)) return; yaRegistrado.add(k);
     try {
-      fetch('https://rxtptnjesbvxnqnulgqo.supabase.co/rest/v1/descargas_cert', {
+      fetch(SB + '/rest/v1/rpc/ckm_registrar', {
         method: 'POST', keepalive: true,
-        headers: { apikey: 'sb_publishable_wiGxtkGgCsDMos9mDTIQgQ_9xCEAM0V', 'Content-Type': 'application/json', Prefer: 'return=minimal' },
-        body: JSON.stringify({ codigo: fmtCode(c.c), rol: c.r || null, nombre: c.n || null, accion })
+        headers: { apikey: SBK, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ p_codigo: c.c, p_accion: accion })
       }).catch(() => {});
     } catch (e) { /* nunca bloquea la descarga */ }
   }
@@ -357,7 +357,7 @@ footer{text-align:center;color:var(--gris);font-size:12px;padding:18px 16px 32px
     try {
       const certs = await lookup(v);
       if (certs && certs.p) {
-        say('Hola, ' + certs.n.split(' ')[0] + '. Estás en la lista de inscritos, pero no tenemos registrada la validación de tu ingreso el 1 de diciembre. Si asististe, envía una foto de tu escarapela con tu nombre completo y número de documento a grupo.simi@udea.edu.co y revisamos tu caso.', 'err');
+        say('Estás en la lista de inscritos, pero no tenemos registrada la validación de tu ingreso el 1 de diciembre. Si asististe, envía una foto de tu escarapela con tu nombre completo y número de documento a grupo.simi@udea.edu.co y revisamos tu caso.', 'err');
         return;
       }
       if (!certs || !certs.length) {
@@ -435,6 +435,6 @@ footer{text-align:center;color:var(--gris);font-size:12px;padding:18px 16px 32px
 
 }
 </script>
-<script src="/editor.js?v=14" defer></script>
+<script src="/editor.js?v=15" defer></script>
 </body>
 </html>
