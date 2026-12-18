@@ -230,7 +230,6 @@ footer{text-align:center;color:var(--gris);font-size:12px;padding:18px 16px 32px
   const $ = (id) => document.getElementById(id);
   const form = $('f'), input = $('doc'), go = $('go'), msg = $('msg');
   const res = $('res'), list = $('list');
-  const enc = new TextEncoder(), dec = new TextDecoder();
   let assets = null;
   const blobs = [];
   const dlP = Promise.resolve({ save: ({ filename, data }) => {
@@ -256,19 +255,9 @@ footer{text-align:center;color:var(--gris);font-size:12px;padding:18px 16px 32px
   };
   const hush = () => { msg.className = 'msg'; };
   const normDoc = (s) => { s = s.normalize('NFKC').toUpperCase().replace(/[^A-Z0-9]/g, ''); return /^\d+$/.test(s) ? s.replace(/^0+/, '') : s; };
-  const unb64 = (s) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
-  const hex = (b) => [...new Uint8Array(b)].map((x) => x.toString(16).padStart(2, '0')).join('');
-  const sha = async (t) => new Uint8Array(await crypto.subtle.digest('SHA-256', enc.encode(t)));
-  const open = async (keyBytes, iv, ct) => {
-    const k = await crypto.subtle.importKey('raw', keyBytes, 'AES-GCM', false, ['decrypt']);
-    return JSON.parse(dec.decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: unb64(iv) }, k, unb64(ct))));
-  };
   const fmtCode = (c) => 'CKM-' + c.slice(0, 4) + '-' + c.slice(4, 8) + '-' + c.slice(8, 12);
   const el = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
 
-  // Respaldo: la lista cifrada data.json solo se usa si la base de la plataforma no responde o aún está vacía.
-  let dataP = null;
-  const getData = () => dataP || (dataP = fetch('data.json?v=' + Date.now(), { cache: 'no-store' }).then((r) => { if (!r.ok) throw 0; return r.json(); }));
   const SB = 'https://rxtptnjesbvxnqnulgqo.supabase.co', SBK = 'sb_publishable_wiGxtkGgCsDMos9mDTIQgQ_9xCEAM0V';
   // Base de certificados de la plataforma (se administra en /miembros/panel/certificados).
   async function rpc(fn, args) {
@@ -286,23 +275,14 @@ footer{text-align:center;color:var(--gris);font-size:12px;padding:18px 16px 32px
   async function lookup(raw) {
     if (!normDoc(raw)) return null;
     let j;
-    try { j = await rpc('ckm_buscar', { p_doc: raw }); } catch (e) { if (e.aviso) throw e; j = null; }
-    if (j && j.nada) return null;
+    try { j = await rpc('ckm_buscar', { p_doc: raw }); }
+    catch (e) { if (!e.aviso) e.aviso = true, e.message = 'No pudimos consultar la lista en este momento. Intenta de nuevo en unos minutos.'; throw e; }
     if (j && j.p) return j;
     if (j && j.certs) {
       const show = raw.normalize('NFKC').toUpperCase().replace(/[^A-Z0-9]/g, '');
       return j.certs.map((c) => ({ n: c.n, t: c.t, r: c.r, c: c.c, d: c.d || (c.t ? show : '') }));
     }
-    return lookupRespaldo(raw);
-  }
-  async function lookupRespaldo(raw) {
-    const d = await getData(), doc = normDoc(raw);
-    if (!doc) return null;
-    const key = await crypto.subtle.importKey('raw', enc.encode(doc), 'PBKDF2', false, ['deriveBits']);
-    const bits = new Uint8Array(await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt: unb64(d.salt), iterations: d.iter }, key, 512));
-    const idx = hex(await crypto.subtle.digest('SHA-256', bits.slice(32))).slice(0, 32);
-    const rec = d.r.find((r) => r[0] === idx);
-    return rec ? open(bits.slice(0, 32), rec[1], rec[2]) : null;
+    return null;
   }
 
   let pdfjsP = null;
@@ -422,15 +402,11 @@ footer{text-align:center;color:var(--gris);font-size:12px;padding:18px 16px 32px
     const c = cleanCode(raw);
     if (c.length !== 12) { vshow(false, 'El código debe tener 12 caracteres después de «CKM».'); return; }
     vshow(true, 'Verificando…');
-    let j = null;
-    try { j = await rpc('ckm_verificar', { p_codigo: c }); } catch (e) { j = null; }
-    if (j && j.nada) { vshow(false, 'Este código no corresponde a ningún certificado emitido por el I Simposio CKM.'); return; }
+    let j;
+    try { j = await rpc('ckm_verificar', { p_codigo: c }); }
+    catch (e) { vshow(false, 'No pudimos verificar en este momento. Intenta de nuevo en unos minutos.'); return; }
     if (j && j.n) { mostrarValido(c, j); return; }
-    const d = await getData();
-    const vi = hex(await sha('ckm-v|' + c)).slice(0, 32);
-    const rec = d.vr.find((r) => r[0] === vi);
-    if (!rec) { vshow(false, 'Este código no corresponde a ningún certificado emitido por el I Simposio CKM.'); return; }
-    mostrarValido(c, await open(await sha('ckm-k|' + c), rec[1], rec[2]));
+    vshow(false, 'Este código no corresponde a ningún certificado emitido por el I Simposio CKM.');
   }
   function mostrarValido(c, o) {
     const role = ROLES[o.r] || ROLES.asistente;
