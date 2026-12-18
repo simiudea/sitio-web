@@ -154,6 +154,7 @@
     ":host([tono=oscuro]) button[aria-pressed=true]{background:#fff;color:#066533}" +
     ":host([compacto]) .s svg{display:none}:host([compacto]) button{min-width:26px;height:24px;padding:0 6px}:host([compacto]) .s{font-size:11px}" +
     ":host([flotante]){position:fixed;top:calc(10px + env(safe-area-inset-top,0px));right:12px;z-index:9990}" +
+    ":host([hidden]){display:none!important}" + // sin esto «:host{display}» le gana a [hidden] y el flotante quedaba encima del menú
     "@media print{:host{display:none}}";
   function montar(host) {
     if (host.shadowRoot) return;
@@ -246,6 +247,12 @@
   addEventListener("hashchange", function () { setTimeout(fl, 50); });
   addEventListener("popstate", function () { setTimeout(fl, 50); });
   addEventListener("simi-vista", function () { setTimeout(fl, 50); });
+  // Una barra con selector que entra o sale deslizándose (la barra de A): mientras se mueve se esconde el flotante,
+  // y al terminar se decide cuál queda, para que nunca se vean los dos ni uno encima del otro.
+  function conSelector(t) { return flot && t && t.nodeType === 1 && t !== flot && t.querySelector && t.querySelector("simi-idioma:not([flotante])"); }
+  addEventListener("transitionrun", function (e) { if (conSelector(e.target)) flot.hidden = true; }, true);
+  addEventListener("transitionend", function (e) { if (conSelector(e.target)) fl(); }, true);
+  addEventListener("transitioncancel", function (e) { if (conSelector(e.target)) fl(); }, true);
   var pend = false;
   addEventListener("scroll", function () { if (pend) return; pend = true; setTimeout(function () { pend = false; fl(); }, 500); }, { passive: true });
 })();
