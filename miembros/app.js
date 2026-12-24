@@ -87,11 +87,16 @@
     return;
   }
 
+  // Quien abre el enlace de confirmación escribe aquí su contraseña: si otra persona pidió la cuenta
+  // con su correo y su cédula, la contraseña que puso esa persona deja de servir.
+  let confirmando = /[#&]type=signup\b/.test(location.hash);
+  const enlaceVencido = /[#&]error_code=otp_expired\b/.test(location.hash);
   const sb = window.supabase.createClient(CFG.url, CFG.anonKey, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true } });
   const REDIRECT = location.origin + "/miembros/";
   let ME = null;        // fila de miembros del usuario
   let CONF = null;      // configuración general
-  let recovering = false;
+  // Se lee del enlace del correo: el aviso PASSWORD_RECOVERY llega cuando la portada ya se está cargando y quedaba tapado
+  let recovering = /[#&]type=recovery\b/.test(location.hash);
 
   // ---------- autenticación ----------
   function viewAuth(tab, aviso) {
@@ -174,20 +179,23 @@
         if (form.nueva.value.length < 8) return $msg.replaceChildren(msg("err", "Mínimo 8 caracteres."));
         if (form.nueva.value !== form.nueva2.value) return $msg.replaceChildren(msg("err", "Las contraseñas no coinciden."));
         const { error } = await sb.auth.updateUser({ password: form.nueva.value });
-        if (error) return $msg.replaceChildren(msg("err", errText(error)));
-        recovering = false; history.replaceState(null, "", REDIRECT); start();
+        // Repetir la misma que escribió en «Primer ingreso» también vale
+        if (error && !(confirmando && error.code === "same_password")) return $msg.replaceChildren(msg("err", errText(error)));
+        recovering = confirmando = false; history.replaceState(null, "", REDIRECT); start();
       } },
       h("label", { for: "nueva" }, "Nueva contraseña"), h("input", { id: "nueva", name: "nueva", type: "password", minlength: "8", required: true }),
       h("label", { for: "nueva2" }, "Repítela"), h("input", { id: "nueva2", name: "nueva2", type: "password", minlength: "8", required: true }),
       h("div", { style: "margin-top:20px" }, h("button", { class: "btn nar", type: "submit" }, "Guardar contraseña")));
-    render(h("div", { class: "auth" }, h("div", { class: "card" }, h("h1", {}, "Nueva contraseña"), form, $msg)));
+    render(h("div", { class: "auth" }, h("div", { class: "card" }, h("h1", {}, confirmando ? "Correo confirmado" : "Nueva contraseña"),
+      confirmando ? h("p", { class: "muted small" }, "Para terminar, escribe la contraseña con la que vas a entrar. Puede ser la misma que acabas de crear.") : null, form, $msg)));
   }
 
   // ---------- carga de sesión ----------
   async function start() {
     if (recovering) return viewNuevaClave();
     const { data: { session } } = await sb.auth.getSession();
-    if (!session) { ME = null; return viewAuth("login"); }
+    if (!session) { ME = null; confirmando = false; return viewAuth("login", enlaceVencido ? "Ese enlace ya se usó o venció. Si ya confirmaste tu correo, inicia sesión; si no, pide otro en «Primer ingreso» o en «¿Olvidaste tu contraseña?»." : null); }
+    if (confirmando) return viewNuevaClave();
     render(loading());
     const [m, c] = await Promise.all([
       sb.from("miembros").select("id,nombre,correo,tipo,cargo_actual,es_admin,puede_votar,puede_postularse,permisos").maybeSingle()
@@ -210,7 +218,7 @@
   sb.auth.onAuthStateChange((event) => {
     if (event === "PASSWORD_RECOVERY") { recovering = true; viewNuevaClave(); }
     else if (event === "SIGNED_OUT") { if (!recovering) start(); }
-    else if (event === "SIGNED_IN" && !ME && !recovering) start();
+    else if (event === "SIGNED_IN" && !ME && !recovering && !confirmando) start();
   });
   window.addEventListener("popstate", () => { if (ME) route(); });
   window.addEventListener("hashchange", () => { if (/^#\//.test(location.hash)) { history.replaceState(null, "", "/miembros" + location.hash.slice(1)); if (ME) route(); } });
@@ -1113,10 +1121,8 @@
   const certRol = r => (CERT_ROLES.find(x => x[0] === r) || [r, r])[1];
   const certCod = c => "CKM-" + c.slice(0, 4) + "-" + c.slice(4, 8) + "-" + c.slice(8, 12);
   const certSinTilde = t => String(t || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
-  // Lee un CSV sencillo (coma o punto y coma, comillas opcionales) a filas con encabezados en minúscula.
-  function leerCsv(txt) {
-    txt = txt.replace(/^\uFEFF/, "");
-    const sep = (txt.split(/\r?\n/)[0].match(/;/g) || []).length > (txt.split(/\r?\n/)[0].match(/,/g) || []).length ? ";" : ",";
+  // Separa una tabla de texto (CSV o celdas copiadas de Excel) en filas de celdas; admite comillas.
+  function leerCeldas(txt, sep) {
     const filas = []; let fila = [], campo = "", q = false;
     for (let i = 0; i < txt.length; i++) {
       const ch = txt[i];
@@ -1127,6 +1133,13 @@
       else campo += ch;
     }
     if (campo || fila.length) { fila.push(campo); filas.push(fila); }
+    return filas;
+  }
+  // Lee un CSV sencillo (coma o punto y coma, comillas opcionales) a filas con encabezados en minúscula.
+  function leerCsv(txt) {
+    txt = txt.replace(/^\uFEFF/, "");
+    const sep = (txt.split(/\r?\n/)[0].match(/;/g) || []).length > (txt.split(/\r?\n/)[0].match(/,/g) || []).length ? ";" : ",";
+    const filas = leerCeldas(txt, sep);
     const cab = (filas.shift() || []).map(x => certSinTilde(x).trim());
     return filas.filter(f => f.some(x => x.trim())).map(f => Object.fromEntries(cab.map((k, i) => [k, (f[i] || "").trim()])));
   }
@@ -1447,11 +1460,112 @@
       inicio();
       return box;
     }
+    // Importar integrantes: se pegan las filas de la hoja de caracterización, se coteja con el
+    // directorio y solo se guarda lo marcado. La cédula viaja directo a la base (se guarda cifrada).
+    const COLS_IMP = { nombre: /^(nombres?( y apellidos?)?|nombre completo|integrante)$/, cedula: /identificaci|cedula|documento/, correo: /correo electronico|^correo|e-?mail/, telefono: /telefono|celular|whatsapp/, rol: /^rol|^categoria/ };
+    const palabras = n => certSinTilde(n).replace(/\b(dra?|md)\b\.?/g, " ").split(/[^a-z]+/).filter(x => x.length > 2);
+    function leerIntegrantes(txt) {
+      const filas = leerCeldas(txt.replace(/^\uFEFF/, ""), "\t").map(f => f.map(x => x.replace(/\s+/g, " ").trim()));
+      let cab = null, ini = 0;
+      for (let i = 0; i < filas.length && !cab; i++) {
+        const c = {}; filas[i].forEach((t, j) => { for (const k in COLS_IMP) if (c[k] == null && COLS_IMP[k].test(certSinTilde(t)) && (k !== "correo" || !/autoriza/.test(certSinTilde(t)))) { c[k] = j; break; } });
+        if (c.nombre != null && (c.correo != null || c.cedula != null)) { cab = c; ini = i + 1; }
+      }
+      if (!cab) return null;
+      return filas.slice(ini).map(f => Object.fromEntries(Object.keys(COLS_IMP).map(k => [k, cab[k] == null ? "" : f[cab[k]] || ""]))).filter(r => r.nombre);
+    }
+    function cotejar(filas) {
+      const correosVistos = new Set(), usados = new Set();
+      return filas.map(r => {
+        const correo = r.correo.toLowerCase(), pal = palabras(r.nombre), notas = [];
+        // Excel puede mostrar el número como 1.234.567.890, 1234567890.0 o 1,23E+09 (este último pierde cifras)
+        const cientifica = /\de\+?\d/i.test(r.cedula), cedula = cientifica ? "" : r.cedula.replace(/[.,]0+$/, "").replace(/\D/g, "");
+        const cedOk = cedula.length >= 5 && cedula.length <= 11, corOk = /^[a-z0-9._%+-]+@[a-z0-9-]+(\.[a-z0-9-]+)+$/.test(correo);
+        const iguales = m => { const o = palabras(m.nombre), n = pal.filter(x => o.includes(x)).length; return n >= 2 && (n === o.length || n === pal.length || n >= 3); };
+        const m = (corOk && lista.find(x => (x.correo || "").toLowerCase() === correo)) || lista.find(iguales) || null;
+        const x = { r, correo: corOk ? correo : "", cedula: cedOk ? cedula : "", m, notas, marcar: false, puede: true };
+        if (corOk && correosVistos.has(correo) || m && usados.has(m.id)) { notas.push("Está repetido en la lista."); x.puede = false; return x; }
+        if (corOk) correosVistos.add(correo); if (m) usados.add(m.id);
+        if (m) {
+          const falta = [];
+          if (!m.correo && corOk) falta.push("correo");
+          if (!m.activado && !m.tiene_clave && cedOk) falta.push("cédula");
+          x.falta = falta; x.puede = x.marcar = falta.length > 0;
+          if (m.correo && corOk && m.correo.toLowerCase() !== correo) notas.push("En el sitio tiene otro correo (" + m.correo + "). No se cambia: corrígelo en su ficha si hace falta.");
+          return x;
+        }
+        if (!r.correo) notas.push("Sin correo: no podrá entrar hasta que se lo pongas.");
+        else if (!corOk) notas.push("El correo no es válido (revisa tildes o espacios).");
+        else if (!pal.some(t => t.length > 3 && correo.split("@")[0].includes(t))) notas.push("El correo no se parece al nombre: confírmalo.");
+        if (cientifica) notas.push("Excel muestra la cédula recortada (E+): ensancha la columna y vuelve a copiar.");
+        else if (!cedOk) notas.push(r.cedula ? "La cédula no es válida." : "Sin cédula: no podrá entrar hasta que se la pongas.");
+        x.marcar = !notas.length;
+        return x;
+      });
+    }
+    function formImportarMiembros() {
+      const $t = h("textarea", { placeholder: "Pega aquí las filas copiadas, con los encabezados", style: "min-height:120px", spellcheck: "false", autocomplete: "off" }), $m = h("div"), $prev = h("div");
+      let xs = [];
+      const cerrar = () => { $t.value = ""; xs = []; $nuevo.replaceChildren(); };
+      function revisar() {
+        $m.replaceChildren(); $prev.replaceChildren(); xs = [];
+        if (!$t.value.trim()) return;
+        const filas = leerIntegrantes($t.value);
+        if (!filas || !filas.length) return $m.replaceChildren(msg("err", "No encontré los encabezados. Copia desde la fila de títulos (Nombres y Apellidos, Número de Identificación, Correo Electrónico…)."));
+        xs = cotejar(filas); $t.value = ""; $t.hidden = true;
+        pintarPrev();
+      }
+      function pintarPrev() {
+        const nuevos = xs.filter(x => !x.m && x.puede), comp = xs.filter(x => x.m && x.puede), ya = xs.filter(x => !x.puede);
+        const $tel = h("input", { type: "checkbox" });
+        const $b = h("button", { type: "button", class: "btn nar", onclick: () => guardar($tel.checked) });
+        const contar = () => { const n = xs.filter(x => x.marcar).length; $b.disabled = !n; $b.textContent = n ? "Guardar " + n + (n === 1 ? " persona" : " personas") : "Nadie marcado"; };
+        const fila = x => h("label", { class: "opt" },
+          x.puede ? h("input", { type: "checkbox", checked: x.marcar, onchange: (ev) => { x.marcar = ev.target.checked; contar(); } }) : null,
+          h("span", {}, h("b", {}, x.r.nombre), h("span", { class: "small muted", style: "display:block;overflow-wrap:anywhere" },
+            [x.m && x.m.nombre !== x.r.nombre ? "En el sitio: " + x.m.nombre : null, x.correo || (x.m && x.m.correo) || "sin correo", x.falta && x.falta.length ? "se completa: " + x.falta.join(" y ") : null].filter(Boolean).join(" · ")),
+            x.notas.map(n => h("span", { class: "small", style: "display:block;color:#a34a00" }, n))));
+        const grupo = (t, l) => l.length ? h("div", {}, h("div", { class: "ct", style: "margin-top:20px" }, t + " (" + l.length + ")"), l.map(fila)) : null;
+        $prev.replaceChildren(...[grupo("Nuevos", nuevos), grupo("Ya están y les faltan datos", comp), grupo("Ya están: no se tocan", ya),
+          h("label", { class: "opt", style: "margin-top:20px" }, $tel, h("span", {}, h("b", {}, "Incluir los teléfonos"), h("span", { class: "small muted", style: "display:block" }, "Todos los miembros los verán en el directorio interno."))),
+          h("p", { class: "small muted" }, "Entran como integrantes, sin cargo ni permisos. No se les envía ningún aviso."),
+          h("div", { class: "row", style: "justify-content:center;margin-top:16px" }, $b, h("button", { type: "button", class: "btn line", onclick: cerrar }, "Cancelar"))].filter(Boolean));
+        contar();
+      }
+      async function guardar(conTel) {
+        const van = xs.filter(x => x.marcar), errores = []; let nuevos = 0, comp = 0;
+        for (let i = 0; i < van.length; i++) {
+          const x = van[i], m = x.m || {};
+          $prev.replaceChildren(loading("Guardando " + (i + 1) + " de " + van.length + "…"));
+          const { data: id, error: e } = await sb.rpc("admin_guardar_miembro", { p_id: m.id || null, p_nombre: m.nombre || x.r.nombre, p_correo: m.correo || x.correo, p_tipo: m.tipo || "integrante",
+            p_cargo_actual: m.cargo_actual || "", p_puede_votar: x.m ? m.puede_votar : true, p_puede_postularse: x.m ? m.puede_postularse : true,
+            p_cedula: x.m && m.tiene_clave ? null : x.cedula || null, p_telefono: m.telefono || (conTel ? x.r.telefono.replace(/[.,]0+$/, "") : "") });
+          if (e) { errores.push(x.r.nombre + ": " + errText(e)); continue; }
+          if (x.m) { comp++; continue; }
+          nuevos++;
+          const cat = /estudiante|coordinador/i.test(x.r.rol) && !/^dra?\./i.test(x.r.nombre) ? "estudiante" : x.r.rol || /^dra?\./i.test(x.r.nombre) ? "profesional" : "";
+          if (CATS && CATS.some(c => c.clave === cat)) {
+            const { error: e2 } = await sb.rpc("admin_categorias_miembro", { p_id: id, p_claves: [cat] });
+            if (e2) errores.push(x.r.nombre + ": se guardó sin categoría.");
+          }
+        }
+        xs = [];
+        viewMiembros([msg("ok", "Importación lista: " + nuevos + " nuevos y " + comp + " completados."), errores.length ? msg("err", "Con problemas: " + errores.join(" · ")) : null]);
+      }
+      $t.addEventListener("input", revisar);
+      return h("div", { class: "card", style: "margin-bottom:22px" }, h("h2", {}, "Importar integrantes"),
+        h("p", { class: "small muted" }, "En la hoja de caracterización selecciona desde la fila de títulos hasta la última persona, copia y pega aquí. Antes de guardar verás quién es nuevo y quién ya está."),
+        $t, $m, $prev);
+    }
     $q.addEventListener("input", pintar); pintarChips(); pintar();
     const $nuevo = h("div");
+    let abierto = "";
+    const alternar = (cual, nodo) => { abierto = abierto === cual && $nuevo.childNodes.length ? "" : cual; $nuevo.replaceChildren(...(abierto ? [nodo()] : [])); };
     render(crumbs({ t: "Inicio", href: "#/" }, { t: "Miembros y permisos" }),
       h("div", { class: "head" }, h("div", {}, h("h1", {}, "Miembros, cargos y permisos"), h("p", { class: "muted", style: "margin:6px 0 0" }, lista.length + " miembros · " + lista.filter(m => m.activado).length + " con cuenta activa. Toca un miembro para editar sus datos, cargos y permisos.")),
-        h("button", { class: "btn nar", onclick: () => { $nuevo.childNodes.length ? $nuevo.replaceChildren() : $nuevo.replaceChildren(h("div", { class: "card" }, h("h2", {}, "Agregar miembro"), editorMiembro({ tipo: "integrante" }))); } }, "+ Agregar miembro")),
+        h("div", { class: "row" },
+          h("button", { class: "btn line", onclick: () => alternar("importar", formImportarMiembros) }, "Importar lista"),
+          h("button", { class: "btn nar", onclick: () => alternar("nuevo", () => h("div", { class: "card" }, h("h2", {}, "Agregar miembro"), editorMiembro({ tipo: "integrante" }))) }, "+ Agregar miembro"))),
       $msg, $nuevo, $gest, $chips, $q, h("div", { style: "margin-top:14px" }, $list));
   }
 

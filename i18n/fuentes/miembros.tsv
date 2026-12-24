@@ -835,3 +835,29 @@ No se puede eliminar a un administrador. Primero quítale ese rol en Supabase.	A
 Este miembro tiene permisos: solo un administrador puede eliminarlo.	This member has permissions: only an administrator can delete them.
 La votación está abierta y este miembro ya votó o es candidato. Elimínalo cuando cierre la elección.	Voting is open and this member has already voted or is a candidate. Delete them once the election closes.
 Este miembro recibió votos en la elección cerrada: eliminarlo cambiaría los resultados.	This member received votes in the closed election: deleting them would change the results.
+Importar integrantes	Import members
+En la hoja de caracterización selecciona desde la fila de títulos hasta la última persona, copia y pega aquí. Antes de guardar verás quién es nuevo y quién ya está.	In the membership spreadsheet, select from the header row to the last person, copy and paste here. Before saving you will see who is new and who is already listed.
+Pega aquí las filas copiadas, con los encabezados	Paste the copied rows here, including the headers
+No encontré los encabezados. Copia desde la fila de títulos (Nombres y Apellidos, Número de Identificación, Correo Electrónico…).	Headers not found. Copy from the header row (Nombres y Apellidos, Número de Identificación, Correo Electrónico…).
+Nuevos ({0})	New ({0})
+Ya están y les faltan datos ({0})	Already listed, with missing details ({0})
+Ya están: no se tocan ({0})	Already listed: left unchanged ({0})
+Está repetido en la lista.	Repeated in the list.
+En el sitio tiene otro correo ({0}). No se cambia: corrígelo en su ficha si hace falta.	The site has a different email ({0}). It is not changed: correct it in their record if needed.
+Sin correo: no podrá entrar hasta que se lo pongas.	No email: they cannot sign in until you add one.
+El correo no es válido (revisa tildes o espacios).	The email is not valid (check for accents or spaces).
+El correo no se parece al nombre: confírmalo.	The email does not match the name: please confirm it.
+Excel muestra la cédula recortada (E+): ensancha la columna y vuelve a copiar.	Excel is shortening the ID number (E+): widen the column and copy again.
+La cédula no es válida.	The ID number is not valid.
+Sin cédula: no podrá entrar hasta que se la pongas.	No ID number: they cannot sign in until you add one.
+Incluir los teléfonos	Include phone numbers
+Todos los miembros los verán en el directorio interno.	All members will see them in the internal directory.
+Entran como integrantes, sin cargo ni permisos. No se les envía ningún aviso.	They are added as members, with no position or permissions. No notice is sent to them.
+Guardar {0} personas	Save {0} people
+Guardar {0} persona	Save {0} person
+Nadie marcado	No one selected
+Guardando {0} de {1}…	Saving {0} of {1}…
+Importación lista: {0} nuevos y {1} completados.	Import complete: {0} new and {1} completed.
+Correo confirmado	Email confirmed
+Para terminar, escribe la contraseña con la que vas a entrar. Puede ser la misma que acabas de crear.	To finish, type the password you will sign in with. It can be the one you just created.
+Ese enlace ya se usó o venció. Si ya confirmaste tu correo, inicia sesión; si no, pide otro en «Primer ingreso» o en «¿Olvidaste tu contraseña?».	That link has already been used or has expired. If you have already confirmed your email, sign in; otherwise request another one under “First login” or “Forgot your password?”.
