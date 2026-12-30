@@ -3,12 +3,12 @@
 # Después de editar: python3 i18n/fuentes/construir.py  (genera i18n/en-sitio.js)
 
 # ---------- Comunes ----------
-SIMI · Grupo de Investigación en Medicina Interna · UdeA	SIMI · Internal Medicine Research Group · UdeA
-SIMI · Grupo de Investigación en Medicina Interna UdeA	SIMI · Internal Medicine Research Group, UdeA
-SIMI · Grupo de Investigación en Medicina Interna · Facultad de Medicina, Universidad de Antioquia	SIMI · Internal Medicine Research Group · Faculty of Medicine, Universidad de Antioquia
-SIMI · Grupo de Investigación en Medicina Interna · Facultad de Medicina, Universidad de Antioquia · SI-0290	SIMI · Internal Medicine Research Group · Faculty of Medicine, Universidad de Antioquia · SI-0290
-SIMI · Grupo de Investigación en Medicina Interna · Universidad de Antioquia ·	SIMI · Internal Medicine Research Group · Universidad de Antioquia ·
-← SIMI · Grupo de Investigación en Medicina Interna	← SIMI · Internal Medicine Research Group
+Grupo de Investigación en Medicina Interna · SIMI · UdeA	Internal Medicine Research Group · SIMI · UdeA
+Grupo de Investigación en Medicina Interna · SIMI UdeA	Internal Medicine Research Group · SIMI, UdeA
+Grupo de Investigación en Medicina Interna · SIMI · Facultad de Medicina, Universidad de Antioquia	Internal Medicine Research Group · SIMI · Faculty of Medicine, Universidad de Antioquia
+Grupo de Investigación en Medicina Interna · SIMI · Facultad de Medicina, Universidad de Antioquia · SI-0290	Internal Medicine Research Group · SIMI · Faculty of Medicine, Universidad de Antioquia · SI-0290
+Grupo de Investigación en Medicina Interna · SIMI · Universidad de Antioquia ·	Internal Medicine Research Group · SIMI · Universidad de Antioquia ·
+← Grupo de Investigación en Medicina Interna · SIMI	← Internal Medicine Research Group · SIMI
 Grupo de Investigación en Medicina Interna	Internal Medicine Research Group
 Grupo de Investigación en Medicina Interna (UdeA) · Grupo de Investigación en Cardiología (UdeA) · Grupo de Interés en Medicina Interna de la Universidad Cooperativa de Colombia (IMIGUCC) · Residentes de Medicina Interna (UdeA) · Noches de Medicina Interna	Internal Medicine Research Group (UdeA) · Cardiology Research Group (UdeA) · Internal Medicine Interest Group, Universidad Cooperativa de Colombia (IMIGUCC) · Internal Medicine Residents (UdeA) · Noches de Medicina Interna
 Menú	Menu
@@ -66,7 +66,7 @@ Medicina Interna	Internal Medicine
 Cardiología	Cardiology
 Nefrología	Nephrology
 Endocrinología	Endocrinology
-Coordinador general del Grupo de Investigación en Medicina Interna (SIMI) · Universidad de Antioquia	General Coordinator, Internal Medicine Research Group (SIMI) · Universidad de Antioquia
+Coordinador general del Grupo de Investigación en Medicina Interna · SIMI · Universidad de Antioquia	General Coordinator, Internal Medicine Research Group · SIMI · Universidad de Antioquia
 Coordinador general del SIMI · Universidad de Antioquia	General Coordinator, SIMI · Universidad de Antioquia
 Coordinadora del Grupo de Investigación en Cardiología · Universidad de Antioquia	Coordinator, Cardiology Research Group · Universidad de Antioquia
 Presidenta del Grupo de Interés en Medicina Interna (IMIGUCC) · Universidad Cooperativa de Colombia	President, Internal Medicine Interest Group (IMIGUCC) · Universidad Cooperativa de Colombia
@@ -80,7 +80,7 @@ Decano de la Facultad de Medicina · Universidad de Antioquia	Dean of the Facult
 Gobernadora del Capítulo Colombia · American College of Physicians (ACP)	Governor, Colombia Chapter · American College of Physicians (ACP)
 
 # ---------- Página A ----------
-SIMI, Grupo de Investigación en Medicina Interna de la Universidad de Antioquia. I Simposio Cardiorrenometabólico: ponentes, historia, aliados y certificados.	SIMI, the Internal Medicine Research Group at Universidad de Antioquia. 1st Cardiovascular-Kidney-Metabolic Symposium: speakers, story, partners and certificates.
+Grupo de Investigación en Medicina Interna · SIMI, de la Universidad de Antioquia. I Simposio Cardiorrenometabólico: ponentes, historia, aliados y certificados.	SIMI, the Internal Medicine Research Group at Universidad de Antioquia. 1st Cardiovascular-Kidney-Metabolic Symposium: speakers, story, partners and certificates.
 El simposio	The symposium
 Ponentes	Speakers
 Aliados	Partners
@@ -264,7 +264,7 @@ ACP Colombia Chapter	ACP Colombia Chapter
 Noches de Medicina Interna	Noches de Medicina Interna
 
 # ---------- Página B ----------
-SIMI, Grupo de Investigación en Medicina Interna de la Universidad de Antioquia: quiénes somos, miembros, proyectos, alianzas, certificados del Simposio CKM e intranet.	SIMI, the Internal Medicine Research Group at Universidad de Antioquia: about us, members, projects, partnerships, CKM Symposium certificates and intranet.
+Grupo de Investigación en Medicina Interna · SIMI, de la Universidad de Antioquia: quiénes somos, miembros, proyectos, alianzas, certificados del Simposio CKM e intranet.	SIMI, the Internal Medicine Research Group at Universidad de Antioquia: about us, members, projects, partnerships, CKM Symposium certificates and intranet.
 {0} · SIMI	{0} · SIMI
 Inicio	Home
 Miembros	Members
@@ -354,7 +354,7 @@ Informes	Reports
 Asistente orientador	Guide assistant
 Te ayuda a encontrar lo que buscas	Helps you find what you are looking for
 Versión preliminar con respuestas guiadas. Pronto con inteligencia artificial.	Preliminary version with guided answers. Artificial intelligence coming soon.
-Bienvenido al sitio del Grupo de Investigación en Medicina Interna (SIMI). ¿Te oriento?	Welcome to the website of the Internal Medicine Research Group (SIMI). Can I help you find your way?
+Bienvenido al sitio del Grupo de Investigación en Medicina Interna · SIMI. ¿Te oriento?	Welcome to the website of the Internal Medicine Research Group · SIMI. Can I help you find your way?
 Asistente IA	AI assistant
 orientador	guide
 Volver al menú	Back to menu
@@ -367,7 +367,7 @@ Enlace por confirmar	Link to be confirmed
 ‹ Anterior	‹ Previous
 ‹ Volver	‹ Back
 Siguiente ›	Next ›
-SIMI · Grupo de Investigación en Medicina Interna · UdeA	SIMI · Internal Medicine Research Group · UdeA
+Grupo de Investigación en Medicina Interna · SIMI · UdeA	Internal Medicine Research Group · SIMI · UdeA
 ¿Cómo descargo mi certificado del simposio?	How do I download my symposium certificate?
 Quiero hacer parte del SIMI	I want to join SIMI
 ¿Qué proyectos tiene el SIMI?	What projects does SIMI have?
@@ -445,7 +445,7 @@ Si los datos no coinciden con el PDF que tienes en la mano, el certificado fue a
 Código de verificación	Verification code
 Verificar	Verify
 2 salas · 20 conferencias · 1 caso clínico integrador	2 rooms · 20 lectures · 1 integrative clinical case
-Gracias por llenar los auditorios el 1 de diciembre. El Simposio Cardiorrenometabólico nació en el Grupo de Investigación en Medicina Interna (SIMI) de la Universidad de Antioquia y vuelve con una segunda edición.	Thank you for filling the auditoriums on December 1. The Cardiovascular-Kidney-Metabolic Symposium was born in the Internal Medicine Research Group (SIMI) at Universidad de Antioquia, and it is coming back for a second edition.
+Gracias por llenar los auditorios el 1 de diciembre. El Simposio Cardiorrenometabólico nació en el Grupo de Investigación en Medicina Interna · SIMI de la Universidad de Antioquia y vuelve con una segunda edición.	Thank you for filling the auditoriums on December 1. The Cardiovascular-Kidney-Metabolic Symposium was born in the Internal Medicine Research Group · SIMI at Universidad de Antioquia, and it is coming back for a second edition.
 Mientras tanto, el grupo de investigación sigue: sesiones académicas, investigación y nuevas actividades durante el año.	In the meantime, the group keeps going: academic sessions, research and new activities throughout the year.
 Fecha por anunciar. Síguenos para enterarte primero.	Date to be announced. Follow us to be the first to know.
 Próxima edición	Next edition

@@ -816,7 +816,7 @@
   }
   function plantillaFirma(yo) {
     const R = window.SIMI_ROLES.R, rol = (window.__misRoles || [])[0];
-    return [ME.nombre, rol && R[rol] ? R[rol].titulo : (ME.cargo_actual || "Integrante"), "Grupo de Investigación en Medicina Interna (SIMI)",
+    return [ME.nombre, rol && R[rol] ? R[rol].titulo : (ME.cargo_actual || "Integrante"), "Grupo de Investigación en Medicina Interna · SIMI",
       "Facultad de Medicina, Universidad de Antioquia", yo && yo.telefono ? "Tel. " + yo.telefono : null, "grupo.simi@udea.edu.co", "www.simiudea.com"].filter(Boolean).join("\n");
   }
   function editorFirma(f0, alGuardar, alCancelar) {
@@ -2039,7 +2039,7 @@
       h("label", {}, "Correos externos"), taExt,
       h("label", {}, "Integrantes del SIMI"), selInt, $chips, $resDest,
       h("label", {}, "Mensaje del correo (opcional)"),
-      h("textarea", { name: "mensaje", maxlength: "3000", style: "min-height:90px", placeholder: "Si lo dejas vacío: «Reciba un cordial saludo. En nombre del Grupo de Investigación en Medicina Interna (SIMI) de la Universidad de Antioquia, adjuntamos la carta: <asunto>.»" }, c0 ? c0.mensaje_correo || "" : ""),
+      h("textarea", { name: "mensaje", maxlength: "3000", style: "min-height:90px", placeholder: "Si lo dejas vacío: «Reciba un cordial saludo. En nombre del Grupo de Investigación en Medicina Interna · SIMI de la Universidad de Antioquia, adjuntamos la carta: <asunto>.»" }, c0 ? c0.mensaje_correo || "" : ""),
       h("div", { class: "hint" }, "El correo sale de grupo.simi@udea.edu.co con la identidad del SIMI y la carta en PDF adjunta, siempre entre 6:30 a. m. y 7:30 p. m."));
     function datos() {
       return { asunto: f.asunto.value, fecha: f.fecha.value, ciudad: f.ciudad.value, destinatario: f.destinatario.value, saludo: f.saludo.value,

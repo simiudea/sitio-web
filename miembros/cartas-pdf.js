@@ -61,7 +61,7 @@
     const L = await cargarLib();
     const { PDFDocument, StandardFonts, rgb, degrees } = L;
     const doc = await PDFDocument.create();
-    doc.setTitle(carta.asunto || "Carta SIMI"); doc.setAuthor("Grupo de Investigación en Medicina Interna (SIMI) · Universidad de Antioquia");
+    doc.setTitle(carta.asunto || "Carta SIMI"); doc.setAuthor("Grupo de Investigación en Medicina Interna · SIMI · Universidad de Antioquia");
     doc.setCreator("simiudea.com/miembros"); doc.setProducer("SIMI"); doc.setSubject(carta.consecutivo || "");
     const F = { r: await doc.embedFont(StandardFonts.TimesRoman), b: await doc.embedFont(StandardFonts.TimesRomanBold),
       i: await doc.embedFont(StandardFonts.TimesRomanItalic), h: await doc.embedFont(StandardFonts.Helvetica) };
