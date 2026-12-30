@@ -39,7 +39,7 @@ Solo se usa para comprobar que eres tú. No se guarda en tu cuenta.	It is only u
 Crea tu contraseña	Create your password
 Repite la contraseña	Repeat the password
 Activar mi cuenta	Activate my account
-Solo para personas vinculadas al Semillero de Investigación en Medicina Interna.	Only for people registered with the Internal Medicine Student Research Group.
+Solo para personas vinculadas al Grupo de Investigación en Medicina Interna.	Only for people registered with the Internal Medicine Research Group.
 ¿Problemas para entrar? Escribe a	Trouble logging in? Write to
 Si el correo tiene una cuenta activa, te llegará un enlace para crear una nueva contraseña. Revisa también la carpeta de spam.	If the email has an active account, you will receive a link to create a new password. Check your spam folder too.
 Correo de tu cuenta	Your account email
@@ -82,7 +82,7 @@ Con membrete, firmas aprobadas por cada firmante y envío por correo con el PDF.
 Sitio web	Website
 Editar el sitio	Edit the website
 En simiudea.com aparece el botón «✎ Editar página»: textos, formato y ocultar o mostrar secciones.	On simiudea.com you will see the “✎ Edit page” button: texts, formatting and hiding or showing sections.
-Semillero	Group
+Grupo de investigación	Group
 Mi bandeja	My inbox
 Tareas, comunicados y puntos para el Consejo Superior dirigidos a ti o a tus cargos.	Tasks, announcements and items for the Senior Council addressed to you or your positions.
 Cartas del SIMI	SIMI letters
@@ -90,18 +90,18 @@ Las que redactas, las que firmas y las que recibes.	The ones you write, the ones
 las que firmas y las que recibes.	The ones you sign and the ones you receive.
 Google Meet	Google Meet
 Reuniones	Meetings
-Programa videollamadas desde la cuenta del semillero.	Schedule video calls from the group's account.
+Programa videollamadas desde la cuenta del grupo.	Schedule video calls from the group's account.
 Las videollamadas a las que te invitan.	The video calls you are invited to.
 Directorio interno	Internal directory
 Quién ocupa cada cargo y cómo contactarlo.	Who holds each position and how to contact them.
 Carpetas	Folders
 Estructura organizacional	Organizational structure
 Postulaciones	Applications
-Abiertas: postúlate a los cargos del semillero.	Open: apply for positions in the group.
+Abiertas: postúlate a los cargos del grupo.	Open: apply for positions in the group.
 Cerradas. Consulta quiénes se postularon.	Closed. See who applied.
 Voto secreto	Secret ballot
 Elige entre los postulados de cada cargo.	Choose among the candidates for each position.
-Semillero de Investigación en Medicina Interna · Facultad de Medicina, Universidad de Antioquia	Internal Medicine Student Research Group · Faculty of Medicine, Universidad de Antioquia
+Grupo de Investigación en Medicina Interna · Facultad de Medicina, Universidad de Antioquia	Internal Medicine Research Group · Faculty of Medicine, Universidad de Antioquia
 Disponible al activarlas	Available once activated
 Al día	Up to date
 Tienes {0} carta(s) esperando tu firma: «{1}». Revisar →	You have {0} letter(s) awaiting your signature: “{1}”. Review →
@@ -300,7 +300,7 @@ Comités	Committees
 Comité Académico	Academic Committee
 Comité de Investigación	Research Committee
 Comité de Comunicaciones	Communications Committee
-Todo el semillero	The whole group
+Todo el grupo	The whole group
 Todos los integrantes	All members
 Coordinación General	General Coordination
 Vicecoordinación General	General Vice-Coordination
@@ -336,7 +336,7 @@ Archivada	Archived
 Integrante	Member
 Invitado	Guest
 Coordinación	Coordination
-Semillero de Investigación en Medicina Interna (SIMI)	Internal Medicine Student Research Group (SIMI)
+Grupo de Investigación en Medicina Interna (SIMI)	Internal Medicine Research Group (SIMI)
 Facultad de Medicina, Universidad de Antioquia	Faculty of Medicine, Universidad de Antioquia
 
 # ---------- Firmas de correo ----------
@@ -351,9 +351,9 @@ Guardar firma	Save signature
 Escribe tu firma…	Write your signature…
 
 # ---------- Panel de estadísticas ----------
-Todo lo que está pasando en el semillero, en un solo lugar.	Everything happening in the group, in one place.
+Todo lo que está pasando en el grupo de investigación, en un solo lugar.	Everything happening in the group, in one place.
 Miembros y permisos	Members and permissions
-Inscritos al semillero	Registered members
+Inscritos al grupo	Registered members
 {0} integrantes · {1} coordinación · {2} invitados	{0} members · {1} coordination · {2} guests
 {0} integrantes · {1} coordinación · {2} invitado(s)	{0} members · {1} coordination · {2} guest(s)
 Cuentas activadas	Activated accounts
@@ -469,7 +469,7 @@ Guardar cambios	Save changes
 Directorio	Directory
 · sin cuenta	· no account
 Sin asignar	Unassigned
-Quién ocupa cada cargo del semillero y cómo contactarlo.	Who holds each position in the group and how to contact them.
+Quién ocupa cada cargo del grupo y cómo contactarlo.	Who holds each position in the group and how to contact them.
 Asignar cargos	Assign positions
 Integrantes sin cargo ({0})	Members without a position ({0})
 
@@ -503,7 +503,7 @@ Aún no tienes firmas.	You have no signatures yet.
 Día de envío	Sending date
 Hora de envío (6:30 a. m. – 7:30 p. m.)	Sending time (6:30 a.m. – 7:30 p.m.)
 Fuera del horario de envío.	Outside sending hours.
-Los correos del semillero solo salen entre 6:30 a. m. y 7:30 p. m. Elige la hora exacta a la que deben salir {0}.	The group's emails are only sent between 6:30 a.m. and 7:30 p.m. Choose the exact time {0} should go out.
+Los correos del grupo solo salen entre 6:30 a. m. y 7:30 p. m. Elige la hora exacta a la que deben salir {0}.	The group's emails are only sent between 6:30 a.m. and 7:30 p.m. Choose the exact time {0} should go out.
 Programar el envío	Schedule sending
 Si no lo marcas, {0} salen de inmediato.	If you leave it unchecked, {0} go out immediately.
 el aviso y el correo	the notice and the email
@@ -513,7 +513,7 @@ Elige el día y la hora de envío.	Choose the sending date and time.
 La hora de envío debe estar entre 6:30 a. m. y 7:30 p. m.	The sending time must be between 6:30 a.m. and 7:30 p.m.
 La hora de envío ya pasó.	The sending time has already passed.
 Enviar desde	Send from
-Sale con el nombre «Semillero de Investigación en Medicina Interna, Universidad de Antioquia». Las respuestas llegan siempre a {0}.	It goes out under the name “Semillero de Investigación en Medicina Interna, Universidad de Antioquia”. Replies always go to {0}.
+Sale con el nombre «Grupo de Investigación en Medicina Interna, Universidad de Antioquia». Las respuestas llegan siempre a {0}.	It goes out under the name “Grupo de Investigación en Medicina Interna, Universidad de Antioquia”. Replies always go to {0}.
 Prioridad alta	High priority
 Programada · {0}	Scheduled · {0}
 Venció {0}	Overdue since {0}
@@ -646,7 +646,7 @@ Envío por correo	Email delivery
 Correos externos	External emails
 Integrantes del SIMI	SIMI members
 Mensaje del correo (opcional)	Email message (optional)
-Si lo dejas vacío: «Reciba un cordial saludo. En nombre del Semillero de Investigación en Medicina Interna (SIMI) de la Universidad de Antioquia, adjuntamos la carta: <asunto>.»	If you leave it empty: “Reciba un cordial saludo. En nombre del Semillero de Investigación en Medicina Interna (SIMI) de la Universidad de Antioquia, adjuntamos la carta: <subject>.” (emails are sent in Spanish)
+Si lo dejas vacío: «Reciba un cordial saludo. En nombre del Grupo de Investigación en Medicina Interna (SIMI) de la Universidad de Antioquia, adjuntamos la carta: <asunto>.»	If you leave it empty: “Reciba un cordial saludo. En nombre del Grupo de Investigación en Medicina Interna (SIMI) de la Universidad de Antioquia, adjuntamos la carta: <subject>.” (emails are sent in Spanish)
 El correo sale de grupo.simi@udea.edu.co con la identidad del SIMI y la carta en PDF adjunta, siempre entre 6:30 a. m. y 7:30 p. m.	The email is sent from grupo.simi@udea.edu.co with the SIMI identity and the letter attached as a PDF, always between 6:30 a.m. and 7:30 p.m.
 Si cambiaste el texto o los firmantes, las aprobaciones de firma se reinician y cada firmante debe aprobar de nuevo. ¿Guardar?	If you changed the text or the signatories, signature approvals are reset and each signatory must approve again. Save?
 Vista previa en PDF	PDF preview
@@ -741,10 +741,10 @@ Programada por ti	Scheduled by you
 Programada por ti · para {0}	Scheduled by you · for {0}
 De {0} · para {1}	From {0} · for {1}
 {0} externo(s)	{0} external
-Videollamadas de Google Meet desde la cuenta del semillero. Las invitaciones llegan de grupo.simi@udea.edu.co.	Google Meet video calls from the group's account. Invitations come from grupo.simi@udea.edu.co.
+Videollamadas de Google Meet desde la cuenta del grupo. Las invitaciones llegan de grupo.simi@udea.edu.co.	Google Meet video calls from the group's account. Invitations come from grupo.simi@udea.edu.co.
 + Programar reunión	+ Schedule a meeting
 No tienes reuniones próximas.	You have no upcoming meetings.
-Aquí verás las reuniones a las que te inviten. Programarlas es para quienes tienen un cargo en el semillero.	Here you will see the meetings you are invited to. Scheduling them is for people who hold a position in the group.
+Aquí verás las reuniones a las que te inviten. Programarlas es para quienes tienen un cargo en el grupo de investigación.	Here you will see the meetings you are invited to. Scheduling them is for people who hold a position in the group.
 Cada persona invitada recibe la invitación oficial de Google Calendar (Sí / No / Quizás) y un recordatorio por correo un día antes y una hora antes. Quien entra con el correo invitado pasa directo, sin que nadie tenga que aceptarlo.	Each invited person receives the official Google Calendar invitation (Yes / No / Maybe) and an email reminder one day and one hour before. Anyone joining with the invited email goes straight in, without anyone having to admit them.
 Pasadas y canceladas ({0})	Past and canceled ({0})
 Solo quien programó la reunión puede cambiarla.	Only the person who scheduled the meeting can change it.
@@ -763,15 +763,15 @@ Correos de personas que no están en el directorio, por ejemplo un docente invit
 Orden del día o detalle (opcional)	Agenda or details (optional)
 Al guardar, Google avisa el cambio a todos los invitados.	When you save, Google notifies all guests of the change.
 Fuera del horario de envío: Google avisará el cambio a los invitados a las 6:30 a. m.	Outside sending hours: Google will notify guests of the change at 6:30 a.m.
-A la hora de envío la cuenta del semillero crea el evento con enlace de Meet y Google manda las invitaciones (tarda menos de un minuto).	At the sending time the group's account creates the event with a Meet link and Google sends the invitations (it takes less than a minute).
+A la hora de envío la cuenta del grupo crea el evento con enlace de Meet y Google manda las invitaciones (tarda menos de un minuto).	At the sending time the group's account creates the event with a Meet link and Google sends the invitations (it takes less than a minute).
 Programar reunión	Schedule meeting
 Programar	Schedule
 Editar reunión	Edit meeting
 Reunión	Meeting
 No encontramos esa reunión o no estás invitado(a).	We could not find that meeting or you are not invited.
 Como estamos fuera del horario de envío, sale a las 6:30 a. m.	Since it is outside sending hours, it will go out at 6:30 a.m.
-La cuenta del semillero está creando el evento. En menos de un minuto aparece aquí el enlace de Meet y llegan las invitaciones.	The group's account is creating the event. In less than a minute the Meet link will appear here and the invitations will be sent.
-La cuenta del semillero está creando el evento. En menos de un minuto aparece aquí el enlace de Meet y llegan las invitaciones. Como estamos fuera del horario de envío, sale a las 6:30 a. m.	The group's account is creating the event. In less than a minute the Meet link will appear here and the invitations will be sent. Since it is outside sending hours, it will go out at 6:30 a.m.
+La cuenta del grupo está creando el evento. En menos de un minuto aparece aquí el enlace de Meet y llegan las invitaciones.	The group's account is creating the event. In less than a minute the Meet link will appear here and the invitations will be sent.
+La cuenta del grupo está creando el evento. En menos de un minuto aparece aquí el enlace de Meet y llegan las invitaciones. Como estamos fuera del horario de envío, sale a las 6:30 a. m.	The group's account is creating the event. In less than a minute the Meet link will appear here and the invitations will be sent. Since it is outside sending hours, it will go out at 6:30 a.m.
 Se están enviando los cambios a los invitados.	The changes are being sent to the guests.
 Se están enviando los cambios a los invitados. Como estamos fuera del horario de envío, sale a las 6:30 a. m.	The changes are being sent to the guests. Since it is outside sending hours, it will go out at 6:30 a.m.
 Se está cancelando el evento y avisando a los invitados.	The event is being canceled and the guests notified.
@@ -789,7 +789,7 @@ Abrir en Google Calendar	Open in Google Calendar
 Entra con el mismo correo al que te llegó la invitación y pasarás directo, sin esperar a que te acepten.	Join with the same email the invitation was sent to and you will go straight in, without waiting to be admitted.
 Programada por	Scheduled by
 Invitados · {0} ({1})	Guests · {0} ({1})
-y {0} más del semillero	and {0} more from the group
+y {0} más del grupo	and {0} more from the group
 Externos:	External:
 Nadie tiene esos cargos en el directorio todavía.	No one holds those positions in the directory yet.
 Orden del día	Agenda

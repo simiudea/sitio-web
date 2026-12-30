@@ -1,6 +1,6 @@
 # simiudea.com
 
-Sitio web del Semillero de Investigación en Medicina Interna (SIMI), Facultad de Medicina, Universidad de Antioquia.
+Sitio web del Grupo de Investigación en Medicina Interna (SIMI), Facultad de Medicina, Universidad de Antioquia.
 
 - `/` — inicio del SIMI
 - `/ckm/` — I Simposio Cardiorrenometabólico

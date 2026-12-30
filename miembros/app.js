@@ -1,5 +1,5 @@
 /* SIMI UdeA · Espacio de miembros
-   Página privada: solo personas vinculadas previamente al semillero.
+   Página privada: solo personas vinculadas previamente al grupo.
    Backend: Supabase (cuentas, base de datos y archivos). */
 (function () {
   "use strict";
@@ -150,7 +150,7 @@
     render(h("div", { class: "auth" },
       h("div", { class: "card" },
         h("h1", {}, "Espacio de miembros"),
-        h("p", { class: "muted small", style: "margin:6px 0 0" }, "Solo para personas vinculadas al Semillero de Investigación en Medicina Interna."),
+        h("p", { class: "muted small", style: "margin:6px 0 0" }, "Solo para personas vinculadas al Grupo de Investigación en Medicina Interna."),
         tabs, aviso ? msg("info", aviso) : null, form, $msg),
       h("p", { class: "foot" }, "¿Problemas para entrar? Escribe a ", h("a", { href: "mailto:grupo.simi@udea.edu.co" }, "grupo.simi@udea.edu.co"))));
   }
@@ -268,18 +268,18 @@
           can("tareas") ? h("a", { class: "tile nar", href: "#/bandeja/nueva" }, h("div", { class: "k" }, "Comunicación"), h("h2", {}, "Enviar tarea o comunicado"), h("p", {}, "A una oficina, un comité, la Vicecoordinación, el Consejo Superior o una persona.")) : null,
           puedeCartas() ? h("a", { class: "tile oro", href: "#/cartas/nueva" }, h("div", { class: "k" }, "Cartas"), h("h2", {}, "Redactar carta"), h("p", {}, "Con membrete, firmas aprobadas por cada firmante y envío por correo con el PDF.")) : null,
           can("textos") ? h("a", { class: "tile", href: "/" }, h("div", { class: "k" }, "Sitio web"), h("h2", {}, "Editar el sitio"), h("p", {}, "En simiudea.com aparece el botón «✎ Editar página»: textos, formato y ocultar o mostrar secciones.")) : null)] : null,
-      h("div", { class: "group" }, h("h2", {}, "Semillero")),
+      h("div", { class: "group" }, h("h2", {}, "Grupo de investigación")),
       h("div", { class: "grid" },
         h("a", { class: "tile nar", href: "#/bandeja" }, h("div", { class: "k" }, "Comunicación"), h("h2", {}, "Mi bandeja"), h("p", {}, "Tareas, comunicados y puntos para el Consejo Superior dirigidos a ti o a tus cargos. "), $nb),
         h("a", { class: "tile", href: "#/cartas" }, h("div", { class: "k" }, "Cartas"), h("h2", {}, "Cartas del SIMI"), h("p", {}, (puedeCartas() ? "Las que redactas, " : "") + "las que firmas y las que recibes. "), $nc),
-        h("a", { class: "tile oro", href: "#/reuniones" }, h("div", { class: "k" }, "Google Meet"), h("h2", {}, "Reuniones"), h("p", {}, puedeReunir() ? "Programa videollamadas desde la cuenta del semillero. " : "Las videollamadas a las que te invitan. "), $nr),
+        h("a", { class: "tile oro", href: "#/reuniones" }, h("div", { class: "k" }, "Google Meet"), h("h2", {}, "Reuniones"), h("p", {}, puedeReunir() ? "Programa videollamadas desde la cuenta del grupo. " : "Las videollamadas a las que te invitan. "), $nr),
         h("a", { class: "tile", href: "#/directorio" }, h("div", { class: "k" }, "Personas"), h("h2", {}, "Directorio interno"), h("p", {}, "Quién ocupa cada cargo y cómo contactarlo.")),
         h("a", { class: "tile", href: "#/informes-2026-2" }, h("div", { class: "k" }, "Carpetas"), h("h2", {}, "Informes de gestión 2026-2"), h("p", {}, SECCIONES["informes-2026-2"].desc)),
         h("a", { class: "tile", href: "#/propuestas-2027-1" }, h("div", { class: "k" }, "Carpetas"), h("h2", {}, "Propuestas 2027-1"), h("p", {}, SECCIONES["propuestas-2027-1"].desc)),
         h("a", { class: "tile oro", href: "#/postulaciones" }, h("div", { class: "k" }, "Estructura organizacional"), h("h2", {}, "Postulaciones"),
-          h("p", {}, CONF.postulaciones_abiertas ? "Abiertas: postúlate a los cargos del semillero." : "Cerradas. Consulta quiénes se postularon.")),
+          h("p", {}, CONF.postulaciones_abiertas ? "Abiertas: postúlate a los cargos del grupo." : "Cerradas. Consulta quiénes se postularon.")),
         h("a", { class: "tile nar", href: "#/elecciones" }, h("div", { class: "k" }, "Voto secreto"), h("h2", {}, "Elecciones"), h("p", {}, "Elige entre los postulados de cada cargo. "), estado)),
-      h("p", { class: "foot" }, "Semillero de Investigación en Medicina Interna · Facultad de Medicina, Universidad de Antioquia"));
+      h("p", { class: "foot" }, "Grupo de Investigación en Medicina Interna · Facultad de Medicina, Universidad de Antioquia"));
     sb.rpc("mis_cartas").then(({ data: cs, error: ec }) => {
       if (ec) { $nc.textContent = "Disponible al activarlas"; return; }
       const pf = (cs || []).filter(x => x.estado === "en_firma" && x.mi_firma === "pendiente");
@@ -747,7 +747,7 @@
     ["Comité de Comunicaciones", ["redes-coord", "redes-vice", "redes-delegados"]]
   ];
   const DESTINOS = [
-    ["Todo el semillero", [["todos", "Todos los integrantes"]]],
+    ["Todo el grupo", [["todos", "Todos los integrantes"]]],
     ["Dirección", [["rol:coord-general", "Coordinación General"], ["rol:vice-general", "Vicecoordinación General"], ["rol:consejo", "Consejo Superior"]]],
     ["Oficinas", [["grupo:oficinas", "Todas las oficinas"], ["grupo:dep-transparencia", "Departamento de Transparencia y Trazabilidad"], ["grupo:dep-crecimiento", "Departamento de Crecimiento Semillerista"],
       ["rol:of-asuntos-generales", "Oficina de Asuntos Generales"], ["rol:of-informes", "Oficina de Informes a la Vicecoordinación"], ["rol:of-tesoreria", "Oficina de Tesorería"],
@@ -816,7 +816,7 @@
   }
   function plantillaFirma(yo) {
     const R = window.SIMI_ROLES.R, rol = (window.__misRoles || [])[0];
-    return [ME.nombre, rol && R[rol] ? R[rol].titulo : (ME.cargo_actual || "Integrante"), "Semillero de Investigación en Medicina Interna (SIMI)",
+    return [ME.nombre, rol && R[rol] ? R[rol].titulo : (ME.cargo_actual || "Integrante"), "Grupo de Investigación en Medicina Interna (SIMI)",
       "Facultad de Medicina, Universidad de Antioquia", yo && yo.telefono ? "Tel. " + yo.telefono : null, "grupo.simi@udea.edu.co", "www.simiudea.com"].filter(Boolean).join("\n");
   }
   function editorFirma(f0, alGuardar, alCancelar) {
@@ -863,11 +863,11 @@
     const certs = s.cert_personas_lista || [];
     const tabla = (cols, rows) => h("div", { class: "card", style: "padding:6px 16px;overflow-x:auto" }, h("table", {}, h("thead", {}, h("tr", {}, cols.map(c => h("th", {}, c)))), h("tbody", {}, rows)));
     render(crumbs({ t: "Inicio", href: "#/" }, { t: "Panel de coordinación" }),
-      h("div", { class: "head" }, h("div", {}, h("h1", {}, "Panel de coordinación"), h("p", { class: "muted", style: "margin:6px 0 0" }, "Todo lo que está pasando en el semillero, en un solo lugar.")),
+      h("div", { class: "head" }, h("div", {}, h("h1", {}, "Panel de coordinación"), h("p", { class: "muted", style: "margin:6px 0 0" }, "Todo lo que está pasando en el grupo de investigación, en un solo lugar.")),
         h("div", { class: "row" }, can("tareas") ? h("a", { class: "btn nar", href: "#/bandeja/nueva" }, "Enviar tarea o comunicado") : null,
           can("miembros") ? h("a", { class: "btn line", href: "#/miembros" }, "Miembros y permisos") : null)),
       h("div", { class: "grid kpis" },
-        kpi("Inscritos al semillero", s.miembros, (s.por_tipo && s.por_tipo.integrante || 0) + " integrantes · " + (s.por_tipo && s.por_tipo.coordinacion || 0) + " coordinación · " + (s.por_tipo && s.por_tipo.invitado || 0) + " invitados", can("miembros") ? "#/miembros" : null),
+        kpi("Inscritos al grupo", s.miembros, (s.por_tipo && s.por_tipo.integrante || 0) + " integrantes · " + (s.por_tipo && s.por_tipo.coordinacion || 0) + " coordinación · " + (s.por_tipo && s.por_tipo.invitado || 0) + " invitados", can("miembros") ? "#/miembros" : null),
         h("a", { class: "tile kpi", href: "#/panel/cuentas" }, h("div", { class: "k" }, "Cuentas activadas"), h("div", { class: "num" }, s.activados + " / " + s.miembros), barra(pctAct), h("p", {}, pctAct + " % · " + pendientes.length + " pendientes")),
         kpi("Certificados CKM obtenidos", s.cert_personas, (s.cert_descargas || 0) + " descargas o aperturas", "#/panel/certificados"),
         kpi("Con cargo asignado", s.con_cargo, "Ver directorio", "#/directorio"),
@@ -1578,7 +1578,7 @@
       ks.map(k => { const ps = lista.filter(p => (p.roles || []).includes(k)); return h("div", { class: "dirrow" }, h("a", { href: "#/rol/" + k, class: "dirk" }, rolTitulo(k)), h("div", {}, ps.length ? ps.map(persona) : h("span", { class: "small muted" }, "Sin asignar"))); })));
     const sin = lista.filter(p => !(p.roles || []).length);
     render(crumbs({ t: "Inicio", href: "#/" }, { t: "Directorio" }),
-      h("div", { class: "head" }, h("div", {}, h("h1", {}, "Directorio interno"), h("p", { class: "muted", style: "margin:6px 0 0" }, "Quién ocupa cada cargo del semillero y cómo contactarlo.")),
+      h("div", { class: "head" }, h("div", {}, h("h1", {}, "Directorio interno"), h("p", { class: "muted", style: "margin:6px 0 0" }, "Quién ocupa cada cargo del grupo y cómo contactarlo.")),
         can("miembros") ? h("a", { class: "btn line", href: "#/miembros" }, "Asignar cargos") : null),
       bloques,
       h("div", { class: "card" }, h("h2", { style: "font-size:16px;margin-bottom:6px" }, "Integrantes sin cargo (" + sin.length + ")"), h("div", { class: "dirgrid" }, sin.map(persona))));
@@ -1682,7 +1682,7 @@
     const chk = h("input", { type: "checkbox", onchange: () => { campos.hidden = !chk.checked; } });
     campos.hidden = !fuera;
     const nodo = h("div", { class: "card", style: "margin-top:14px;background:#fbf8ec;border-color:#f1e3b0" },
-      fuera ? h("p", { style: "margin:0", class: "small" }, h("b", {}, "Fuera del horario de envío. "), "Los correos del semillero solo salen entre 6:30 a. m. y 7:30 p. m. Elige la hora exacta a la que deben salir " + que + ".")
+      fuera ? h("p", { style: "margin:0", class: "small" }, h("b", {}, "Fuera del horario de envío. "), "Los correos del grupo solo salen entre 6:30 a. m. y 7:30 p. m. Elige la hora exacta a la que deben salir " + que + ".")
         : h("label", { class: "opt", style: "margin:0" }, chk, h("span", {}, h("b", {}, "Programar el envío"), h("span", { class: "small muted", style: "display:block" }, "Si no lo marcas, " + que + " salen de inmediato."))),
       campos);
     return { nodo, fuera,
@@ -1702,7 +1702,7 @@
     const sel = h("select", {}, h("option", { value: "" }, PRINCIPAL));
     const nodo = h("div", { class: "card", style: "margin-top:14px", hidden: true },
       h("label", { style: "margin-top:0" }, "Enviar desde"), sel,
-      h("p", { class: "small muted", style: "margin:6px 0 0" }, "Sale con el nombre «Semillero de Investigación en Medicina Interna, Universidad de Antioquia». Las respuestas llegan siempre a " + PRINCIPAL + "."));
+      h("p", { class: "small muted", style: "margin:6px 0 0" }, "Sale con el nombre «Grupo de Investigación en Medicina Interna, Universidad de Antioquia». Las respuestas llegan siempre a " + PRINCIPAL + "."));
     sb.rpc("remitentes_disponibles").then(({ data, error }) => {
       if (error || !data) return;
       const otros = data.filter(r => !r.principal);
@@ -2039,7 +2039,7 @@
       h("label", {}, "Correos externos"), taExt,
       h("label", {}, "Integrantes del SIMI"), selInt, $chips, $resDest,
       h("label", {}, "Mensaje del correo (opcional)"),
-      h("textarea", { name: "mensaje", maxlength: "3000", style: "min-height:90px", placeholder: "Si lo dejas vacío: «Reciba un cordial saludo. En nombre del Semillero de Investigación en Medicina Interna (SIMI) de la Universidad de Antioquia, adjuntamos la carta: <asunto>.»" }, c0 ? c0.mensaje_correo || "" : ""),
+      h("textarea", { name: "mensaje", maxlength: "3000", style: "min-height:90px", placeholder: "Si lo dejas vacío: «Reciba un cordial saludo. En nombre del Grupo de Investigación en Medicina Interna (SIMI) de la Universidad de Antioquia, adjuntamos la carta: <asunto>.»" }, c0 ? c0.mensaje_correo || "" : ""),
       h("div", { class: "hint" }, "El correo sale de grupo.simi@udea.edu.co con la identidad del SIMI y la carta en PDF adjunta, siempre entre 6:30 a. m. y 7:30 p. m."));
     function datos() {
       return { asunto: f.asunto.value, fecha: f.fecha.value, ciudad: f.ciudad.value, destinatario: f.destinatario.value, saludo: f.saludo.value,
@@ -2307,7 +2307,7 @@
     render(crumbs({ t: "Inicio", href: "#/" }, { t: "Reuniones" }), h("h1", {}, "Reuniones"), loading());
     const { data, error } = await sb.rpc("mis_reuniones");
     const cab = h("div", { class: "head" }, h("div", {}, h("h1", {}, "Reuniones"),
-        h("p", { class: "muted", style: "margin:6px 0 0" }, "Videollamadas de Google Meet desde la cuenta del semillero. Las invitaciones llegan de grupo.simi@udea.edu.co.")),
+        h("p", { class: "muted", style: "margin:6px 0 0" }, "Videollamadas de Google Meet desde la cuenta del grupo. Las invitaciones llegan de grupo.simi@udea.edu.co.")),
       puedeReunir() ? h("a", { class: "btn nar", href: "#/reuniones/nueva" }, "+ Programar reunión") : null);
     if (error) return render(crumbs({ t: "Inicio", href: "#/" }, { t: "Reuniones" }), cab, errReu(error));
     try { await directorio(); } catch (e) { }
@@ -2316,7 +2316,7 @@
     const pas = todas.filter(r => r.estado === "cancelada" || finReu(r) < ahora).reverse();
     render(crumbs({ t: "Inicio", href: "#/" }, { t: "Reuniones" }), cab,
       prox.length ? h("div", { class: "lista-t" }, prox.map(itemReunion)) : h("div", { class: "empty" }, "No tienes reuniones próximas."),
-      !puedeReunir() ? h("p", { class: "small muted", style: "margin-top:10px" }, "Aquí verás las reuniones a las que te inviten. Programarlas es para quienes tienen un cargo en el semillero.") : null,
+      !puedeReunir() ? h("p", { class: "small muted", style: "margin-top:10px" }, "Aquí verás las reuniones a las que te inviten. Programarlas es para quienes tienen un cargo en el grupo de investigación.") : null,
       h("div", { class: "hint", style: "margin-top:14px" }, "Cada persona invitada recibe la invitación oficial de Google Calendar (Sí / No / Quizás) y un recordatorio por correo un día antes y una hora antes. Quien entra con el correo invitado pasa directo, sin que nadie tenga que aceptarlo."),
       pas.length ? [h("div", { class: "group" }, h("h2", {}, "Pasadas y canceladas (" + pas.length + ")")), h("div", { class: "lista-t" }, pas.map(itemReunion))] : null);
   }
@@ -2383,7 +2383,7 @@
       h("label", {}, "Orden del día o detalle (opcional)"), h("textarea", { name: "desc", maxlength: "5000", style: "min-height:110px" }, r0 ? (r0.descripcion || "") : ""),
       envio ? envio.nodo : null,
       h("div", { class: "hint" }, r0 ? (enFranja() ? "Al guardar, Google avisa el cambio a todos los invitados." : "Fuera del horario de envío: Google avisará el cambio a los invitados a las 6:30 a. m.")
-        : "A la hora de envío la cuenta del semillero crea el evento con enlace de Meet y Google manda las invitaciones (tarda menos de un minuto)."),
+        : "A la hora de envío la cuenta del grupo crea el evento con enlace de Meet y Google manda las invitaciones (tarda menos de un minuto)."),
       h("div", { class: "row", style: "margin-top:16px" }, h("button", { class: "btn nar", type: "submit" }, r0 ? "Guardar cambios" : "Programar reunión"),
         h("a", { class: "btn line", href: r0 ? "#/reunion/" + r0.id : "#/reuniones" }, "Cancelar")));
     pintarChips();
@@ -2401,7 +2401,7 @@
     const e = EST_REU[r.estado] || [r.estado, "gris"], puede = r.mia || ME.es_admin, $msg = h("div");
     const inv = invitadosReu(r.destinos, r.externos, dir), autor = dir.find(p => p.id === r.creado_por);
     const fueraTxt = !enFranja() ? " Como estamos fuera del horario de envío, sale a las 6:30 a. m." : "";
-    const espera = programado(r.enviar_en) && r.estado === "programando" ? null : { programando: "La cuenta del semillero está creando el evento. En menos de un minuto aparece aquí el enlace de Meet y llegan las invitaciones." + fueraTxt,
+    const espera = programado(r.enviar_en) && r.estado === "programando" ? null : { programando: "La cuenta del grupo está creando el evento. En menos de un minuto aparece aquí el enlace de Meet y llegan las invitaciones." + fueraTxt,
       actualizando: "Se están enviando los cambios a los invitados." + fueraTxt, cancelando: "Se está cancelando el evento y avisando a los invitados." + fueraTxt }[r.estado];
     const copiar = r.meet_url ? h("button", { class: "btn sm line", type: "button", onclick: async (ev) => { try { await navigator.clipboard.writeText(r.meet_url); ev.target.textContent = "Copiado ✓"; } catch (x) { prompt("Copia el enlace:", r.meet_url); } } }, "Copiar enlace") : null;
     render(migas,
@@ -2422,7 +2422,7 @@
         h("div", { class: "card" }, h("div", { class: "ct" }, "Programada por"), autor ? personaCard(autor) : h("p", { class: "muted" }, r.autor || "—")),
         h("div", { class: "card" }, h("div", { class: "ct" }, "Invitados · " + [...r.destinos.map(destinoLabel)].join(", ") + " (" + (inv.personas.length + inv.externos.length) + ")"),
           inv.personas.slice(0, 8).map(p => personaCard(p)),
-          inv.personas.length > 8 ? h("p", { class: "small muted" }, "y " + (inv.personas.length - 8) + " más del semillero") : null,
+          inv.personas.length > 8 ? h("p", { class: "small muted" }, "y " + (inv.personas.length - 8) + " más del grupo") : null,
           inv.externos.length ? h("p", { class: "small", style: "margin-top:8px" }, h("b", {}, "Externos: "), inv.externos.join(", ")) : null,
           !inv.personas.length && !inv.externos.length ? h("p", { class: "small muted" }, "Nadie tiene esos cargos en el directorio todavía.") : null)),
       r.descripcion ? h("div", { class: "card" }, h("div", { class: "ct" }, "Orden del día"), h("p", { style: "white-space:pre-wrap;margin:6px 0 0" }, r.descripcion)) : null,

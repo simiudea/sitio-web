@@ -36,7 +36,7 @@
 
 var SUPABASE_URL = 'https://rxtptnjesbvxnqnulgqo.supabase.co';
 var PORTAL = 'https://simiudea.com/miembros/';
-var REMITENTE = 'Semillero de Investigación en Medicina Interna, Universidad de Antioquia';
+var REMITENTE = 'Grupo de Investigación en Medicina Interna, Universidad de Antioquia';
 var ZONA = 'America/Bogota';
 var FRANJA = ['06:30', '19:30']; // horario de envío
 var SITIO = 'https://simiudea.com/';
@@ -225,7 +225,7 @@ function armar_(x) {
     (x.clase !== 'comentario' ? '<h2 style="font-size:18px;color:#066533;margin:12px 0">' + esc_(x.titulo) + '</h2>' : '') +
     cuerpo +
     '<p style="margin:22px 0 6px"><a href="' + enlace + '" style="background:#D9661A;color:#fff;text-decoration:none;padding:11px 18px;border-radius:999px;font-weight:bold">Abrir en el espacio de miembros</a></p>' +
-    '<p style="font-size:12px;color:#5a625c;margin-top:18px">Recibes este correo por tu cargo en el Semillero de Investigación en Medicina Interna (SIMI) de la Universidad de Antioquia. Responde desde el espacio de miembros para que quede registro.</p>' +
+    '<p style="font-size:12px;color:#5a625c;margin-top:18px">Recibes este correo por tu cargo en el Grupo de Investigación en Medicina Interna (SIMI) de la Universidad de Antioquia. Responde desde el espacio de miembros para que quede registro.</p>' +
     '</div></div>';
   var texto = asunto + '\n\n' + intro.replace(/<[^>]+>/g, '') + '\n\n' + (x.descripcion || x.texto || x.resolucion || '') +
               (x.firma ? '\n\n--\n' + String(x.firma).replace(/\[([^\]]+)\]\([^)]*\)/g, '$1') : '') + '\n\nAbrir: ' + enlace;
@@ -440,7 +440,7 @@ function armarRecordatorio_(r) {
     boton +
     '<p style="font-size:13px;color:#5a625c">Entra con el mismo correo al que te llegó la invitación y pasarás directo, sin esperar a que te acepten.</p>' +
     '<p style="margin:16px 0 0;font-size:13px"><a href="' + PORTAL + '#/reunion/' + r.id + '" style="color:#D9661A;font-weight:bold">Ver en el espacio de miembros</a></p>' +
-    '<p style="font-size:12px;color:#5a625c;margin-top:18px">Semillero de Investigación en Medicina Interna (SIMI) · Universidad de Antioquia.</p>' +
+    '<p style="font-size:12px;color:#5a625c;margin-top:18px">Grupo de Investigación en Medicina Interna (SIMI) · Universidad de Antioquia.</p>' +
     '</div></div>';
   var texto = asunto + '\n\n' + r.titulo + '\n' + fechaHora_(r.inicio) + ' (hora de Colombia) · ' + duracion_(r.duracion_min) +
               (r.meet_url ? '\n\nUnirse: ' + r.meet_url : '') + '\n\nVer: ' + PORTAL + '#/reunion/' + r.id;
@@ -474,7 +474,7 @@ function cajaSimi_(titulo, cuerpo) {
   return '<div style="font-family:Arial,Helvetica,sans-serif;color:#1d241f;max-width:560px">' +
     '<div style="background:#066533;color:#fff;padding:14px 18px;border-radius:10px 10px 0 0;font-weight:bold;letter-spacing:.04em">' + titulo + '</div>' +
     '<div style="border:1px solid #dfe8e1;border-top:0;padding:18px;border-radius:0 0 10px 10px">' + cuerpo +
-    '<p style="font-size:12px;color:#5a625c;margin-top:18px">Semillero de Investigación en Medicina Interna (SIMI) · Universidad de Antioquia.</p></div></div>';
+    '<p style="font-size:12px;color:#5a625c;margin-top:18px">Grupo de Investigación en Medicina Interna (SIMI) · Universidad de Antioquia.</p></div></div>';
 }
 
 function armarAvisoCarta_(x) {
@@ -502,11 +502,11 @@ function armarAvisoCarta_(x) {
 
 function armarCarta_(d) {
   var mensaje = d.mensaje_correo ? esc_(d.mensaje_correo)
-    : 'Reciba un cordial saludo. En nombre del Semillero de Investigación en Medicina Interna (SIMI) de la Facultad de Medicina de la Universidad de Antioquia, adjuntamos la carta <b>«' + esc_(d.asunto) + '»</b>.';
+    : 'Reciba un cordial saludo. En nombre del Grupo de Investigación en Medicina Interna (SIMI) de la Facultad de Medicina de la Universidad de Antioquia, adjuntamos la carta <b>«' + esc_(d.asunto) + '»</b>.';
   var html =
     '<div style="background:#f3f8f4;padding:18px 8px">' +
     '<div style="font-family:Georgia,\'Times New Roman\',serif;color:#1d241f;max-width:600px;margin:0 auto;background:#fff;border:1px solid #dfe8e1">' +
-    '<div style="text-align:center;padding:22px 16px 10px"><img src="' + LOGO_MEMBRETE + '" width="250" alt="Semillero de Investigación en Medicina Interna · Facultad de Medicina, Universidad de Antioquia" style="max-width:70%;height:auto"></div>' +
+    '<div style="text-align:center;padding:22px 16px 10px"><img src="' + LOGO_MEMBRETE + '" width="250" alt="Grupo de Investigación en Medicina Interna · Facultad de Medicina, Universidad de Antioquia" style="max-width:70%;height:auto"></div>' +
     '<div style="height:4px;background:#3b864e"></div>' +
     '<div style="padding:24px 28px 8px;font-size:16px;line-height:1.55">' +
     '<p style="margin-top:0">' + mensaje + '</p>' +
@@ -518,13 +518,13 @@ function armarCarta_(d) {
     (d.interno ? '<p style="font-size:14px;color:#5a625c">También la encuentras en el <a href="' + PORTAL + '#/carta/' + d.carta_id + '" style="color:#066533">espacio de miembros</a>.</p>' : '') +
     '<p style="font-size:14px;color:#5a625c">Para responder, escriba a <a href="mailto:' + CORREO_SIMI + '" style="color:#066533">' + CORREO_SIMI + '</a> (responder a este correo también llega allí).</p>' +
     '<p style="margin:22px 0 4px">Atentamente,</p>' +
-    '<p style="margin:0 0 18px"><b>Semillero de Investigación en Medicina Interna (SIMI)</b><br>Facultad de Medicina, Universidad de Antioquia</p>' +
+    '<p style="margin:0 0 18px"><b>Grupo de Investigación en Medicina Interna (SIMI)</b><br>Facultad de Medicina, Universidad de Antioquia</p>' +
     '</div>' +
     '<div style="text-align:center;padding:16px 12px 12px;border-top:1px solid #dfe8e1"><img src="' + LOGO_FRANJA + '" width="420" alt="Universidad de Antioquia · REDSIN · Fundación UdeA · Medicina Interna UdeA" style="max-width:100%;height:auto">' +
     '<div style="font-family:Arial,Helvetica,sans-serif;font-size:12px;color:#3d7a4d;margin-top:8px">' + CORREO_SIMI + ' · instagram @simiudea · <a href="' + SITIO + '" style="color:#3d7a4d">simiudea.com</a><br>Medellín · Antioquia · Colombia</div></div>' +
     '<div style="height:5px;background:#3b864e"></div>' +
     '</div></div>';
-  var texto = (d.mensaje_correo || 'Reciba un cordial saludo. En nombre del Semillero de Investigación en Medicina Interna (SIMI) de la Universidad de Antioquia, adjuntamos la carta «' + d.asunto + '».') +
+  var texto = (d.mensaje_correo || 'Reciba un cordial saludo. En nombre del Grupo de Investigación en Medicina Interna (SIMI) de la Universidad de Antioquia, adjuntamos la carta «' + d.asunto + '».') +
     '\n\nCarta adjunta en PDF: ' + d.asunto + ' (' + (d.consecutivo || '') + ')\n\nPara responder, escriba a ' + CORREO_SIMI +
     '.\n\nAtentamente,\nSemillero de Investigación en Medicina Interna (SIMI)\nFacultad de Medicina, Universidad de Antioquia\n' + SITIO;
   return { asunto: d.asunto, html: html, texto: texto };

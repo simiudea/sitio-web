@@ -1,4 +1,4 @@
-/* SIMI UdeA · Cartas: PDF con el formato de las cartas del semillero (membrete, franja
+/* SIMI UdeA · Cartas: PDF con el formato de las cartas del grupo (membrete, franja
    de logos, barra verde, número de página y bloques de firma) y limpieza de la imagen
    de la firma. Usa pdf-lib (ya está en ckm/certificados). Sin datos: todo lo recibe. */
 (function () {
@@ -6,7 +6,7 @@
   const BASE = new URL("../", document.currentScript ? document.currentScript.src : location.href).href; // raíz del sitio
   const PDFLIB = BASE + "ckm/certificados/pdf-lib.min.js";
   const MESES = ["Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio", "Julio", "Agosto", "Septiembre", "Octubre", "Noviembre", "Diciembre"];
-  const ENTIDAD = "Semillero de Investigación en Medicina Interna\nUniversidad de Antioquia";
+  const ENTIDAD = "Grupo de Investigación en Medicina Interna\nUniversidad de Antioquia";
 
   // Página carta (612 × 792 pt), medidas tomadas de las cartas del SIMI
   const W = 612, H = 792, ML = 85, MR = 529, ANCHO = MR - ML;
@@ -61,7 +61,7 @@
     const L = await cargarLib();
     const { PDFDocument, StandardFonts, rgb, degrees } = L;
     const doc = await PDFDocument.create();
-    doc.setTitle(carta.asunto || "Carta SIMI"); doc.setAuthor("Semillero de Investigación en Medicina Interna (SIMI) · Universidad de Antioquia");
+    doc.setTitle(carta.asunto || "Carta SIMI"); doc.setAuthor("Grupo de Investigación en Medicina Interna (SIMI) · Universidad de Antioquia");
     doc.setCreator("simiudea.com/miembros"); doc.setProducer("SIMI"); doc.setSubject(carta.consecutivo || "");
     const F = { r: await doc.embedFont(StandardFonts.TimesRoman), b: await doc.embedFont(StandardFonts.TimesRomanBold),
       i: await doc.embedFont(StandardFonts.TimesRomanItalic), h: await doc.embedFont(StandardFonts.Helvetica) };

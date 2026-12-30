@@ -9,7 +9,7 @@
   const R = {
     asamblea: {
       titulo: "Asamblea General de Integrantes", nivel: "Dirección",
-      proposito: "Es la máxima instancia de decisión del semillero.",
+      proposito: "Es la máxima instancia de decisión del grupo.",
       composicion: "Todos los integrantes activos, según el registro de la Oficina de Permanencia. Sesiona al inicio y al cierre de cada semestre, y en sesión extraordinaria cuando se convoque.",
       funciones: [
         "Aprobar la estructura organizacional y sus cambios.",
@@ -22,7 +22,7 @@
     },
     "rep-asamblea": {
       titulo: "Representante estudiantil ante la Asamblea", nivel: "Dirección",
-      proposito: "Llevar la voz de los integrantes generales ante la Asamblea y la dirección del semillero.",
+      proposito: "Llevar la voz de los integrantes generales ante la Asamblea y la dirección del grupo.",
       composicion: "Una persona.",
       funciones: ["Recoger las inquietudes y propuestas de los integrantes generales.", "Presentarlas ante la Asamblea y la dirección.", "Convocar reuniones con los integrantes cuando haga falta."],
       asignacion: "Cargo del directorio interno."
@@ -30,12 +30,12 @@
     "coord-general": {
       titulo: "Coordinación General", nivel: "Dirección", cargo: "coord-general",
       depende: "Asamblea General",
-      proposito: "Representar y dirigir el semillero, y responder por su rumbo ante los integrantes, la Facultad y los aliados.",
+      proposito: "Representar y dirigir el grupo de investigación, y responder por su rumbo ante los integrantes, la Facultad y los aliados.",
       composicion: "Una persona. Periodo de un año.",
       funciones: [
         "Representar al SIMI ante la Facultad, la Vicerrectoría de Investigación y los aliados externos.",
         "Definir el plan del semestre con la Vicecoordinación y presentarlo a la Asamblea.",
-        "Firmar los documentos oficiales del semillero.",
+        "Firmar los documentos oficiales del grupo.",
         "Presidir la Asamblea y el Comité de Coordinación.",
         "Aprobar los gastos junto con la Tesorería, y con el Consejo Superior cuando superan el tope acordado.",
         "Designar al jefe de la Oficina de Asuntos Generales, que depende directamente de esta coordinación.",
@@ -48,7 +48,7 @@
     "vice-general": {
       titulo: "Vicecoordinación General", nivel: "Dirección", cargo: "vice-general",
       depende: "Coordinación General",
-      proposito: "Dirigir la operación diaria del semillero: que las oficinas y los comités cumplan el plan.",
+      proposito: "Dirigir la operación diaria del grupo: que las oficinas y los comités cumplan el plan.",
       composicion: "Una persona. Periodo de un año.",
       funciones: [
         "Dirigir las seis oficinas de los dos departamentos del eje operativo.",
@@ -65,10 +65,10 @@
     consejo: {
       titulo: "Consejo Superior", nivel: "Dirección",
       depende: "Asamblea General",
-      proposito: "Llevar la voz de los integrantes a la dirección y compartir con ella las decisiones que afectan a todo el semillero.",
+      proposito: "Llevar la voz de los integrantes a la dirección y compartir con ella las decisiones que afectan a todo el grupo de investigación.",
       composicion: "El coordinador(a) general inmediatamente anterior y al menos dos personas vinculadas, por sorteo o elección, que naturalmente representan a los integrantes de la Asamblea. Periodo de un semestre.",
       funciones: [
-        "Decidir, con la Coordinación y la Vicecoordinación General, los asuntos que afectan a todo el semillero y no requieren Asamblea.",
+        "Decidir, con la Coordinación y la Vicecoordinación General, los asuntos que afectan a todo el grupo de investigación y no requieren Asamblea.",
         "Aprobar los gastos por encima del tope que fije la Tesorería.",
         "Avalar la designación de los jefes de oficina y declarar vacantes.",
         "Resolver los desacuerdos que el Comité de Coordinación no logre resolver.",
@@ -85,7 +85,7 @@
       funciones: [
         "Participar con voz y voto en las sesiones y decisiones del Consejo Superior.",
         "Acompañar el empalme de la Coordinación General entrante y responder sus consultas sobre el periodo anterior.",
-        "Dar contexto histórico sobre compromisos, aliados y decisiones previas del semillero.",
+        "Dar contexto histórico sobre compromisos, aliados y decisiones previas del grupo.",
         "Revisar, con el resto del Consejo, el informe de gestión y el informe financiero antes de la Asamblea."
       ],
       trabaja: "Consejo Superior, Coordinación General, Vicecoordinación General.",
@@ -93,7 +93,7 @@
     },
     "docente-tutor": {
       titulo: "Docente tutor", nivel: "Asesoría",
-      proposito: "Dar acompañamiento académico y metodológico al semillero.",
+      proposito: "Dar acompañamiento académico y metodológico al grupo.",
       composicion: "Un(a) profesor(a) del Departamento de Medicina Interna.",
       funciones: [
         "Asesorar los proyectos de investigación y las actividades académicas.",
@@ -105,7 +105,7 @@
     "of-asuntos-generales": {
       titulo: "Oficina de Asuntos Generales", nivel: "Oficina", cargo: "of-asuntos-generales",
       depende: "Coordinación General",
-      proposito: "Llevar la secretaría del semillero para que cada reunión y cada compromiso quede convocado, registrado y con seguimiento.",
+      proposito: "Llevar la secretaría del grupo para que cada reunión y cada compromiso quede convocado, registrado y con seguimiento.",
       funciones: [
         "Convocar las reuniones de dirección, del Comité de Coordinación, del Consejo Superior y de la Asamblea, con su orden del día.",
         "Redactar las actas y enviarlas a los asistentes en máximo 48 horas, con compromisos, responsables y fechas.",
@@ -124,19 +124,19 @@
     "dep-transparencia": {
       titulo: "Departamento de Transparencia y Trazabilidad", nivel: "Departamento",
       depende: "Vicecoordinación General",
-      proposito: "Que todo lo que hace el semillero quede medido, con soporte y respaldado ante terceros: informes, finanzas y relaciones externas. Es la base para rendir cuentas y pedir apoyos.",
+      proposito: "Que todo lo que hace el grupo de investigación quede medido, con soporte y respaldado ante terceros: informes, finanzas y relaciones externas. Es la base para rendir cuentas y pedir apoyos.",
       hijos: ["of-informes", "of-tesoreria", "of-relaciones-externas"]
     },
     "dep-crecimiento": {
       titulo: "Departamento de Crecimiento Semillerista", nivel: "Departamento",
       depende: "Vicecoordinación General",
-      proposito: "Que el semillero crezca y se sostenga en el tiempo: atraer, acompañar y retener integrantes, guardar la memoria institucional y articular el trabajo de los comités.",
+      proposito: "Que el grupo de investigación crezca y se sostenga en el tiempo: atraer, acompañar y retener integrantes, guardar la memoria institucional y articular el trabajo de los comités.",
       hijos: ["of-permanencia", "of-gestion-documental", "of-asuntos-comites"]
     },
     "of-informes": {
       titulo: "Oficina de Informes a la Vicecoordinación", nivel: "Oficina", cargo: "of-informes", padre: "dep-transparencia",
       depende: "Vicecoordinación General · Departamento de Transparencia y Trazabilidad",
-      proposito: "Convertir la actividad del semillero en datos e informes verificables, para decidir con información y rendir cuentas.",
+      proposito: "Convertir la actividad del grupo en datos e informes verificables, para decidir con información y rendir cuentas.",
       funciones: [
         "Definir con la Vicecoordinación, al inicio del semestre, los indicadores de seguimiento (actividades, asistencia, productos, publicaciones, ejecución del presupuesto).",
         "Recoger cada mes los reportes de las oficinas y, por medio de Asuntos de Comités, el avance de los comités.",
@@ -151,7 +151,7 @@
     "of-tesoreria": {
       titulo: "Oficina de Tesorería", nivel: "Oficina", cargo: "of-tesoreria", padre: "dep-transparencia",
       depende: "Vicecoordinación General · Departamento de Transparencia y Trazabilidad",
-      proposito: "Manejar los recursos del semillero con soporte y transparencia total.",
+      proposito: "Manejar los recursos del grupo con soporte y transparencia total.",
       funciones: [
         "Elaborar el presupuesto del semestre y el de cada evento, y presentarlo para aprobación.",
         "Registrar cada ingreso y cada gasto, en dinero o en especie, con su soporte.",
@@ -168,7 +168,7 @@
     "of-relaciones-externas": {
       titulo: "Oficina de Relaciones Externas", nivel: "Oficina", cargo: "of-relaciones-externas", padre: "dep-transparencia",
       depende: "Vicecoordinación General · Departamento de Transparencia y Trazabilidad",
-      proposito: "Cuidar y ampliar la red de aliados del semillero dentro y fuera de la Universidad.",
+      proposito: "Cuidar y ampliar la red de aliados del grupo dentro y fuera de la Universidad.",
       funciones: [
         "Mantener el directorio de aliados y contactos: asociaciones, grupos y redes académicas, otros semilleros, docentes y ponentes.",
         "Redactar la correspondencia institucional externa (invitaciones, solicitudes, agradecimientos) para la firma de la Coordinación General.",
@@ -184,7 +184,7 @@
     "of-permanencia": {
       titulo: "Oficina de Permanencia", nivel: "Oficina", cargo: "of-permanencia", padre: "dep-crecimiento",
       depende: "Vicecoordinación General · Departamento de Crecimiento Semillerista",
-      proposito: "Que quien entra al semillero se quede, participe y crezca dentro de él.",
+      proposito: "Que quien entra al grupo se quede, participe y crezca dentro de él.",
       funciones: [
         "Organizar la convocatoria de nuevos integrantes y su inducción (qué es el SIMI, su estructura y sus normas).",
         "Mantener la base de datos de integrantes y los perfiles de este espacio de miembros.",
@@ -200,14 +200,14 @@
     "of-gestion-documental": {
       titulo: "Oficina de Gestión Documental", nivel: "Oficina", cargo: "of-gestion-documental", padre: "dep-crecimiento",
       depende: "Vicecoordinación General · Departamento de Crecimiento Semillerista",
-      proposito: "Ser la memoria institucional del semillero: que nada se pierda con el cambio de semestre.",
+      proposito: "Ser la memoria institucional del grupo: que nada se pierda con el cambio de semestre.",
       funciones: [
-        "Organizar el Drive del semillero: estructura de carpetas, permisos y un índice actualizado.",
+        "Organizar el Drive del grupo: estructura de carpetas, permisos y un índice actualizado.",
         "Mantener las plantillas y formatos oficiales (actas, cartas, informes, certificados) con la identidad visual del SIMI.",
         "Controlar las versiones de los documentos oficiales.",
-        "Archivar actas, informes, soportes financieros, certificados y productos del semillero.",
+        "Archivar actas, informes, soportes financieros, certificados y productos del grupo.",
         "Armar los expedientes de empalme de cada cargo al final del periodo.",
-        "Apoyar el registro y la actualización del semillero ante la Vicerrectoría de Investigación.",
+        "Apoyar el registro y la actualización del grupo ante la Vicerrectoría de Investigación.",
         "Guardar la memoria histórica: eventos, fotos y productos."
       ],
       entregables: "Drive ordenado con índice; inventario documental semestral; plantillas vigentes; expedientes de empalme.",
@@ -235,15 +235,15 @@
   // ---------- comités ----------
   const COMITES = [
     { k: "comite-academico", pref: "academico", titulo: "Comité Académico",
-      proposito: "Formar al semillero: sesiones académicas, clubes de revista, talleres, casos clínicos y el frente académico de los eventos (p. ej., el Simposio CKM).",
+      proposito: "Formar al grupo: sesiones académicas, clubes de revista, talleres, casos clínicos y el frente académico de los eventos (p. ej., el Simposio CKM).",
       entregables: "Agenda académica del semestre; programa académico de los eventos.",
       lineas: ["Agenda semanal", "Enfoque del mes", "Semana de la Medicina Interna", "Simposio CKM", "Talleres"] },
     { k: "comite-investigacion", pref: "investigacion", titulo: "Comité de Investigación",
-      proposito: "Producir ciencia desde el semillero: el proyecto 2027-1 (revisión sistemática), protocolos, registro en PROSPERO, formación metodológica y presentación de trabajos.",
+      proposito: "Producir ciencia desde el grupo de investigación: el proyecto 2027-1 (revisión sistemática), protocolos, registro en PROSPERO, formación metodológica y presentación de trabajos.",
       entregables: "Protocolo registrado; avance del proyecto; productos presentados o sometidos.",
       lineas: [] },
     { k: "comite-comunicaciones", pref: "redes", titulo: "Comité de Comunicaciones",
-      proposito: "Comunicar lo que hace el semillero: Instagram, sitio web simiudea.com, identidad visual, WhatsApp y difusión de las actividades.",
+      proposito: "Comunicar lo que hace el grupo de investigación: Instagram, sitio web simiudea.com, identidad visual, WhatsApp y difusión de las actividades.",
       entregables: "Parrilla de contenidos; sitio web actualizado; métricas de alcance.",
       lineas: ["Instagram", "Sitio web", "Diseño", "WhatsApp"] }
   ];
@@ -252,23 +252,23 @@
   R["of-perlas-clinicas"] = {
     titulo: "Oficina de Perlas Clínicas", nivel: "Oficina", cargo: "of-perlas-clinicas", padre: "comite-academico",
     depende: "Comité Académico",
-    proposito: "Articular al SIMI con Perlas Clínicas, el proyecto pedagógico de la Facultad de Medicina de la Universidad de Antioquia (perlasclinicas.medicinaudea.co), para que el semillero aporte, aproveche y difunda contenidos de medicina interna con respaldo institucional.",
+    proposito: "Articular al SIMI con Perlas Clínicas, el proyecto pedagógico de la Facultad de Medicina de la Universidad de Antioquia (perlasclinicas.medicinaudea.co), para que el grupo de investigación aporte, aproveche y difunda contenidos de medicina interna con respaldo institucional.",
     composicion: "Una persona. Periodo de un año.",
     funciones: [
       "Establecer y mantener el contacto con el equipo de Perlas Clínicas de la Facultad, y proponerle un plan de trabajo conjunto (alcance, formatos, revisión y créditos), con el aval de la Coordinación General.",
-      "Proponer, con la coordinación del Comité Académico, temas y casos de medicina interna que el semillero pueda aportar a Perlas Clínicas en sus formatos (artículos, videos y pódcast).",
+      "Proponer, con la coordinación del Comité Académico, temas y casos de medicina interna que el grupo de investigación pueda aportar a Perlas Clínicas en sus formatos (artículos, videos y pódcast).",
       "Acompañar la preparación de esos contenidos según el principio de Perlas Clínicas: información concreta, sencilla, confiable y significativa, con fuente citada y revisión docente.",
-      "Llevar al semillero el material de Perlas Clínicas como apoyo para sesiones académicas, clubes de revista y casos clínicos.",
+      "Llevar al grupo el material de Perlas Clínicas como apoyo para sesiones académicas, clubes de revista y casos clínicos.",
       "Coordinar con el Comité de Comunicaciones la difusión de las perlas en las que participe el SIMI.",
-      "Registrar cada producto publicado con su enlace del Repositorio Institucional UdeA, para que cuente como divulgación pública de la ciencia en los informes del semillero y en el CvLAC de sus autores."
+      "Registrar cada producto publicado con su enlace del Repositorio Institucional UdeA, para que cuente como divulgación pública de la ciencia en los informes del grupo y en el CvLAC de sus autores."
     ],
     entregables: "Propuesta de articulación con Perlas Clínicas (primer mes del periodo); calendario conjunto de contenidos; registro de productos publicados con su enlace; informe semestral a la Oficina de Informes.",
     trabaja: "Comité Académico, docente tutor, Relaciones Externas, Comité de Comunicaciones, Informes, Gestión Documental.",
     justificacion: "Perlas Clínicas nació en la medicina interna, como el blog del profesor Julián Ramírez, y hoy es un proyecto de la Facultad dirigido a estudiantes y médicos, que publica en el Repositorio Institucional UdeA. Articularnos con él le da al SIMI respaldo institucional, visibilidad y productos de apropiación social del conocimiento verificables.",
     objetivos: [
       "Formalizar la articulación del SIMI con Perlas Clínicas de la Facultad de Medicina.",
-      "Que integrantes del semillero participen en contenidos publicados por Perlas Clínicas.",
-      "Aprovechar el material de Perlas Clínicas en la formación del semillero."
+      "Que integrantes del grupo participen en contenidos publicados por Perlas Clínicas.",
+      "Aprovechar el material de Perlas Clínicas en la formación del grupo."
     ],
     responsabilidades: [
       "No comprometer al SIMI con terceros sin el aval de la Coordinación General; la correspondencia formal sale por Relaciones Externas.",
@@ -329,7 +329,7 @@
         "Liderar la línea de trabajo que le asigne la coordinación y responder por sus entregas.",
         "Proponer actividades y mejoras para su línea.",
         "Reportar su avance a la coordinación del comité.",
-        "Apoyar las demás líneas del comité y los eventos del semillero cuando se requiera."
+        "Apoyar las demás líneas del comité y los eventos del grupo cuando se requiera."
       ],
       entregables: "Los productos de su línea de trabajo, en las fechas del plan del comité.",
       trabaja: "Coordinación y vicecoordinación del comité; otros comités según la actividad.",
@@ -341,18 +341,18 @@
   // ---------- justificación, objetivos y responsabilidades de cada rol ----------
   const EXTRA = {
     asamblea: {
-      justificacion: "El semillero es de sus integrantes. Las decisiones de fondo (estructura, plan, quién dirige) deben tener la legitimidad que solo da la participación de todos.",
-      objetivos: ["Garantizar que las decisiones de fondo del semillero sean colectivas.", "Exigir rendición de cuentas a la dirección cada semestre.", "Renovar los cargos de manera ordenada y transparente."],
+      justificacion: "El grupo de investigación es de sus integrantes. Las decisiones de fondo (estructura, plan, quién dirige) deben tener la legitimidad que solo da la participación de todos.",
+      objetivos: ["Garantizar que las decisiones de fondo del grupo sean colectivas.", "Exigir rendición de cuentas a la dirección cada semestre.", "Renovar los cargos de manera ordenada y transparente."],
       responsabilidades: ["Asistir a las sesiones de inicio y cierre de semestre.", "Leer el plan y los informes antes de votarlos.", "Votar de forma informada y respetar las decisiones de la mayoría.", "Participar en el sorteo del Consejo Superior cuando corresponda."]
     },
     "coord-general": {
-      justificacion: "Un semillero que crece necesita una cabeza visible que responda ante la Facultad y los aliados, firme en su nombre y mantenga el rumbo entre semestres.",
-      objetivos: ["Que el SIMI cumpla su plan del semestre.", "Mantener y ampliar el respaldo institucional del semillero.", "Asegurar un relevo ordenado y documentado."],
+      justificacion: "Un grupo de investigación que crece necesita una cabeza visible que responda ante la Facultad y los aliados, firme en su nombre y mantenga el rumbo entre semestres.",
+      objetivos: ["Que el SIMI cumpla su plan del semestre.", "Mantener y ampliar el respaldo institucional del grupo.", "Asegurar un relevo ordenado y documentado."],
       responsabilidades: ["Responder ante la Asamblea por la gestión del semestre.", "Firmar solo documentos revisados y con soporte.", "Asistir a la reunión semanal de dirección y al Comité de Coordinación.", "Consultar al Consejo Superior las decisiones que le corresponden.", "Entregar acta de empalme y archivos al terminar el periodo."]
     },
     "vice-general": {
       justificacion: "Separar la representación (Coordinación) de la operación diaria (Vicecoordinación) evita que todo recaiga en una sola persona y forma a quien asumirá la coordinación.",
-      objetivos: ["Que oficinas y comités cumplan sus compromisos a tiempo.", "Detectar retrasos y resolverlos antes de que afecten al semillero.", "Prepararse para asumir la Coordinación General."],
+      objetivos: ["Que oficinas y comités cumplan sus compromisos a tiempo.", "Detectar retrasos y resolverlos antes de que afecten al grupo.", "Prepararse para asumir la Coordinación General."],
       responsabilidades: ["Revisar cada mes el reporte de la Oficina de Informes.", "Hacer seguimiento a los jefes de oficina y, por medio de Asuntos de Comités, a los comités.", "Reemplazar a la Coordinación cuando falte.", "Designar oficinas solo entre los postulados y con el aval del Consejo Superior.", "Entregar acta de empalme al terminar el periodo."]
     },
     consejo: {
@@ -361,25 +361,25 @@
       responsabilidades: ["Asistir a las sesiones del Consejo Superior y decidir con independencia.", "Revisar el informe de gestión y el financiero antes de la Asamblea.", "Declarar cualquier conflicto de interés y abstenerse cuando lo haya.", "Guardar reserva sobre los asuntos que lo requieran."]
     },
     "docente-tutor": {
-      justificacion: "La Vicerrectoría de Investigación y la Facultad esperan que un semillero tenga acompañamiento docente; además, la experiencia de un profesor mejora la calidad de los proyectos.",
-      objetivos: ["Elevar la calidad académica y metodológica de los proyectos.", "Dar respaldo institucional al semillero."],
+      justificacion: "La Vicerrectoría de Investigación y la Facultad esperan que un grupo de investigación tenga acompañamiento docente; además, la experiencia de un profesor mejora la calidad de los proyectos.",
+      objetivos: ["Elevar la calidad académica y metodológica de los proyectos.", "Dar respaldo institucional al grupo."],
       responsabilidades: ["Revisar los proyectos y productos que se le presenten.", "Avalar ante la Facultad los proyectos e informes que cumplan los estándares."]
     },
     "of-asuntos-generales": {
       justificacion: "Sin actas ni convocatorias claras, los compromisos se olvidan y las reuniones se repiten. Esta oficina le da orden y memoria al día a día de la dirección.",
-      objetivos: ["Que toda reunión tenga convocatoria, orden del día y acta.", "Que ningún mensaje al correo del semillero quede sin respuesta.", "Que los compromisos tengan responsable y fecha."],
-      responsabilidades: ["Enviar las actas en máximo 48 horas.", "Revisar el correo del semillero al menos tres veces por semana.", "Mantener actualizado el calendario del semestre.", "Entregar las actas a Gestión Documental."]
+      objetivos: ["Que toda reunión tenga convocatoria, orden del día y acta.", "Que ningún mensaje al correo del grupo quede sin respuesta.", "Que los compromisos tengan responsable y fecha."],
+      responsabilidades: ["Enviar las actas en máximo 48 horas.", "Revisar el correo del grupo al menos tres veces por semana.", "Mantener actualizado el calendario del semestre.", "Entregar las actas a Gestión Documental."]
     },
     "dep-transparencia": {
-      justificacion: "Para pedir apoyos y recibir patrocinios, el semillero debe demostrar qué hace y cómo usa los recursos. Este departamento reúne las oficinas que generan esa evidencia.",
-      objetivos: ["Medir la actividad del semillero con indicadores claros.", "Manejar los recursos con soporte total.", "Cuidar la relación con aliados y patrocinadores."]
+      justificacion: "Para pedir apoyos y recibir patrocinios, el grupo de investigación debe demostrar qué hace y cómo usa los recursos. Este departamento reúne las oficinas que generan esa evidencia.",
+      objetivos: ["Medir la actividad del grupo con indicadores claros.", "Manejar los recursos con soporte total.", "Cuidar la relación con aliados y patrocinadores."]
     },
     "dep-crecimiento": {
-      justificacion: "Un semillero se debilita cuando sus integrantes se van, cuando pierde sus documentos o cuando sus comités trabajan aislados. Este departamento protege su continuidad.",
-      objetivos: ["Atraer y retener integrantes comprometidos.", "Conservar la memoria institucional del semillero.", "Que los comités trabajen coordinados."]
+      justificacion: "Un grupo de investigación se debilita cuando sus integrantes se van, cuando pierde sus documentos o cuando sus comités trabajan aislados. Este departamento protege su continuidad.",
+      objetivos: ["Atraer y retener integrantes comprometidos.", "Conservar la memoria institucional del grupo.", "Que los comités trabajen coordinados."]
     },
     "of-informes": {
-      justificacion: "Lo que no se mide no se puede mejorar ni demostrar. Esta oficina convierte el trabajo del semillero en evidencia para decidir y para rendir cuentas.",
+      justificacion: "Lo que no se mide no se puede mejorar ni demostrar. Esta oficina convierte el trabajo del grupo en evidencia para decidir y para rendir cuentas.",
       objetivos: ["Contar con un tablero de seguimiento actualizado cada mes.", "Alertar a tiempo sobre retrasos.", "Tener listo el informe semestral antes de la Asamblea de cierre."],
       responsabilidades: ["Entregar el informe mensual la primera semana de cada mes.", "Verificar los datos con sus fuentes antes de reportarlos.", "Entregar el borrador del informe semestral dos semanas antes de la Asamblea."]
     },
@@ -390,7 +390,7 @@
     },
     "of-relaciones-externas": {
       justificacion: "Buena parte del crecimiento del SIMI viene de sus aliados. Concentrar esa relación en una oficina evita perder contactos y compromisos con cada cambio de semestre.",
-      objetivos: ["Mantener activa la red de aliados del semillero.", "Conseguir patrocinios, avales e invitados para las actividades.", "Cumplir y agradecer cada compromiso con terceros."],
+      objetivos: ["Mantener activa la red de aliados del grupo.", "Conseguir patrocinios, avales e invitados para las actividades.", "Cumplir y agradecer cada compromiso con terceros."],
       responsabilidades: ["Mantener actualizado el directorio de aliados.", "Enviar la correspondencia externa solo con la firma de la Coordinación General.", "Entregar a Tesorería cada patrocinio conseguido.", "Enviar agradecimientos y certificados después de cada evento."]
     },
     "of-permanencia": {
@@ -399,7 +399,7 @@
       responsabilidades: ["Registrar la asistencia de cada actividad.", "Contactar a quien falte a varias actividades seguidas.", "Mantener al día los perfiles del espacio de miembros.", "Tratar los datos personales de los integrantes con reserva."]
     },
     "of-gestion-documental": {
-      justificacion: "Cada semestre el semillero rehace documentos que ya existían. Un archivo ordenado ahorra trabajo, sostiene los informes y facilita el empalme.",
+      justificacion: "Cada semestre el grupo de investigación rehace documentos que ya existían. Un archivo ordenado ahorra trabajo, sostiene los informes y facilita el empalme.",
       objetivos: ["Que cualquier documento oficial se encuentre en menos de cinco minutos.", "Usar siempre plantillas con la identidad del SIMI.", "Que cada cargo entregue su expediente de empalme."],
       responsabilidades: ["Archivar actas, informes y soportes que reciba en la misma semana.", "Mantener el índice del Drive y los permisos correctos.", "Hacer el inventario documental cada semestre."]
     },
@@ -410,16 +410,16 @@
     }
   };
   const EXTRA_COMITE = {
-    "comite-academico": { justificacion: "La formación es la razón de ser del semillero: aquí los integrantes aprenden medicina interna más allá del currículo.", objetivos: ["Ofrecer una agenda académica continua durante el semestre.", "Dar a los integrantes espacios para enseñar y presentar.", "Garantizar la calidad académica de los eventos del SIMI."] },
-    "comite-investigacion": { justificacion: "Un semillero de investigación debe producir investigación. Este comité convierte el interés de los integrantes en proyectos y productos.", objetivos: ["Desarrollar el proyecto de investigación del semestre.", "Formar a los integrantes en metodología.", "Presentar o publicar productos del semillero."] },
-    "comite-comunicaciones": { justificacion: "Lo que el semillero hace solo suma si se conoce. Este comité cuida la imagen del SIMI y lleva sus actividades a la comunidad.", objetivos: ["Difundir a tiempo cada actividad del semillero.", "Mantener una identidad visual coherente.", "Hacer crecer la audiencia del SIMI en redes y en el sitio web."] }
+    "comite-academico": { justificacion: "La formación es la razón de ser del grupo: aquí los integrantes aprenden medicina interna más allá del currículo.", objetivos: ["Ofrecer una agenda académica continua durante el semestre.", "Dar a los integrantes espacios para enseñar y presentar.", "Garantizar la calidad académica de los eventos del SIMI."] },
+    "comite-investigacion": { justificacion: "Un grupo de investigación debe producir investigación. Este comité convierte el interés de los integrantes en proyectos y productos.", objetivos: ["Desarrollar el proyecto de investigación del semestre.", "Formar a los integrantes en metodología.", "Presentar o publicar productos del grupo."] },
+    "comite-comunicaciones": { justificacion: "Lo que el grupo de investigación hace solo suma si se conoce. Este comité cuida la imagen del SIMI y lleva sus actividades a la comunidad.", objetivos: ["Difundir a tiempo cada actividad del grupo.", "Mantener una identidad visual coherente.", "Hacer crecer la audiencia del SIMI en redes y en el sitio web."] }
   };
   Object.keys(EXTRA).forEach(k => Object.assign(R[k], EXTRA[k]));
   R["comite-academico"].hijos.push("of-perlas-clinicas");
   Object.keys(EXTRA_COMITE).forEach(k => Object.assign(R[k], EXTRA_COMITE[k]));
   ["academico", "investigacion", "redes"].forEach(p => {
     Object.assign(R[p + "-coord"], {
-      justificacion: "Cada comité necesita una persona que planee, reparta el trabajo y responda por los resultados ante el resto del semillero.",
+      justificacion: "Cada comité necesita una persona que planee, reparta el trabajo y responda por los resultados ante el resto del grupo.",
       objetivos: ["Que el comité cumpla su plan del semestre.", "Que cada delegado tenga una línea clara y apoyo para cumplirla."],
       responsabilidades: ["Entregar el plan de trabajo al inicio del semestre.", "Reportar el avance cada quince días.", "Asistir al Comité de Coordinación.", "Entregar acta de empalme al terminar el periodo."]
     });
@@ -436,12 +436,12 @@
   });
 
   Object.assign(R["dep-transparencia"], {
-    funciones: ["Reunir en un solo frente la medición (Informes), los recursos (Tesorería) y los aliados (Relaciones Externas).", "Preparar la evidencia que el semillero necesita para rendir cuentas y pedir apoyos.", "Cruzar la información de sus tres oficinas antes de cada informe a la Asamblea."],
+    funciones: ["Reunir en un solo frente la medición (Informes), los recursos (Tesorería) y los aliados (Relaciones Externas).", "Preparar la evidencia que el grupo de investigación necesita para rendir cuentas y pedir apoyos.", "Cruzar la información de sus tres oficinas antes de cada informe a la Asamblea."],
     responsabilidades: ["Que sus oficinas compartan la información entre sí sin demoras.", "Que todo dato financiero o de gestión tenga soporte verificable."],
     composicion: "Agrupa tres oficinas, cada una con su jefe. No tiene un cargo propio: responde a la Vicecoordinación General."
   });
   Object.assign(R["dep-crecimiento"], {
-    funciones: ["Reunir en un solo frente a los integrantes (Permanencia), la memoria (Gestión Documental) y la articulación de comités (Asuntos de Comités).", "Cuidar que el semillero crezca sin perder lo que ya construyó.", "Detectar a tiempo la sobrecarga o el abandono de integrantes."],
+    funciones: ["Reunir en un solo frente a los integrantes (Permanencia), la memoria (Gestión Documental) y la articulación de comités (Asuntos de Comités).", "Cuidar que el grupo de investigación crezca sin perder lo que ya construyó.", "Detectar a tiempo la sobrecarga o el abandono de integrantes."],
     responsabilidades: ["Que sus oficinas compartan la información entre sí sin demoras.", "Que cada integrante nuevo reciba inducción y tenga un lugar en un comité."],
     composicion: "Agrupa tres oficinas, cada una con su jefe. No tiene un cargo propio: responde a la Vicecoordinación General."
   });
