@@ -861,3 +861,31 @@ Importación lista: {0} nuevos y {1} completados.	Import complete: {0} new and {
 Correo confirmado	Email confirmed
 Para terminar, escribe la contraseña con la que vas a entrar. Puede ser la misma que acabas de crear.	To finish, type the password you will sign in with. It can be the one you just created.
 Ese enlace ya se usó o venció. Si ya confirmaste tu correo, inicia sesión; si no, pide otro en «Primer ingreso» o en «¿Olvidaste tu contraseña?».	That link has already been used or has expired. If you have already confirmed your email, sign in; otherwise request another one under “First login” or “Forgot your password?”.
+
+# ---------- Correo @simiudea.com: reenvíos y remitentes por cargo (31 dic 2026) ----------
+Reenvío de correos	Email forwarding
+Remitentes por cargo	Senders by position
+Con qué dirección sale cada correo que envías desde el sitio, según tu cargo.	Which address each email you send from the site comes from, based on your position.
+A qué correo llega cada dirección (gestiondocumental@, tesoreria@…). Cámbialo aquí cuando rote el equipo.	Where each address delivers (gestiondocumental@, tesoreria@…). Change it here when the team rotates.
+Cambiar destinos	Change recipients
+Borrar	Delete
+Guardar	Save
+Cancelar	Cancel
++ Otro destino	+ Another recipient
++ Nueva dirección	+ New address
+Nueva dirección	New address
+Se reenvía a	Forwards to
+Crear reenvío	Create forwarding
+Leer de nuevo desde ImprovMX	Reload from ImprovMX
+Direcciones del sitio sin reenvío	Site addresses without forwarding
+siempre (archivo)	always (archive)
+Activo	Active
+Aplicando…	Applying…
+Se está borrando…	Deleting…
+No se pudo aplicar	Could not be applied
+Tú envías desde	You send from
+Cuando envía desde el sitio, sale desde	When sending from the site, it comes from
+Dirección propia activa	Own address active
+Sin persona asignada.	No one assigned.
+Dejar de usarla como remitente	Stop using it as sender
+Enviar desde	Send from

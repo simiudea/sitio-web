@@ -36,7 +36,7 @@
 
 var SUPABASE_URL = 'https://rxtptnjesbvxnqnulgqo.supabase.co';
 var PORTAL = 'https://simiudea.com/miembros/';
-var REMITENTE = 'Grupo de Investigación en Medicina Interna, Universidad de Antioquia';
+var REMITENTE = 'GRUPO DE INVESTIGACIÓN MEDICINA INTERNA'; // nombre visible del remitente
 var ZONA = 'America/Bogota';
 var FRANJA = ['06:30', '19:30']; // horario de envío
 var SITIO = 'https://simiudea.com/';
@@ -526,7 +526,7 @@ function armarCarta_(d) {
     '</div></div>';
   var texto = (d.mensaje_correo || 'Reciba un cordial saludo. En nombre del Grupo de Investigación en Medicina Interna · SIMI de la Universidad de Antioquia, adjuntamos la carta «' + d.asunto + '».') +
     '\n\nCarta adjunta en PDF: ' + d.asunto + ' (' + (d.consecutivo || '') + ')\n\nPara responder, escriba a ' + CORREO_SIMI +
-    '.\n\nAtentamente,\nSemillero de Investigación en Medicina Interna (SIMI)\nFacultad de Medicina, Universidad de Antioquia\n' + SITIO;
+    '.\n\nAtentamente,\nGrupo de Investigación en Medicina Interna · SIMI\nFacultad de Medicina, Universidad de Antioquia\n' + SITIO;
   return { asunto: d.asunto, html: html, texto: texto };
 }
 
@@ -617,13 +617,13 @@ function procesarReenvios_() {
   var p = rpc_('reenvio_pendientes') || {};
   var cambios = p.cambios || [];
   if (!improvmxClave_()) {
-    if (p.leer) rpc_('reenvio_sincronizar', { p_dominio: dominioPropio_(), p_lista: null, p_error: 'Falta la clave IMPROVMX_API_KEY en las Propiedades del script.' });
+    if (p.leer) rpc_('reenvio_sincronizar', { p_dominio: dominioPropio_(), p_lista: null, p_error: 'Falta la clave IMPROVMX_API_KEY en las Propiedades del script.', p_archivo: CORREO_SIMI });
     return;
   }
   var lista = null;
   if (cambios.length || p.leer) {
     try { lista = improvmxLista_(); }
-    catch (e) { rpc_('reenvio_sincronizar', { p_dominio: dominioPropio_(), p_lista: null, p_error: String(e.message).slice(0, 300) }); return; }
+    catch (e) { rpc_('reenvio_sincronizar', { p_dominio: dominioPropio_(), p_lista: null, p_error: String(e.message).slice(0, 300), p_archivo: CORREO_SIMI }); return; }
   }
   cambios.forEach(function (c) {
     var actual = lista.filter(function (a) { return a.alias === c.alias; })[0];
@@ -644,5 +644,5 @@ function procesarReenvios_() {
     }
   });
   if (cambios.length) { try { lista = improvmxLista_(); } catch (e) { lista = null; } }
-  if (lista) rpc_('reenvio_sincronizar', { p_dominio: dominioPropio_(), p_lista: lista, p_error: null });
+  if (lista) rpc_('reenvio_sincronizar', { p_dominio: dominioPropio_(), p_lista: lista, p_error: null, p_archivo: CORREO_SIMI });
 }

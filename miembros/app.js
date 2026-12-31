@@ -236,6 +236,7 @@
     if (a === "directorio") return viewDirectorio();
     if (a === "buzones" && ME.es_admin) return viewBuzones();
     if (a === "reenvios" && ME.es_admin) return viewReenvios();
+    if (a === "remitentes") return viewRemitentes();
     if (a === "perfil") return viewPerfil();
     if (a === "bandeja") return b === "nueva" ? viewNuevaTarea() : viewBandeja(b);
     if (a === "tarea" && b) return viewTarea(decodeURIComponent(b));
@@ -1009,9 +1010,11 @@
     clearTimeout(REENV_TIMER);
     render(loading());
     const $estado = h("div"), $lista = h("div"), $nueva = h("div"), $msg = h("div");
-    let dominio = "", datos = null;
+    let dominio = "", archivo = "", datos = null;
+    const chipArchivo = () => archivo ? h("span", { class: "chip fija", title: "Copia de archivo: va siempre y no se quita", style: "word-break:break-all;background:#f3f8f4" }, "🔒 " + archivo) : null;
     const dirDe = a => a === "*" ? "Cualquier otra dirección @" + dominio : a + "@" + dominio;
-    const editorDestinos = (inicial, alGuardar, alCancelar, conAlias) => {
+    const editorDestinos = (inicial, alGuardar, alCancelar, conAlias, aliasIni) => {
+      inicial = (inicial || []).filter(d => d !== archivo);
       const $filas = h("div");
       const fila = v => {
         const inp = h("input", { type: "email", value: v || "", placeholder: "correo@ejemplo.com", style: "flex:1;min-width:0" });
@@ -1020,15 +1023,17 @@
         return f;
       };
       (inicial.length ? inicial : [""]).forEach(v => $filas.append(fila(v)));
-      const alias = conAlias ? h("input", { type: "text", placeholder: "p. ej. tesoreria", style: "flex:1;min-width:0", autocapitalize: "off" }) : null;
+      const alias = conAlias ? h("input", { type: "text", placeholder: "p. ej. tesoreria", value: aliasIni || "", style: "flex:1;min-width:0", autocapitalize: "off" }) : null;
       const $m = h("div");
       return h("div", { class: "card", style: "margin-top:12px;background:#fafafa;text-align:left" },
         conAlias ? [h("label", { style: "margin-top:0" }, "Nueva dirección"),
           h("div", { class: "row", style: "gap:6px;flex-wrap:nowrap;align-items:center" }, alias, h("span", { class: "muted" }, "@" + dominio)),
           h("p", { class: "small muted", style: "margin:4px 0 0" }, "Sin tildes ni espacios. Escribe * para recibir todo lo que llegue a direcciones que no existan.")] : null,
-        h("label", { style: conAlias ? "" : "margin-top:0" }, "Se reenvía a"), $filas,
+        h("label", { style: conAlias ? "" : "margin-top:0" }, "Se reenvía a"),
+        archivo ? h("div", { class: "chips", style: "justify-content:flex-start;margin:6px 0 0" }, chipArchivo(), h("span", { class: "small muted", style: "align-self:center" }, "siempre (archivo)")) : null,
+        $filas,
         h("button", { class: "btn sm line", type: "button", style: "margin-top:8px", onclick: () => $filas.append(fila("")) }, "+ Otro destino"),
-        h("p", { class: "small muted", style: "margin:8px 0 0" }, "Llega una copia a cada destino. Usa correos reales (Gmail, @udea.edu.co…), no otra @" + dominio + "."),
+        h("p", { class: "small muted", style: "margin:8px 0 0" }, (archivo ? "Además del archivo, " : "") + "llega una copia a cada destino que agregues. Usa correos reales (Gmail, @udea.edu.co…), no otra @" + dominio + "."),
         $m,
         h("div", { class: "row", style: "margin-top:12px;gap:8px;justify-content:center" },
           h("button", { class: "btn nar sm", type: "button", onclick: async (ev) => {
@@ -1050,7 +1055,8 @@
         h("div", { style: "margin-top:8px" }, h("span", { class: "badge " + est[1], style: est[1] === "err" ? "background:#fdecea;color:var(--err)" : "" }, est[0])),
         r.estado === "error" && r.error ? h("p", { class: "small", style: "color:var(--err);margin:8px 0 0" }, r.error) : null,
         h("div", { class: "small muted", style: "margin-top:12px" }, "Se reenvía a"),
-        h("div", { class: "chips", style: "margin:6px 0 4px" }, (r.destinos || []).map(d => h("span", { class: "chip fija", style: "word-break:break-all" }, d))),
+        h("div", { class: "chips", style: "margin:6px 0 4px" }, (r.destinos || []).map(d => d === archivo ? chipArchivo() : h("span", { class: "chip fija", style: "word-break:break-all" }, d))),
+        archivo && !(r.destinos || []).includes(archivo) ? h("p", { class: "small", style: "color:var(--nard);margin:4px 0 0" }, "Falta la copia a " + archivo + ": se agrega al guardar.") : null,
         r.actualizado_por && r.estado !== "aplicado" ? h("p", { class: "small muted", style: "margin:4px 0 0" }, "Cambio de " + r.actualizado_por + " · " + haceCuanto(r.actualizado_en)) : null,
         r.estado !== "por_borrar" ? h("div", { class: "row", style: "margin-top:12px;gap:8px;justify-content:center" },
           h("button", { class: "btn sm nar", onclick: () => $ed.replaceChildren(editorDestinos(r.destinos || [], r, () => $ed.replaceChildren(), false)) }, "Cambiar destinos"),
@@ -1064,14 +1070,21 @@
     };
     const pintar = () => {
       const s = datos.servicio || {}, lista = datos.alias || [];
-      dominio = s.dominio || "tu dominio";
+      dominio = s.dominio || "tu dominio"; archivo = s.archivo || "";
       $estado.replaceChildren(
         !s.ultima_lectura ? msg("info", "El servicio de reenvío todavía no se ha conectado. Falta pegar el Código de Apps Script nuevo; en menos de un minuto aparecerá aquí la lista.")
         : s.error ? msg("err", "No se pudo leer el servicio de reenvío: " + s.error + (/IMPROVMX_API_KEY/.test(s.error) ? " Pídele a quien administra el Apps Script que la pegue (Ajustes del proyecto → Propiedades del script)." : ""))
         : h("p", { class: "small muted", style: "text-align:center" }, "Conectado con ImprovMX · revisado " + haceCuanto(s.ultima_lectura) + (s.leer_ya ? " · leyendo de nuevo…" : "")));
       const pendiente = s.leer_ya || lista.some(r => r.estado === "por_aplicar" || r.estado === "por_borrar");
+      const faltan = datos.faltan || [];
       $lista.replaceChildren(...(lista.length ? lista.map(tarjeta)
-        : s.ultima_lectura && !s.error ? [h("p", { class: "muted", style: "text-align:center" }, "No hay direcciones todavía. Crea la primera con «+ Nueva dirección».")] : []));
+        : s.ultima_lectura && !s.error ? [h("p", { class: "muted", style: "text-align:center" }, "No hay direcciones todavía. Crea la primera con «+ Nueva dirección».")] : []),
+        faltan.length ? h("div", { style: "margin-top:26px" },
+          h("h2", { style: "text-align:center;font-size:1.05rem;margin:0 0 4px" }, "Direcciones del sitio sin reenvío"),
+          h("p", { class: "small muted", style: "text-align:center;margin:0 0 12px" }, lista.some(r => r.alias === "*") ? "El sitio las usa (buzones o «Enviar desde»). Hoy lo que les llega sigue la regla «cualquier otra dirección»; crea su reenvío para mandarlo también a su equipo." : "El sitio las usa (buzones o «Enviar desde»), pero lo que les llegue no se reenvía a nadie."),
+          faltan.map(f => { const $ed = h("div"); return h("div", { class: "card", style: "margin-bottom:12px;text-align:center" },
+            h("b", { style: "word-break:break-all" }, f.alias + "@" + dominio), f.dependencia ? h("div", { class: "small muted" }, f.dependencia) : null,
+            h("div", { style: "margin-top:10px" }, h("button", { class: "btn sm nar", onclick: () => $ed.replaceChildren(editorDestinos([], null, () => $ed.replaceChildren(), true, f.alias)) }, "Crear reenvío")), $ed); })) : null);
       clearTimeout(REENV_TIMER);
       if (pendiente) REENV_TIMER = setTimeout(() => { if (/^\/miembros\/reenvios/.test(location.pathname)) cargar(); }, 10000);
     };
@@ -1086,7 +1099,7 @@
     datos = data;
     render(crumbs({ t: "Inicio", href: "#/" }, { t: "Mi perfil", href: "#/perfil" }, { t: "Reenvío de correos" }),
       h("h1", { style: "text-align:center" }, "Reenvío de correos"),
-      h("p", { class: "muted", style: "max-width:640px;margin:0 auto 6px" }, "Cada dirección del dominio reenvía lo que le llega a uno o varios correos reales. Cámbialo aquí cuando rote el equipo: se aplica solo en menos de un minuto, sin entrar a ImprovMX."),
+      h("p", { class: "muted", style: "max-width:640px;margin:0 auto 6px" }, "Cada dirección del dominio reenvía lo que le llega a uno o varios correos reales, y siempre deja una copia en el correo de archivo (🔒). Cámbialo aquí cuando rote el equipo: se aplica solo en menos de un minuto, sin entrar a ImprovMX."),
       $estado,
       h("div", { class: "row", style: "gap:8px;justify-content:center;margin:14px 0 18px;flex-wrap:wrap" },
         h("button", { class: "btn nar", onclick: () => $nueva.replaceChildren(editorDestinos([], null, () => $nueva.replaceChildren(), true)) }, "+ Nueva dirección"),
@@ -1097,9 +1110,48 @@
           if (error) return $msg.replaceChildren(msg("err", errText(error)));
           cargar();
         } }, "Leer de nuevo desde ImprovMX"),
-        h("a", { class: "btn line", href: "#/buzones" }, "Buzones de las dependencias")),
+        h("a", { class: "btn line", href: "#/buzones" }, "Buzones de las dependencias"),
+        h("a", { class: "btn line", href: "#/remitentes" }, "Remitentes por cargo")),
       $msg, h("div", { style: "max-width:640px;margin:0 auto" }, $nueva, $lista));
     pintar();
+  }
+  // ---------- remitentes por cargo (todos lo ven; la Coordinación activa o desactiva) ----------
+  async function viewRemitentes() {
+    render(loading());
+    const { data: d, error } = await sb.rpc("directorio_remitentes");
+    const migas = crumbs({ t: "Inicio", href: "#/" }, { t: "Mi perfil", href: "#/perfil" }, { t: "Remitentes por cargo" });
+    if (error) return render(migas, h("h1", {}, "Remitentes por cargo"),
+      msg("info", faltaPanel(error) ? "Falta correr en Supabase el archivo «SIMI - correo por cargo.sql»." : errText(error)));
+    const R = (window.SIMI_ROLES && window.SIMI_ROLES.R) || {};
+    const $m = h("div");
+    const fila = b => {
+      const sale = b.activo ? b.correo : d.general;
+      const cargos = (b.roles || []).map(k => (R[k] || {}).titulo || k);
+      return h("div", { class: "card", style: "margin-bottom:12px;text-align:center" },
+        h("h2", { style: "margin:0;font-size:1.05rem" }, b.dependencia),
+        cargos.join(" · ") !== b.dependencia ? h("div", { class: "small muted", style: "margin-top:2px" }, cargos.join(" · ")) : null,
+        h("div", { class: "small muted", style: "margin-top:12px" }, "Cuando envía desde el sitio, sale desde"),
+        h("div", { style: "margin-top:4px;font-weight:800;word-break:break-all;color:var(--v)" }, sale),
+        b.activo ? h("span", { class: "badge", style: "margin-top:8px" }, "Dirección propia activa")
+          : h("p", { class: "small", style: "color:var(--nard);margin:8px 0 0" }, b.correo + " aún no está activa como remitente; por ahora sale desde la general."),
+        (b.personas || []).length ? h("p", { class: "small muted", style: "margin:10px 0 0" }, "Hoy: " + b.personas.join(", ")) : h("p", { class: "small muted", style: "margin:10px 0 0" }, "Sin persona asignada."),
+        d.admin ? h("div", { style: "margin-top:12px" }, h("button", { class: "btn sm " + (b.activo ? "line" : "nar"), onclick: async (ev) => {
+          ev.target.disabled = true;
+          const { error } = await sb.rpc("admin_buzon_editar", { p_clave: b.clave, p_correo_base: b.correo_base, p_estado: b.estado, p_en_selector: !b.activo });
+          ev.target.disabled = false;
+          if (error) return $m.replaceChildren(msg("err", errText(error)));
+          viewRemitentes();
+        } }, b.activo ? "Dejar de usarla como remitente" : "Usar " + b.correo + " como remitente")) : null);
+    };
+    render(migas,
+      h("h1", { style: "text-align:center" }, "Remitentes por cargo"),
+      h("p", { class: "muted", style: "max-width:640px;margin:0 auto 6px" }, "Con qué dirección sale cada correo que se envía desde el sitio (cartas, tareas y comunicados). Todos salen con el nombre «GRUPO DE INVESTIGACIÓN MEDICINA INTERNA» y las respuestas llegan a " + d.principal + "."),
+      h("div", { class: "card", style: "max-width:640px;margin:16px auto;text-align:center;background:#f3f8f4" },
+        h("div", { class: "small muted" }, "Tú envías desde"), h("div", { style: "font-weight:800;font-size:1.1rem;color:var(--v);word-break:break-all;margin-top:4px" }, d.mio),
+        h("p", { class: "small muted", style: "margin:8px 0 0" }, "Quien no tiene un cargo de la lista sale desde " + d.general + ".")),
+      $m,
+      h("div", { style: "max-width:640px;margin:0 auto" }, (d.dependencias || []).map(fila)),
+      d.admin ? h("p", { style: "text-align:center;margin-top:18px" }, h("a", { href: "#/reenvios" }, "Ver a qué correos se reenvía cada dirección →")) : null);
   }
   async function pintarMisBuzones($n) {
     const { data, error } = await sb.rpc("mis_buzones");
@@ -1606,6 +1658,7 @@
       $msg, f,
       h("p", { class: "small muted" }, "Para cambiar tu nombre o correo, escríbele a la coordinación."),
       ME.es_admin ? h("a", { class: "tile nar", href: "#/buzones", style: "display:block;margin:14px 0" }, h("div", { class: "k" }, "Correo @simiudea.com"), h("h2", {}, "Buzones de las dependencias"), h("p", {}, "Correo público, correo base y quién tiene acceso. Da acceso a cada encargado y le llega el aviso a su bandeja.")) : null,
+      h("a", { class: "tile", href: "#/remitentes", style: "display:block;margin:14px 0" }, h("div", { class: "k" }, "Correo @simiudea.com"), h("h2", {}, "Remitentes por cargo"), h("p", {}, "Con qué dirección sale cada correo que envías desde el sitio, según tu cargo.")),
       ME.es_admin ? h("a", { class: "tile nar", href: "#/reenvios", style: "display:block;margin:14px 0" }, h("div", { class: "k" }, "Correo @simiudea.com"), h("h2", {}, "Reenvío de correos"), h("p", {}, "A qué correo llega cada dirección (gestiondocumental@, tesoreria@…). Cámbialo aquí cuando rote el equipo.")) : null,
       puedeVersion() ? $version : null,
       $misBuzones, $firmaCarta, $firmas);
@@ -1702,13 +1755,14 @@
     const sel = h("select", {}, h("option", { value: "" }, PRINCIPAL));
     const nodo = h("div", { class: "card", style: "margin-top:14px", hidden: true },
       h("label", { style: "margin-top:0" }, "Enviar desde"), sel,
-      h("p", { class: "small muted", style: "margin:6px 0 0" }, "Sale con el nombre «Grupo de Investigación en Medicina Interna, Universidad de Antioquia». Las respuestas llegan siempre a " + PRINCIPAL + "."));
+      h("p", { class: "small muted", style: "margin:6px 0 0" }, "Sale con el nombre «GRUPO DE INVESTIGACIÓN MEDICINA INTERNA». Ya viene elegida la dirección de tu cargo (", h("a", { href: "#/remitentes" }, "ver remitentes por cargo"), "). Las respuestas llegan siempre a " + PRINCIPAL + "."));
     sb.rpc("remitentes_disponibles").then(({ data, error }) => {
       if (error || !data) return;
       const otros = data.filter(r => !r.principal);
       if (!otros.length) return;
       otros.forEach(r => sel.append(h("option", { value: r.correo }, r.nombre)));
-      if (otros.some(r => r.correo === CONTACTO)) sel.value = CONTACTO;
+      const sug = otros.find(r => r.sugerido) || otros.find(r => r.correo === CONTACTO);
+      if (sug) sel.value = sug.correo;
       nodo.hidden = false;
     });
     return { nodo, valor: () => sel.value || null };
