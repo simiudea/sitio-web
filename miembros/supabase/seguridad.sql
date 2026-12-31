@@ -1,6 +1,7 @@
 -- =====================================================================
 -- SIMI - correcciones de seguridad (paso 19, 18 dic 2026)
 -- Cierra los hallazgos de la auditoría del 17 dic 2026. Se puede repetir.
+-- 31 dic 2026: conserva el ingreso con cédula de los especialistas.
 -- Correr DESPUÉS del paso 18 (certificados).
 -- =====================================================================
 
@@ -68,20 +69,39 @@ create policy textos_borrar on public.textos for delete to authenticated
 --       otro sin abrir su buzón). Con la confirmación apagada funciona igual
 --       que antes, porque el correo nace confirmado.
 -- ---------------------------------------------------------------------
+--    c) Conserva el ingreso con cédula de los especialistas (perfil
+--       «especialista», cuenta interna <cédula>@cedula.simiudea.com), que se
+--       crea solo con activar_con_cedula: esas cuentas no tienen buzón.
 create or replace function public.simi_validar_registro() returns trigger
 language plpgsql security definer set search_path = public, extensions as $$
 declare
   m     public.miembros;
-  clave text := regexp_replace(coalesce(new.raw_user_meta_data ->> 'clave_inicial', ''), '\D', '', 'g');
+  meta  jsonb := coalesce(new.raw_user_meta_data, '{}'::jsonb);
+  clave text  := regexp_replace(coalesce(meta ->> 'clave_inicial', ''), '\D', '', 'g');
+  ced   text;
 begin
+  if lower(new.email) like '%@cedula.simiudea.com' then
+    ced := split_part(lower(new.email), '@', 1);
+    -- Sin confirmar = llegó por el registro público, no por activar_con_cedula
+    if new.email_confirmed_at is null or ced !~ '^[0-9]{5,15}$' or clave <> ced then
+      raise exception 'SIMI_NO_ACTIVABLE';
+    end if;
+    select * into m from public.miembros
+     where cedula_hash = public.simi_hash_cedula(ced) and perfil = 'especialista';
+    if m.id is null or m.user_id is not null then raise exception 'SIMI_NO_ACTIVABLE'; end if;
+    new.raw_user_meta_data := (meta - 'clave_inicial' - 'miembro_id')
+      || jsonb_build_object('nombre', m.nombre, 'miembro_id', m.id, 'debe_cambiar_clave', true);
+    return new;
+  end if;
+
   select * into m from public.miembros where lower(correo::text) = lower(new.email);
   if m.id is null or m.user_id is not null or m.clave_inicial_hash is null or clave = ''
      or extensions.crypt(clave, m.clave_inicial_hash) <> m.clave_inicial_hash then
     raise exception 'SIMI_NO_ACTIVABLE';
   end if;
   -- La cédula no se guarda en la cuenta
-  new.raw_user_meta_data := (coalesce(new.raw_user_meta_data, '{}'::jsonb) - 'clave_inicial')
-                            || jsonb_build_object('nombre', m.nombre);
+  new.raw_user_meta_data := (meta - 'clave_inicial' - 'miembro_id')
+                            || jsonb_build_object('nombre', m.nombre, 'miembro_id', m.id);
   return new;
 end $$;
 
@@ -89,9 +109,15 @@ create or replace function public.simi_vincular_registro() returns trigger
 language plpgsql security definer set search_path = public as $$
 begin
   if new.email_confirmed_at is null then return new; end if;
-  update public.miembros
-     set user_id = new.id, clave_inicial_hash = null
-   where lower(correo::text) = lower(new.email) and user_id is null;
+  if lower(new.email) like '%@cedula.simiudea.com' then
+    update public.miembros
+       set user_id = new.id, clave_inicial_hash = null
+     where id = nullif(new.raw_user_meta_data ->> 'miembro_id', '')::uuid and user_id is null;
+  else
+    update public.miembros
+       set user_id = new.id, clave_inicial_hash = null
+     where lower(correo::text) = lower(new.email) and user_id is null;
+  end if;
   return new;
 end $$;
 
